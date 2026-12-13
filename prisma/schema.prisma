@@ -56,6 +56,9 @@ model User {
   userChallenges        UserChallenge[]
   waterLogs             WaterLog[]
   wearableConnections   WearableConnection[]
+  wearableMeasurements  WearableMeasurement[]
+  wearableSleepSessions WearableSleepSession[]
+  wearableSyncLogs      WearableSyncLog[]
   healthSyncPreference  HealthSyncPreference?
   healthSyncRecords     HealthSyncRecord[]
   workoutPlans          WorkoutPlan[]
@@ -860,20 +863,117 @@ enum SupportRequestStatus {
 }
 
 model WearableConnection {
-  id           String           @id @default(cuid())
-  userId       String
-  provider     WearableProvider
-  accessToken  String?
-  refreshToken String?
-  lastSyncAt   DateTime?
-  lastSyncError String?
-  isActive     Boolean          @default(false)
-  metadata     String?
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String                   @id @default(cuid())
+  userId            String
+  provider          WearableProvider
+  /// Transport/account provider. Origin device may differ (see metadata).
+  displayName       String?
+  status            WearableConnectionStatus @default(NOT_CONFIGURED)
+  externalAccountId String?
+  /// Existing flag: integration enabled. Not the same as status CONNECTED.
+  isActive          Boolean                  @default(false)
+  accessToken       String?
+  refreshToken      String?
+  lastSyncAt        DateTime?
+  lastSyncAttemptAt DateTime?
+  lastErrorCode     String?
+  lastSyncError     String?
+  disconnectedAt    DateTime?
+  /// Explicit health-data consent timestamp. Null = no consent recorded.
+  healthConsentAt   DateTime?
+  /// Separate opt-in before any coach use. Null = coach must not read these data.
+  coachConsentAt    DateTime?
+  metadata          String?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  user              User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  measurements      WearableMeasurement[]
+  sleepSessions     WearableSleepSession[]
+  syncLogs          WearableSyncLog[]
 
   @@unique([userId, provider])
+  @@unique([id, userId])
+  @@index([userId, status])
+}
+
+/// Normalized sample or aggregate. Day totals live here with aggregationType DAILY
+/// and are updated in place via deduplicationKey — not summed with samples.
+model WearableMeasurement {
+  id                String                   @id @default(cuid())
+  userId            String
+  connectionId      String
+  metricType        WearableMetricType
+  value             Float
+  unit              String
+  startAt           DateTime
+  endAt             DateTime?
+  /// Origin platform label, e.g. APPLE_HEALTH / ZEPP. Not the transport provider.
+  source            String?
+  deviceName        String?
+  externalSampleId  String?
+  deduplicationKey  String
+  sourceTimezone    String?
+  aggregationType   WearableAggregationType
+  importedAt        DateTime                 @default(now())
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  user              User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connection        WearableConnection       @relation(fields: [connectionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([connectionId, deduplicationKey])
+  @@index([userId, metricType, startAt])
+  @@index([userId, startAt])
+  @@index([connectionId, startAt])
+}
+
+model WearableSleepSession {
+  id               String             @id @default(cuid())
+  userId           String
+  connectionId     String
+  externalId       String?
+  deduplicationKey String
+  startAt          DateTime
+  endAt            DateTime
+  durationSec      Int
+  awakeSec         Int?
+  lightSec         Int?
+  deepSec          Int?
+  remSec           Int?
+  unspecifiedSec   Int?
+  source           String?
+  deviceName       String?
+  sourceTimezone   String?
+  importedAt       DateTime           @default(now())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connection       WearableConnection @relation(fields: [connectionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([connectionId, deduplicationKey])
+  @@index([userId, startAt])
+  @@index([connectionId, startAt])
+}
+
+/// Sync audit without health payloads or tokens. Retain ~90 days (see docs).
+model WearableSyncLog {
+  id                 String             @id @default(cuid())
+  userId             String
+  connectionId       String
+  startedAt          DateTime
+  finishedAt         DateTime?
+  status             WearableSyncStatus
+  receivedCount      Int                @default(0)
+  createdCount       Int                @default(0)
+  updatedCount       Int                @default(0)
+  duplicateCount     Int                @default(0)
+  invalidCount       Int                @default(0)
+  errorCode          String?
+  errorMessage       String?
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connection         WearableConnection @relation(fields: [connectionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([connectionId, startedAt])
+  @@index([userId, startedAt])
 }
 
 model HealthSyncPreference {
@@ -1102,6 +1202,55 @@ enum WearableProvider {
   WEAR_OS
   COROS
   SUUNTO
+  /// iPhone export app. Not a native HealthKit link inside NEXFORM.
+  HEALTH_AUTO_EXPORT
+  ZEPP
+  STRAVA
+  OTHER
+}
+
+enum WearableConnectionStatus {
+  NOT_CONFIGURED
+  PENDING
+  CONNECTED
+  SYNCING
+  ERROR
+  DISCONNECTED
+}
+
+enum WearableSyncStatus {
+  STARTED
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+enum WearableMetricType {
+  STEPS
+  ACTIVE_ENERGY
+  RESTING_ENERGY
+  HEART_RATE
+  RESTING_HEART_RATE
+  HRV_SDNN
+  HRV_RMSSD
+  SLEEP_DURATION
+  DISTANCE
+  EXERCISE_DURATION
+  BLOOD_OXYGEN
+  RESPIRATORY_RATE
+  BODY_WEIGHT
+  BODY_FAT_PERCENTAGE
+  FLOORS_CLIMBED
+  VO2_MAX
+}
+
+enum WearableAggregationType {
+  SAMPLE
+  INTERVAL
+  HOURLY
+  DAILY
+  AVERAGE
+  SUM
 }
 
 enum NotificationType {
