@@ -28,13 +28,18 @@ export function generateLocalCoachReply(input: {
   history?: { role: string; content: string }[];
   hint?: CoachContextMode | null;
   actions?: CoachAction[];
+  /** Already consent-checked. Never forward this block to an external model. */
+  healthSummary?: string | null;
 }): LocalCoachResult {
   const intent = classifyCoachIntent(input.message, {
     hint: input.hint,
     history: input.history,
   });
   const facts = parseCoachUserFacts(input.contextText);
-  const message = composeLocalCoachReply(intent, facts).trim();
+  const health = input.healthSummary?.trim();
+  const message = [composeLocalCoachReply(intent, facts).trim(), health]
+    .filter((part) => part && part.length > 0)
+    .join("\n\n");
   const actions =
     input.actions?.length ? input.actions : actionsForContextMode(intent.mode);
 

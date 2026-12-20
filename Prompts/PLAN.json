@@ -1,0 +1,306 @@
+{
+  "project": "NEXFORM",
+  "snapshot": "2026-12-14",
+  "authority": "TASKS.md",
+  "rules": "AGENTS.md",
+  "context": "PROJECT_CONTEXT.md",
+  "entry": "00_START.md",
+  "checks": "PRUEFUNGEN.md",
+  "scope": "Alle aktuell offenen Pflichtaufgaben, je eine ID gleichzeitig. Keine Ausführungsfreigabe für manuelle oder gesperrte Schritte.",
+  "snapshotCounts": {
+    "required": 208,
+    "completed": 60,
+    "open": 148,
+    "optional": 6
+  },
+  "packages": [
+    {
+      "file": "01_Hardware.md",
+      "title": "Die reale Übertragung nachvollziehbar testen",
+      "tasks": [
+        "WEAR-301",
+        "WEAR-303",
+        "WEAR-304",
+        "WEAR-305",
+        "WEAR-306",
+        "WEAR-307",
+        "WEAR-308",
+        "WEAR-309",
+        "WEAR-310",
+        "WEAR-311",
+        "WEAR-312",
+        "WEAR-313"
+      ]
+    },
+    {
+      "file": "02_Geraete.md",
+      "title": "Geräteverwaltung im angemeldeten Zustand prüfen",
+      "tasks": [
+        "WEAR-414",
+        "WEAR-415"
+      ]
+    },
+    {
+      "file": "03_Messwerte.md",
+      "title": "Anzeigefreigaben, Puls und Schlaf korrekt auswerten",
+      "tasks": [
+        "WEAR-503",
+        "WEAR-504"
+      ]
+    },
+    {
+      "file": "04_Cache_Home.md",
+      "title": "Tagesdaten auf Home aktuell und vollständig halten",
+      "tasks": [
+        "WEAR-505",
+        "WEAR-506",
+        "WEAR-507",
+        "WEAR-508",
+        "WEAR-509",
+        "WEAR-510"
+      ]
+    },
+    {
+      "file": "05_Diagramme.md",
+      "title": "Zeitreihen ohne abgeschnittene Historie anzeigen",
+      "tasks": [
+        "WEAR-512",
+        "WEAR-513",
+        "WEAR-514",
+        "WEAR-515",
+        "WEAR-516",
+        "WEAR-517"
+      ]
+    },
+    {
+      "file": "06_Workouts_Recovery.md",
+      "title": "Importierte Aktivitäten, Regeneration und Kalorien abgleichen",
+      "tasks": [
+        "WEAR-518",
+        "WEAR-519",
+        "WEAR-520",
+        "WEAR-521",
+        "WEAR-522"
+      ]
+    },
+    {
+      "file": "07_Coach_Freigaben.md",
+      "title": "Gesundheitsdaten im Coach zweckgebunden halten",
+      "tasks": [
+        "WEAR-523",
+        "WEAR-524",
+        "WEAR-525",
+        "WEAR-526",
+        "WEAR-527"
+      ]
+    },
+    {
+      "file": "08_Wearable_Abnahme.md",
+      "title": "Wearable-Import und Datenlebenszyklus belastbar prüfen",
+      "tasks": [
+        "WEAR-601",
+        "WEAR-602",
+        "WEAR-603",
+        "WEAR-604",
+        "WEAR-605",
+        "WEAR-606",
+        "WEAR-607",
+        "WEAR-608",
+        "WEAR-609",
+        "WEAR-610",
+        "WEAR-611"
+      ]
+    },
+    {
+      "file": "09_Trainingsplaene.md",
+      "title": "Vom eigenen Plan zum richtigen Trainingstag",
+      "tasks": [
+        "TRAIN-701",
+        "TRAIN-702",
+        "TRAIN-703",
+        "TRAIN-704",
+        "TRAIN-705",
+        "TRAIN-706",
+        "TRAIN-707"
+      ]
+    },
+    {
+      "file": "10_Live_Training.md",
+      "title": "Sätze, Timer und laufende Einheiten zuverlässig wiederherstellen",
+      "tasks": [
+        "TRAIN-708",
+        "TRAIN-709",
+        "TRAIN-710",
+        "TRAIN-711",
+        "TRAIN-712",
+        "TRAIN-713"
+      ]
+    },
+    {
+      "file": "11_Abschluss_Statistik.md",
+      "title": "Training genau einmal abschließen und auswerten",
+      "tasks": [
+        "TRAIN-714",
+        "TRAIN-715",
+        "TRAIN-716",
+        "TRAIN-717",
+        "TRAIN-718",
+        "TRAIN-719",
+        "TRAIN-720"
+      ]
+    },
+    {
+      "file": "12_Cardio_Trainingstest.md",
+      "title": "Cardio und Regeneration in den Trainingsablauf einbinden",
+      "tasks": [
+        "TRAIN-721",
+        "TRAIN-722",
+        "TRAIN-723",
+        "TRAIN-724"
+      ]
+    },
+    {
+      "file": "13_Ernaehrung.md",
+      "title": "Kalorien, Lebensmittelsuche, Barcode und Fotoanalyse prüfen",
+      "tasks": [
+        "NUTR-801",
+        "NUTR-802",
+        "NUTR-803",
+        "NUTR-804",
+        "NUTR-805",
+        "NUTR-806"
+      ]
+    },
+    {
+      "file": "14_Mahlzeiten_Streak.md",
+      "title": "Mahlzeiten, Pläne, Streak und Wasser durchgängig testen",
+      "tasks": [
+        "NUTR-807",
+        "NUTR-808",
+        "NUTR-809",
+        "NUTR-810",
+        "NUTR-811"
+      ]
+    },
+    {
+      "file": "15_Fortschritt.md",
+      "title": "Körperdaten, Fotos und Diagramme konsistent anzeigen",
+      "tasks": [
+        "PROG-812",
+        "PROG-813",
+        "PROG-814",
+        "PROG-815",
+        "PROG-816"
+      ]
+    },
+    {
+      "file": "16_Coach.md",
+      "title": "Chatverlauf, Kontext und Fehlerfälle absichern",
+      "tasks": [
+        "COACH-901",
+        "COACH-902",
+        "COACH-903",
+        "COACH-904",
+        "COACH-905",
+        "COACH-906",
+        "COACH-907",
+        "COACH-908",
+        "COACH-909"
+      ]
+    },
+    {
+      "file": "17_Performance.md",
+      "title": "Langsame Pfade messen und gezielt verbessern",
+      "tasks": [
+        "PERF-1001",
+        "PERF-1002",
+        "PERF-1003",
+        "PERF-1004",
+        "PERF-1005",
+        "PERF-1006",
+        "PERF-1007",
+        "PERF-1008",
+        "PERF-1009",
+        "PERF-1010"
+      ]
+    },
+    {
+      "file": "18_Sicherheit.md",
+      "title": "Berechtigungen, private Daten und Fehlerbehandlung prüfen",
+      "tasks": [
+        "SEC-1101",
+        "SEC-1102",
+        "SEC-1103",
+        "SEC-1104",
+        "SEC-1105",
+        "SEC-1106",
+        "SEC-1107",
+        "SEC-1108",
+        "SEC-1109",
+        "SEC-1110"
+      ]
+    },
+    {
+      "file": "19_Bedienung.md",
+      "title": "Navigation und Bedienung auf kleinen und großen Bildschirmen prüfen",
+      "tasks": [
+        "UI-1201",
+        "UI-1202",
+        "UI-1203",
+        "UI-1204",
+        "UI-1205",
+        "UI-1206",
+        "UI-1207",
+        "UI-1208",
+        "UI-1209",
+        "UI-1210"
+      ]
+    },
+    {
+      "file": "20_Diplomarbeit.md",
+      "title": "Die Implementierung für die HTL-Diplomarbeit belegen",
+      "tasks": [
+        "DOC-1301",
+        "DOC-1302",
+        "DOC-1303",
+        "DOC-1304",
+        "DOC-1305",
+        "DOC-1306",
+        "DOC-1307",
+        "DOC-1308",
+        "DOC-1309",
+        "DOC-1310"
+      ]
+    },
+    {
+      "file": "21_Abnahme.md",
+      "title": "Durchgängige Funktionsprüfung und lokaler Release-Plan",
+      "tasks": [
+        "FINAL-1401",
+        "FINAL-1402",
+        "FINAL-1403",
+        "FINAL-1404",
+        "FINAL-1405"
+      ]
+    },
+    {
+      "file": "22_Freigaben.md",
+      "title": "Änderungen prüfen und den tatsächlichen Abschluss melden",
+      "tasks": [
+        "FINAL-1406",
+        "FINAL-1407",
+        "FINAL-1408",
+        "FINAL-1409",
+        "FINAL-1410"
+      ]
+    }
+  ],
+  "excluded": [
+    "FUTURE-001",
+    "FUTURE-002",
+    "FUTURE-003",
+    "FUTURE-004",
+    "FUTURE-005",
+    "FUTURE-006"
+  ]
+}

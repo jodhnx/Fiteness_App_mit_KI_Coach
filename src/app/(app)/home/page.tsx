@@ -26,6 +26,7 @@ import { PROFILE_CACHE_KEY } from "@/lib/nutrition-sync";
 import { canonicalNutritionForDisplay } from "@/lib/nutrition-to-home";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { HomeQuickStats } from "@/components/home/home-quick-stats";
+import { WearableTodayCard } from "@/components/home/wearable-today-card";
 import { resolveNutritionDisplayState } from "@/lib/nutrition-display";
 import { isBootSettled } from "@/lib/app-init";
 import type { ProfileServerPrefetch } from "@/lib/profile-prefetch";
@@ -313,6 +314,8 @@ export default function HomePage() {
             />
           ),
           dashboard: () => (
+            <>
+            <WearableTodayCard />
             <HomeDashboardPremium
               nutrition={nutrition}
               loading={bootPending}
@@ -326,6 +329,7 @@ export default function HomePage() {
               recoveryScore={data.healthToday?.recoveryScore ?? null}
               weekPulse={weekPulse}
             />
+            </>
           ),
           dayGoals: () => (
             <HomeDayGoals

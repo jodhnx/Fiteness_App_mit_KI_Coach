@@ -2,7 +2,9 @@
  * Phase-1 wearable foundation. Synthetic values only. No database.
  * Run: npx tsx scripts/test-wearable-foundation.ts
  */
-import { combinePolicy } from "../src/lib/wearables/aggregation";
+import { combinePolicy, summarizeHeartRate } from "../src/lib/wearables/aggregation";
+import { parseMetricLimit } from "../src/lib/wearables/metrics-query";
+import { summarizeSleepNights } from "../src/lib/wearables/sleep-summary";
 import {
   buildDeduplicationKey,
   classifyImport,
@@ -17,7 +19,12 @@ import {
   calendarDayInTimeZone,
   localCalendarRange,
   sleepInterval,
+  zonedDayRange,
 } from "../src/lib/wearables/time";
+import { summarizeSummableDay } from "../src/lib/wearables/aggregation";
+import { acceptWearableResponse } from "../src/lib/wearables/day-client";
+import { buildChartSeries, legacyAscendingWindow } from "../src/lib/wearables/series";
+import { buildWearableRecoveryReport } from "../src/lib/wearables/recovery-context";
 import { toStandardUnit, UnitConversionError } from "../src/lib/wearables/units";
 
 let failed = 0;
@@ -238,6 +245,9 @@ const sleepNight = sleepInterval({
 });
 assert("sleep crosses midnight", sleepNight.crossesMidnight && sleepNight.durationSec === 27000);
 assert("sleep attributed to wake day", sleepNight.wakeDay === "2026-06-02");
+throws("unknown timezone", () =>
+  calendarDayInTimeZone(new Date("2026-06-01T12:00:00.000Z"), "Not/AZone")
+);
 
 const viennaOffsetSummer = -120;
 const range = localCalendarRange("2026-06-01", viennaOffsetSummer);
@@ -289,6 +299,341 @@ assert(
   "heart rate averages",
   combinePolicy({ metric: "HEART_RATE", aggregations: ["SAMPLE"] }) === "average"
 );
+assert("limit rejects zero and overflow", parseMetricLimit("0") == null && parseMetricLimit("501") == null);
+assert("limit default and cap", parseMetricLimit(null) === 100 && parseMetricLimit("500") === 500);
+
+const weighted = summarizeHeartRate([
+  { value: 60, aggregationType: "AVERAGE", sampleCount: 1, role: "group-mean" },
+  { value: 90, aggregationType: "AVERAGE", sampleCount: 3, role: "group-mean" },
+]);
+assert("weighted heart mean", weighted.averageBpm === 82.5 && weighted.minBpm == null);
+const documented = summarizeHeartRate([
+  { value: 72, aggregationType: "AVERAGE", externalSampleId: "stat:mean" },
+  { value: 65, aggregationType: "AVERAGE", externalSampleId: "stat:min" },
+  { value: 85, aggregationType: "AVERAGE", externalSampleId: "stat:max" },
+]);
+assert(
+  "documented extrema stay out of the average",
+  documented.averageBpm === 72 && documented.minBpm === 65 && documented.maxBpm === 85
+);
+const mixed = summarizeHeartRate([
+  { value: 60, aggregationType: "SAMPLE" },
+  { value: 90, aggregationType: "DAILY" },
+]);
+assert(
+  "samples are not blended with a daily mean",
+  mixed.averageBpm === 60 && mixed.limitation != null
+);
+assert("missing heart series", summarizeHeartRate([]).averageBpm == null);
+
+const night = summarizeSleepNights([
+  {
+    kind: "summary",
+    startAt: new Date("2026-06-01T21:00:00.000Z"),
+    endAt: new Date("2026-06-02T05:00:00.000Z"),
+    durationSec: 25200,
+    awakeSec: 1800,
+    lightSec: 14400,
+    deepSec: 5400,
+    remSec: 5400,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+  {
+    kind: "segment",
+    startAt: new Date("2026-06-01T22:00:00.000Z"),
+    endAt: new Date("2026-06-01T22:30:00.000Z"),
+    durationSec: 1800,
+    awakeSec: null,
+    lightSec: 1800,
+    deepSec: null,
+    remSec: null,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+]);
+assert(
+  "summary is not added to its segment",
+  night.length === 1 && night[0]?.durationSec === 25200 && night[0].wakeDay === "2026-06-02"
+);
+const overlap = summarizeSleepNights([
+  {
+    kind: "segment",
+    startAt: new Date("2026-06-02T12:00:00.000Z"),
+    endAt: new Date("2026-06-02T12:30:00.000Z"),
+    durationSec: 1800,
+    awakeSec: null,
+    lightSec: 1800,
+    deepSec: null,
+    remSec: null,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+  {
+    kind: "segment",
+    startAt: new Date("2026-06-02T12:15:00.000Z"),
+    endAt: new Date("2026-06-02T12:45:00.000Z"),
+    durationSec: 1800,
+    awakeSec: null,
+    lightSec: null,
+    deepSec: 1800,
+    remSec: null,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+]);
+assert(
+  "overlapping sleep is not doubled",
+  overlap[0]?.durationSec === 2700 && overlap[0].lightSec == null
+);
+const awake = summarizeSleepNights([
+  {
+    kind: "segment",
+    startAt: new Date("2026-06-02T01:00:00.000Z"),
+    endAt: new Date("2026-06-02T01:10:00.000Z"),
+    durationSec: 600,
+    awakeSec: 600,
+    lightSec: null,
+    deepSec: null,
+    remSec: null,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+]);
+assert("awake is not sleep", awake[0]?.durationSec === 0 && awake[0].awakeSec === 600);
+const dst = summarizeSleepNights([
+  {
+    kind: "summary",
+    startAt: new Date("2026-03-28T22:30:00.000Z"),
+    endAt: new Date("2026-03-29T05:30:00.000Z"),
+    durationSec: 25200,
+    awakeSec: null,
+    lightSec: null,
+    deepSec: null,
+    remSec: null,
+    unspecifiedSec: null,
+    timeZone: "Europe/Vienna",
+  },
+]);
+assert(
+  "dst wake day keeps the absolute duration",
+  dst[0]?.wakeDay === "2026-03-29" && dst[0].crossesMidnight && dst[0].durationSec === 25200
+);
+const springDay = zonedDayRange("2026-03-29", "Europe/Vienna");
+const autumnDay = zonedDayRange("2026-10-25", "Europe/Vienna");
+assert(
+  "vienna spring day is 23 hours",
+  springDay.from.toISOString() === "2026-03-28T23:00:00.000Z" &&
+    autumnDay.from.toISOString() === "2026-10-24T22:00:00.000Z" &&
+    springDay.to.getTime() - springDay.from.getTime() < 23 * 60 * 60 * 1000
+);
+assert(
+  "vienna autumn day is 25 hours",
+  autumnDay.to.getTime() - autumnDay.from.getTime() > 24 * 60 * 60 * 1000
+);
+throws("offset is not a timezone", () => zonedDayRange("2026-06-01", "120"));
+const agreed = summarizeSummableDay(
+  [
+    {
+      value: 100,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2026-06-01T00:00:00.000Z"),
+      endAt: null,
+    },
+    {
+      value: 100,
+      aggregationType: "DAILY",
+      connectionId: "b",
+      startAt: new Date("2026-06-01T00:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+  { truncated: false }
+);
+assert("equal sources are not doubled", agreed.value === 100 && agreed.limitation == null);
+const conflict = summarizeSummableDay(
+  [
+    {
+      value: 100,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2026-06-01T00:00:00.000Z"),
+      endAt: null,
+    },
+    {
+      value: 80,
+      aggregationType: "DAILY",
+      connectionId: "b",
+      startAt: new Date("2026-06-01T00:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+  { truncated: false }
+);
+assert("conflicting sources stay empty", conflict.value == null);
+const realZero = summarizeSummableDay(
+  [
+    {
+      value: 0,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2026-06-01T00:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+  { truncated: false }
+);
+assert("real zero stays zero", realZero.value === 0);
+assert(
+  "capped day is not a partial sum",
+  summarizeSummableDay(
+    [
+      {
+        value: 1,
+        aggregationType: "SAMPLE",
+        connectionId: "a",
+        startAt: new Date("2026-06-01T00:00:00.000Z"),
+        endAt: new Date("2026-06-01T00:01:00.000Z"),
+      },
+    ],
+    { truncated: true }
+  ).value == null
+);
+assert("missing day is not zero", summarizeSummableDay([], { truncated: false }).value == null);
+assert(
+  "stale wearable response is dropped",
+  acceptWearableResponse({
+    ownerAtStart: "user-a",
+    ownerNow: "user-a",
+    generationAtStart: 1,
+    generationNow: 1,
+  }) &&
+    !acceptWearableResponse({
+      ownerAtStart: "user-a",
+      ownerNow: "user-b",
+      generationAtStart: 1,
+      generationNow: 1,
+    })
+);
+
+const now = new Date("2026-06-15T12:00:00.000Z");
+const oldPoint = { startAt: new Date("2018-06-15T12:00:00.000Z") };
+const recent = Array.from({ length: 501 }, (_, index) => ({
+  startAt: new Date(Date.UTC(2024, 0, 1 + index, 12)),
+}));
+const legacy = legacyAscendingWindow([oldPoint, ...recent], now, 500);
+assert("five-year window drops the six-year point", legacy.every((row) => row !== oldPoint));
+assert(
+  "ascending limit drops the newest point",
+  legacy.at(-1)?.startAt.toISOString() !== recent.at(-1)?.startAt.toISOString()
+);
+const full = buildChartSeries({
+  metric: "STEPS",
+  range: "all",
+  timeZone: "Europe/Vienna",
+  truncated: false,
+  rows: [
+    {
+      value: 1000,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: oldPoint.startAt,
+      endAt: null,
+    },
+    ...recent.map((row) => ({
+      value: 1,
+      aggregationType: "DAILY" as const,
+      connectionId: "a",
+      startAt: row.startAt,
+      endAt: null,
+    })),
+  ],
+});
+assert(
+  "full series keeps the oldest and newest day",
+  full.points.some((point) => point.label.startsWith("2018")) &&
+    full.points.some((point) => point.label.startsWith("2025"))
+);
+const dailyOnly = buildChartSeries({
+  metric: "STEPS",
+  range: "day",
+  timeZone: "Europe/Vienna",
+  truncated: false,
+  rows: [
+    {
+      value: 4000,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2026-06-15T10:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+});
+assert("a daily total is not split into hours", dailyOnly.points.length === 1 && dailyOnly.resolution === "days");
+const leap = buildChartSeries({
+  metric: "STEPS",
+  range: "week",
+  timeZone: "Europe/Vienna",
+  truncated: false,
+  rows: [
+    {
+      value: 10,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2024-02-29T12:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+});
+assert("leap day stays on 29 February", leap.points[0]?.label === "2024-02-29");
+const heartDay = buildChartSeries({
+  metric: "HEART_RATE",
+  range: "week",
+  timeZone: "Europe/Vienna",
+  truncated: false,
+  rows: [
+    {
+      value: 72,
+      aggregationType: "AVERAGE",
+      connectionId: "a",
+      externalSampleId: "stat:mean",
+      startAt: new Date("2026-06-15T10:00:00.000Z"),
+      endAt: null,
+    },
+    {
+      value: 60,
+      aggregationType: "AVERAGE",
+      connectionId: "a",
+      externalSampleId: "stat:min",
+      startAt: new Date("2026-06-15T10:00:00.000Z"),
+      endAt: null,
+    },
+    {
+      value: 90,
+      aggregationType: "AVERAGE",
+      connectionId: "a",
+      externalSampleId: "stat:max",
+      startAt: new Date("2026-06-15T10:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+});
+assert("heart chart uses the average, not min or max", heartDay.points.length === 1 && heartDay.points[0]?.value === 72);
+const recovery = buildWearableRecoveryReport({
+  now: new Date("2026-06-15T12:00:00.000Z"),
+  sleepWakeDay: null,
+  sleepDurationSec: null,
+  steps: null,
+  stepsDay: null,
+  restingHeartRate: null,
+  restingMeasuredAt: null,
+  hrvSdnnMs: null,
+  hrvRmssdMs: null,
+  hrvMeasuredAt: null,
+  consented: { sleep: false, activity: false, heart: false },
+});
+assert("missing wearable recovery is not a score", recovery.score == null && recovery.signals.every((signal) => !signal.available));
 
 if (failed) {
   console.error(`\n${failed} failed`);

@@ -57,6 +57,10 @@ export function toStandardUnit(
     case "BLOOD_OXYGEN":
     case "BODY_FAT_PERCENTAGE":
       return { value: convertPercent(n, u), unit: "%" };
+    case "HEART_RATE":
+    case "RESTING_HEART_RATE":
+      if (u === "bpm" || u === "count/min") return { value: n, unit: "bpm" };
+      throw new UnitConversionError(`${metric}: Einheit „${unit}“ ist nicht bpm`);
     default:
       throw new UnitConversionError(
         `${metric}: Einheit „${unit}“ wird nicht in ${target} umgerechnet`

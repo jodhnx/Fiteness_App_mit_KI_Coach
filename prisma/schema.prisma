@@ -56,6 +56,7 @@ model User {
   userChallenges        UserChallenge[]
   waterLogs             WaterLog[]
   wearableConnections   WearableConnection[]
+  wearableCredentials   WearableCredential[]
   wearableMeasurements  WearableMeasurement[]
   wearableSleepSessions WearableSleepSession[]
   wearableSyncLogs      WearableSyncLog[]
@@ -881,8 +882,13 @@ model WearableConnection {
   disconnectedAt    DateTime?
   /// Explicit health-data consent timestamp. Null = no consent recorded.
   healthConsentAt   DateTime?
+  healthConsentVersion String?
+  /// Comma-separated ConsentCategory values. Empty means no category is granted.
+  grantedCategories String?
+  healthRevokedAt   DateTime?
   /// Separate opt-in before any coach use. Null = coach must not read these data.
   coachConsentAt    DateTime?
+  coachRevokedAt    DateTime?
   metadata          String?
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
@@ -890,10 +896,28 @@ model WearableConnection {
   measurements      WearableMeasurement[]
   sleepSessions     WearableSleepSession[]
   syncLogs          WearableSyncLog[]
+  credentials       WearableCredential[]
 
   @@unique([userId, provider])
   @@unique([id, userId])
   @@index([userId, status])
+}
+
+/// Only the hash is stored. The raw token is returned once by the issuer.
+model WearableCredential {
+  id           String             @id @default(cuid())
+  userId       String
+  connectionId String
+  publicId     String             @unique
+  tokenHash    String             @unique
+  expiresAt    DateTime?
+  revokedAt    DateTime?
+  lastUsedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connection   WearableConnection @relation(fields: [connectionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([connectionId, revokedAt])
 }
 
 /// Normalized sample or aggregate. Day totals live here with aggregationType DAILY

@@ -30,6 +30,7 @@ import type { HomeDataPayload } from "@/lib/home-defaults";
 import { ProgressWeeklyIntelligenceCard } from "@/components/progress/progress-weekly-intelligence-card";
 import { ProgressWeightHero } from "@/components/progress/progress-weight-hero";
 import { ProgressPhotosGallery } from "@/components/progress/progress-photos-gallery";
+import { WearableSeriesBoard } from "@/components/progress/wearable-series-chart";
 
 const ProgressChartsSection = dynamic(
   () =>
@@ -409,6 +410,8 @@ export default function ProgressPage() {
               showWeightChart={false}
             />
           )}
+
+          {!showSkeleton && <WearableSeriesBoard />}
 
           {!showSkeleton && (
             <ProgressWeeklyIntelligenceCard

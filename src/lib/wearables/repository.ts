@@ -1,5 +1,56 @@
 import { prisma } from "@/lib/prisma";
+import { WEARABLE_METRICS, type WearableMetric } from "@/lib/wearables/constants";
+import {
+  assertWearableConsent,
+  categoryForMetric,
+  ConsentDeniedError,
+} from "@/lib/wearables/consent";
+import { consentStateFromRow } from "@/lib/wearables/consent-store";
 import type { NormalizedMeasurement } from "@/lib/wearables/validation";
+
+const measurementSelect = {
+  metricType: true,
+  value: true,
+  unit: true,
+  startAt: true,
+  aggregationType: true,
+  source: true,
+  deduplicationKey: true,
+  externalSampleId: true,
+} as const;
+
+async function displayFilters(userId: string, metricType?: WearableMetric) {
+  const connections = await prisma.wearableConnection.findMany({
+    where: { userId, isActive: true, status: { not: "DISCONNECTED" } },
+    select: {
+      id: true,
+      status: true,
+      healthConsentAt: true,
+      healthRevokedAt: true,
+      coachConsentAt: true,
+      coachRevokedAt: true,
+      grantedCategories: true,
+    },
+  });
+  const filters: { connectionId: string; metricType: { in: WearableMetric[] } }[] = [];
+  for (const connection of connections) {
+    const state = consentStateFromRow(connection);
+    const metrics = WEARABLE_METRICS.filter((metric) => {
+      if (metricType && metric !== metricType) return false;
+      try {
+        assertWearableConsent(state, "display", categoryForMetric(metric));
+        return true;
+      } catch (error) {
+        if (error instanceof ConsentDeniedError) return false;
+        throw error;
+      }
+    });
+    if (metrics.length > 0) {
+      filters.push({ connectionId: connection.id, metricType: { in: metrics } });
+    }
+  }
+  return filters;
+}
 
 /**
  * All reads and writes filter by the authenticated user.
@@ -14,15 +65,222 @@ export async function listMeasurementsForUser(input: {
   to: Date;
   limit?: number;
 }) {
+  const filters = await displayFilters(input.userId, input.metricType);
+  if (filters.length === 0) return [];
   return prisma.wearableMeasurement.findMany({
     where: {
       userId: input.userId,
-      ...(input.metricType ? { metricType: input.metricType } : {}),
       startAt: { gte: input.from, lte: input.to },
+      OR: filters,
     },
-    orderBy: { startAt: "asc" },
-    take: Math.min(input.limit ?? 500, 2000),
+    orderBy: [{ startAt: "asc" }, { id: "asc" }],
+    take: Math.min(input.limit ?? 100, 500),
+    select: measurementSelect,
   });
+}
+
+/** Sessions that start before the window and reach into it stay included. */
+export async function listSleepSessionsForUser(input: {
+  userId: string;
+  from: Date;
+  to: Date;
+  limit?: number;
+}) {
+  const filters = await displayFilters(input.userId, "SLEEP_DURATION");
+  if (filters.length === 0) return [];
+  return prisma.wearableSleepSession.findMany({
+    where: {
+      userId: input.userId,
+      startAt: { lt: input.to },
+      endAt: { gt: input.from },
+      OR: filters.map((filter) => ({ connectionId: filter.connectionId })),
+    },
+    orderBy: [{ startAt: "asc" }, { id: "asc" }],
+    take: Math.min(input.limit ?? 100, 500),
+    select: {
+      startAt: true,
+      endAt: true,
+      durationSec: true,
+      awakeSec: true,
+      lightSec: true,
+      deepSec: true,
+      remSec: true,
+      unspecifiedSec: true,
+      source: true,
+      sourceTimezone: true,
+    },
+  });
+}
+
+export async function earliestMeasurementAt(input: {
+  userId: string;
+  metricType: WearableMetric;
+}): Promise<Date | null> {
+  const filters = await displayFilters(input.userId, input.metricType);
+  if (filters.length === 0) return null;
+  const row = await prisma.wearableMeasurement.findFirst({
+    where: { userId: input.userId, OR: filters },
+    orderBy: [{ startAt: "asc" }, { id: "asc" }],
+    select: { startAt: true },
+  });
+  return row?.startAt ?? null;
+}
+
+/** Pages the whole window. A safety cap still keeps the newest stored row. */
+export async function collectSeriesRows(input: {
+  userId: string;
+  metricType: WearableMetric;
+  from: Date;
+  to: Date;
+}) {
+  const filters = await displayFilters(input.userId, input.metricType);
+  if (filters.length === 0) {
+    return { rows: [], truncated: false, hidden: await explainHiddenDisplay(input.userId, input.metricType) };
+  }
+  const pageSize = 500;
+  type SeriesStoredRow = {
+    id: string;
+    value: number;
+    aggregationType: "SAMPLE" | "INTERVAL" | "HOURLY" | "DAILY" | "AVERAGE" | "SUM";
+    connectionId: string;
+    source: string | null;
+    startAt: Date;
+    endAt: Date | null;
+    externalSampleId: string | null;
+  };
+  const rows: SeriesStoredRow[] = [];
+  let cursor: { startAt: Date; id: string } | null = null;
+  let truncated = false;
+  for (let page = 0; page < 40; page += 1) {
+    const batch: SeriesStoredRow[] = await prisma.wearableMeasurement.findMany({
+      where: {
+        userId: input.userId,
+        AND: [
+          { OR: filters },
+          { startAt: { lte: input.to } },
+          cursor
+            ? {
+                OR: [
+                  { startAt: { gt: cursor.startAt } },
+                  { startAt: cursor.startAt, id: { gt: cursor.id } },
+                ],
+              }
+            : { startAt: { gte: input.from } },
+        ],
+      },
+      orderBy: [{ startAt: "asc" }, { id: "asc" }],
+      take: pageSize,
+      select: {
+        id: true,
+        value: true,
+        aggregationType: true,
+        connectionId: true,
+        source: true,
+        startAt: true,
+        endAt: true,
+        externalSampleId: true,
+      },
+    });
+    rows.push(...batch);
+    const last = batch.at(-1);
+    if (!last || batch.length < pageSize) {
+      truncated = false;
+      break;
+    }
+    cursor = { startAt: last.startAt, id: last.id };
+    if (page === 39) truncated = true;
+  }
+  if (truncated) {
+    const newest = await prisma.wearableMeasurement.findFirst({
+      where: {
+        userId: input.userId,
+        AND: [{ OR: filters }, { startAt: { gte: input.from, lte: input.to } }],
+      },
+      orderBy: [{ startAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        value: true,
+        aggregationType: true,
+        connectionId: true,
+        source: true,
+        startAt: true,
+        endAt: true,
+        externalSampleId: true,
+      },
+    });
+    if (newest && !rows.some((row) => row.id === newest.id)) rows.push(newest);
+  }
+  return { rows, truncated, hidden: null as string | null };
+}
+
+export async function listDayReadingsForUser(input: {
+  userId: string;
+  metricType: WearableMetric;
+  from: Date;
+  to: Date;
+  limit?: number;
+}) {
+  const limit = Math.min(input.limit ?? 500, 500);
+  const filters = await displayFilters(input.userId, input.metricType);
+  if (filters.length === 0) {
+    return { rows: [], truncated: false, hidden: await explainHiddenDisplay(input.userId, input.metricType) };
+  }
+  const rows = await prisma.wearableMeasurement.findMany({
+    where: {
+      userId: input.userId,
+      startAt: { gte: input.from, lte: input.to },
+      OR: filters,
+    },
+    orderBy: [{ startAt: "asc" }, { id: "asc" }],
+    take: limit,
+    select: {
+      value: true,
+      aggregationType: true,
+      connectionId: true,
+      source: true,
+      startAt: true,
+      endAt: true,
+    },
+  });
+  return { rows, truncated: rows.length === limit, hidden: null as string | null };
+}
+
+async function explainHiddenDisplay(userId: string, metric: WearableMetric): Promise<string | null> {
+  const connections = await prisma.wearableConnection.findMany({
+    where: { userId },
+    select: {
+      status: true,
+      isActive: true,
+      healthConsentAt: true,
+      healthRevokedAt: true,
+      coachConsentAt: true,
+      coachRevokedAt: true,
+      grantedCategories: true,
+    },
+  });
+  if (connections.length === 0) return null;
+  let revoked = false;
+  let disconnected = false;
+  let inactive = false;
+  for (const connection of connections) {
+    if (!connection.isActive) inactive = true;
+    if (connection.status === "DISCONNECTED") disconnected = true;
+    if (connection.healthRevokedAt) revoked = true;
+    try {
+      assertWearableConsent(
+        consentStateFromRow(connection),
+        "display",
+        categoryForMetric(metric)
+      );
+      if (connection.isActive) return null;
+    } catch (error) {
+      if (!(error instanceof ConsentDeniedError)) throw error;
+    }
+  }
+  if (revoked) return "Freigabe widerrufen";
+  if (disconnected) return "Verbindung getrennt";
+  if (inactive) return "Verbindung inaktiv";
+  return "Keine Freigabe";
 }
 
 export async function upsertMeasurementForUser(

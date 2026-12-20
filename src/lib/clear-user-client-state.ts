@@ -120,7 +120,12 @@ export function clearAllUserClientState(): void {
     for (let i = 0; i < sessionStorage.length; i++) {
       const k = sessionStorage.key(i);
       if (!k) continue;
-      if (k.startsWith("erfolge-") || k.startsWith("nexform:tab-visited:")) {
+      if (
+        k.startsWith("erfolge-") ||
+        k.startsWith("nexform:tab-visited:") ||
+        k.startsWith("nexform:live-draft:") ||
+        k.startsWith("nexform:live-rest:")
+      ) {
         sessionRemove.push(k);
       }
     }

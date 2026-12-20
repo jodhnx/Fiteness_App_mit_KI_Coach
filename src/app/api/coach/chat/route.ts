@@ -16,6 +16,8 @@ import { buildSelectiveCoachContext } from "@/lib/coach-context-engine";
 import type { CoachAction, CoachContextMode } from "@/lib/coach-actions";
 import { generateLocalCoachReply } from "@/lib/coach-engine";
 import { titleFromFirstMessage } from "@/lib/coach-chats";
+import { messagesWithoutHealthSummary } from "@/lib/wearables/coach-health";
+import { loadInternalCoachHealth } from "@/lib/wearables/coach-health-load";
 
 const MAX_HISTORY_MESSAGES = 8;
 const MAX_HISTORY_CHARS = 900;
@@ -79,11 +81,10 @@ async function prepareChat(
   chatId?: string,
   contextMode?: CoachContextMode
 ) {
-  const { contextText, mode, actions } = await buildSelectiveCoachContext(
-    userId,
-    message,
-    contextMode ?? null
-  );
+  const [{ contextText, mode, actions }, health] = await Promise.all([
+    buildSelectiveCoachContext(userId, message, contextMode ?? null),
+    loadInternalCoachHealth(userId),
+  ]);
 
   let chat = chatId
     ? await prisma.aIChat.findFirst({
@@ -129,16 +130,27 @@ async function prepareChat(
     history.push({ role: "user", content: message });
   }
 
-  const openAiMessages = [
-    { role: "system" as const, content: COACH_SYSTEM_PROMPT },
-    { role: "system" as const, content: contextText },
-    ...history.map((h) => ({
-      role: h.role as "user" | "assistant",
-      content: h.content,
-    })),
-  ];
+  const openAiMessages = messagesWithoutHealthSummary(
+    [
+      { role: "system" as const, content: COACH_SYSTEM_PROMPT },
+      { role: "system" as const, content: contextText },
+      ...history.map((h) => ({
+        role: h.role as "user" | "assistant",
+        content: h.content,
+      })),
+    ],
+    health.internalText
+  );
 
-  return { chatId: chat.id, openAiMessages, mode, actions, contextText, history };
+  return {
+    chatId: chat.id,
+    openAiMessages,
+    mode,
+    actions,
+    contextText,
+    history,
+    healthSummary: health.internalText,
+  };
 }
 
 async function persistAssistant(
@@ -219,7 +231,7 @@ export async function POST(req: NextRequest) {
       parsed.data.stream === true ||
       req.headers.get("accept")?.includes("text/event-stream");
 
-    const { chatId, openAiMessages, mode, actions, contextText, history } =
+    const { chatId, openAiMessages, mode, actions, contextText, history, healthSummary } =
       await prepareChat(
         session.user.id,
         parsed.data.message,
@@ -235,6 +247,7 @@ export async function POST(req: NextRequest) {
         history,
         hint: (parsed.data.contextMode as CoachContextMode | undefined) ?? mode,
         actions,
+        healthSummary,
       });
       await persistAssistant(
         chatId,
@@ -271,6 +284,7 @@ export async function POST(req: NextRequest) {
           history,
           hint: mode,
           actions,
+          healthSummary,
         });
         await persistAssistant(
           chatId,
@@ -379,6 +393,7 @@ export async function POST(req: NextRequest) {
         history,
         hint: mode,
         actions,
+        healthSummary,
       });
       trimmed = local.message;
       replyMode = local.mode;

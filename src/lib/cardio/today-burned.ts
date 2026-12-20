@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { estimateStepCalories } from "@/lib/activity-health";
 import { formatNutritionDayUtc, nutritionDayUtc } from "@/lib/nutrition-day";
 import { sanitizeExerciseKcal } from "@/lib/daily-kcal";
+import { combineExerciseEnergySources } from "@/lib/energy-sources";
 
 export type TodayExerciseBurn = {
   /** Total exercise kcal to add back to remaining / show on Home */
@@ -134,8 +135,13 @@ export async function getTodayExerciseBurn(
     // Residual from health metric only when it exceeds steps+logged activities
     // (covers wearable active energy not mirrored as EnduranceActivity).
     const metricTotal = sanitizeExerciseKcal(metric?.caloriesBurned ?? 0);
-    const loggedPlusSteps = stepKcal + enduranceKcal + workoutKcal;
-    const residualHealth = Math.max(0, metricTotal - loggedPlusSteps);
+    const combined = combineExerciseEnergySources({
+      stepKcal,
+      enduranceKcal,
+      workoutKcal,
+      healthMetricKcal: metricTotal,
+    });
+    const residualHealth = combined.residualHealth;
 
     const all = [...activities, ...workoutActs];
     if (stepKcal > 0) {
@@ -161,7 +167,7 @@ export async function getTodayExerciseBurn(
       });
     }
 
-    const calories = loggedPlusSteps + residualHealth;
+    const calories = combined.calories;
     const hasMeasured = all.some(
       (a) => !a.estimated && a.source !== "MANUAL" && a.source !== "STEPS"
     );

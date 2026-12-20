@@ -220,8 +220,9 @@ export const HomeDashboardPremium = memo(function HomeDashboardPremium({
           </div>
         </div>
         {recoveryScore != null && (
-          <p className="shrink-0 text-sm font-bold tabular-nums text-indigo-300">
+          <p className="shrink-0 text-right text-sm font-bold tabular-nums text-indigo-300">
             {Math.round(recoveryScore)}%
+            <span className="block text-[10px] font-medium text-indigo-200/80">Modellschätzung</span>
           </p>
         )}
       </Link>

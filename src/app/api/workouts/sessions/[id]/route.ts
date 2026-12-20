@@ -2,9 +2,9 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import { awardXPForAction } from "@/lib/gamification";
+import { finishWorkoutOnce } from "@/lib/workout-completion";
 import { evaluateAndUnlockAchievements } from "@/lib/achievement-engine";
-import { recordExerciseUsage, updateTrainingStreak } from "@/lib/workout-plans";
+import { recordExerciseUsage } from "@/lib/workout-plans";
 import {
   computePRUpdates,
   sessionDurationSec,
@@ -233,20 +233,29 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           ? Math.max(0, Math.round(body.caloriesBurned))
           : null;
 
-      const completed = await prisma.workoutSession.update({
-        where: { id },
-        data: {
-          status: "COMPLETED",
-          completedAt: new Date(),
-          durationSec,
-          caloriesBurned: calories,
-          notes: body.notes,
-          ...(typeof body.name === "string" && body.name.trim()
-            ? { name: body.name.trim() }
-            : {}),
-        },
-        include: { sets: true },
+      const completed = await finishWorkoutOnce({
+        userId: session.user.id,
+        sessionId: id,
+        completedAt: new Date(),
+        durationSec,
+        caloriesBurned: calories,
+        notes: typeof body.notes === "string" ? body.notes : null,
+        name: typeof body.name === "string" ? body.name.trim() : null,
       });
+      if (!completed) {
+        const existing = await prisma.workoutSession.findFirst({
+          where: { id, userId: session.user.id },
+          include: sessionSetsInclude,
+        });
+        return jsonOk({
+          session: existing,
+          newPRs: [],
+          analysis: null,
+          unlocks: [],
+          nextWorkout: null,
+          alreadyCompleted: true,
+        });
+      }
 
       const existingPRs = await prisma.personalRecord.findMany({
         where: { userId: session.user.id },
@@ -329,8 +338,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         recentWeeklyVolume
       );
 
-      await awardXPForAction(session.user.id, "WORKOUT_COMPLETED");
-      await updateTrainingStreak(session.user.id);
+      // XP and the training streak were awarded inside finishWorkoutOnce.
       // Nutrition streak is food-log only — do not bump on training complete.
       await upsertMissingPersonalRecords(session.user.id).catch(() => 0);
       const unlocks = await evaluateAndUnlockAchievements(session.user.id);
