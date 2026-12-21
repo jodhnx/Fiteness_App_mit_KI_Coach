@@ -45,6 +45,7 @@ type PlanExercise = {
   targetSets: number;
   targetReps: string;
   restSeconds: number;
+  notes?: string | null;
   setTargets?: unknown;
   exercise: { id: string; name: string; muscleGroup: string };
 };
@@ -289,6 +290,104 @@ export default function PlanEditorPage() {
     saveOrder(reordered);
   }
 
+  function moveExercise(exerciseId: string, direction: -1 | 1) {
+    if (!activeDay) return;
+    const index = activeDay.exercises.findIndex((exercise) => exercise.id === exerciseId);
+    const target = activeDay.exercises[index + direction];
+    if (!target) return;
+    onReorder(exerciseId, target.id);
+  }
+
+  async function duplicateExercise(exerciseId: string) {
+    if (!activeDayId) return;
+    const source = activeDay?.exercises.find((exercise) => exercise.id === exerciseId);
+    if (!source) return;
+    const res = await fetch(`/api/workouts/plans/${planId}/exercises`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        workoutDayId: activeDayId,
+        exerciseLibraryId: source.exercise.id,
+        targetSets: source.targetSets,
+        targetReps: source.targetReps,
+        restSeconds: source.restSeconds,
+        allowDuplicate: true,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error ?? "Duplizieren fehlgeschlagen");
+      return;
+    }
+    setPlan((current) => {
+      if (!current) return current;
+      const next = {
+        ...current,
+        days: current.days.map((day) =>
+          day.id === activeDayId ? { ...day, exercises: [...day.exercises, data.exercise as PlanExercise] } : day
+        ),
+      };
+      cachePlan(next);
+      return next;
+    });
+  }
+
+  async function saveExerciseMeta(exerciseId: string, patch: { restSeconds?: number; notes?: string }) {
+    await fetch(`/api/workouts/plans/${planId}/exercises`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workoutExerciseId: exerciseId, ...patch }),
+    });
+  }
+
+  async function addDay() {
+    const res = await fetch(`/api/workouts/plans/${planId}/days`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `Tag ${(plan?.days.length ?? 0) + 1}` }),
+    });
+    if (!res.ok) {
+      toast.error("Tag konnte nicht angelegt werden");
+      return;
+    }
+    window.location.reload();
+  }
+
+  async function duplicateDay() {
+    if (!activeDayId) return;
+    const res = await fetch(`/api/workouts/plans/${planId}/days`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "duplicate", dayId: activeDayId }),
+    });
+    if (!res.ok) {
+      toast.error("Tag konnte nicht dupliziert werden");
+      return;
+    }
+    window.location.reload();
+  }
+
+  async function moveDay(direction: -1 | 1) {
+    if (!plan || !activeDayId) return;
+    const ordered = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder);
+    const index = ordered.findIndex((day) => day.id === activeDayId);
+    const swap = ordered[index + direction];
+    if (!swap) return;
+    await Promise.all([
+      fetch(`/api/workouts/plans/${planId}/days`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dayId: activeDayId, dayOrder: swap.dayOrder }),
+      }),
+      fetch(`/api/workouts/plans/${planId}/days`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dayId: swap.id, dayOrder: ordered[index].dayOrder }),
+      }),
+    ]);
+    window.location.reload();
+  }
+
   const addExercise = useCallback(
     async (picked: LibraryExercise) => {
       if (!activeDayId || !plan) {
@@ -493,6 +592,28 @@ export default function PlanEditorPage() {
         onBlur={savePlanMeta}
         className={cn("text-2xl font-bold h-14 rounded-2xl border", wInput)}
       />
+      <Input
+        value={plan.description ?? ""}
+        onChange={(e) => setPlan({ ...plan, description: e.target.value })}
+        onBlur={savePlanMeta}
+        placeholder="Beschreibung"
+        className={cn("rounded-2xl", wInput)}
+      />
+      <div className="rounded-2xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+        <p className="font-medium">Wochenübersicht</p>
+        <p className={cn("mt-1", wMuted)}>
+          {plan.days.map((day) => `${day.name}: ${day.exercises.length} Übungen`).join(" · ")}
+        </p>
+        {plan.days.some((day) => day.exercises.length === 0) && (
+          <p className="mt-1 text-amber-700 dark:text-amber-300">Mindestens ein Tag hat noch keine Übung.</p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void addDay()}>Tag hinzufügen</Button>
+        <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void duplicateDay()}>Tag duplizieren</Button>
+        <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void moveDay(-1)}>Tag nach oben</Button>
+        <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void moveDay(1)}>Tag nach unten</Button>
+      </div>
 
       {plan.days.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -568,6 +689,8 @@ export default function PlanEditorPage() {
               muscleGroup: ex.exercise.muscleGroup,
               targetSets: ex.targetSets,
               targetReps: ex.targetReps,
+              restSeconds: ex.restSeconds,
+              notes: ex.notes,
               setTargets: ex.setTargets,
               libraryId: ex.exercise.id,
             }))}
@@ -575,6 +698,9 @@ export default function PlanEditorPage() {
             onRemove={removeExercise}
             onReplace={openReplace}
             onSaveSets={saveExerciseSets}
+            onMove={moveExercise}
+            onDuplicate={(id) => void duplicateExercise(id)}
+            onSaveMeta={(id, patch) => void saveExerciseMeta(id, patch)}
           />
         </>
       )}

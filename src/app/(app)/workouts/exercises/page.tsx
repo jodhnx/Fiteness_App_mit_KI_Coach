@@ -243,51 +243,6 @@ export default function ExercisesPage() {
           ))}
         </div>
 
-      {selected && (
-        <div className={cn(wCard, "p-4 space-y-3 border-zinc-200 dark:border-white/[0.1]")}>
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className={cn("text-lg font-bold", wTitle)}>{selected.name}</p>
-              <p className={cn("text-sm", wMuted)}>{selected.muscleGroup}</p>
-            </div>
-            <button
-              type="button"
-              className={cn("text-sm", wMuted)}
-              onClick={() => setSelected(null)}
-            >
-              ✕
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            <InfoRow label="Zielmuskel" value={selected.muscleGroup} />
-            <InfoRow
-              label="Schwierigkeit"
-              value={DIFFICULTY_DE[selected.difficulty] ?? selected.difficulty}
-            />
-            <InfoRow
-              label="Equipment"
-              value={EQUIPMENT_DE[selected.equipment] ?? selected.equipment}
-            />
-            <InfoRow label="Genutzt" value={`${selected.popularity}×`} />
-          </div>
-          <Link href={`/workouts/exercises/${selected.id}`}>
-            <span className="flex items-center justify-center gap-1 w-full h-11 rounded-xl bg-zinc-100 text-zinc-900 text-sm font-medium dark:bg-white/10 dark:text-white">
-              Ausführung & Statistik
-              <ChevronRight className="h-4 w-4" />
-            </span>
-          </Link>
-          <button
-            type="button"
-            className="w-full min-h-11 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm font-medium text-amber-800 dark:text-amber-200"
-            onClick={() => void toggleFavorite(selected)}
-          >
-            {favorites.some((f) => f.id === selected.id)
-              ? "Aus Favoriten entfernen"
-              : "Zu Favoriten hinzufügen"}
-          </button>
-        </div>
-      )}
-
       <div className="space-y-2">
         {loading && list.length === 0 && (
           <p className={cn("text-sm text-center py-8", wMuted)}>Lädt…</p>
@@ -301,27 +256,76 @@ export default function ExercisesPage() {
                 : "Keine Übungen gefunden"}
           </p>
         )}
-        {list.map((ex) => (
-          <button
-            key={ex.id}
-            type="button"
-            onClick={() => setSelected(ex)}
-            className={cn(
-              "w-full flex items-center justify-between rounded-2xl px-4 py-3.5 text-left border transition-colors active:scale-[0.98]",
-              selected?.id === ex.id
-                ? "border-zinc-300 bg-zinc-100 dark:border-white/20 dark:bg-zinc-800/80"
-                : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
-            )}
-          >
-            <div className="min-w-0">
-              <p className={cn("font-semibold truncate", wTitle)}>{ex.name}</p>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                {ex.muscleGroup} · {EQUIPMENT_DE[ex.equipment] ?? ex.equipment}
-              </p>
+        {list.map((ex) => {
+          const open = selected?.id === ex.id;
+          return (
+            <div key={ex.id} className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setSelected(open ? null : ex)}
+                aria-expanded={open}
+                className={cn(
+                  "w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left border transition-colors active:scale-[0.98]",
+                  open
+                    ? "border-zinc-300 bg-zinc-100 dark:border-white/20 dark:bg-zinc-800/80"
+                    : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
+                )}
+              >
+                <ExerciseThumb imageUrl={ex.imageUrl} />
+                <div className="min-w-0 flex-1">
+                  <p className={cn("font-semibold truncate", wTitle)}>{ex.name}</p>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {ex.muscleGroup} · {EQUIPMENT_DE[ex.equipment] ?? ex.equipment}
+                  </p>
+                </div>
+                <ChevronRight className={cn("h-5 w-5 text-zinc-400 dark:text-zinc-600 shrink-0 transition-transform", open && "rotate-90")} />
+              </button>
+              {open && (
+                <div className={cn(wCard, "p-4 space-y-3 border-zinc-200 dark:border-white/[0.1]")}>
+                  {ex.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={ex.imageUrl}
+                      alt={ex.name}
+                      className="w-full h-44 object-contain rounded-xl bg-zinc-950"
+                    />
+                  )}
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <InfoRow label="Zielmuskel" value={ex.muscleGroup} />
+                    <InfoRow
+                      label="Schwierigkeit"
+                      value={DIFFICULTY_DE[ex.difficulty] ?? ex.difficulty}
+                    />
+                    <InfoRow
+                      label="Equipment"
+                      value={EQUIPMENT_DE[ex.equipment] ?? ex.equipment}
+                    />
+                    <InfoRow label="Genutzt" value={`${ex.popularity}×`} />
+                  </div>
+                  {ex.description && <p className={cn("text-sm", wMuted)}>{ex.description}</p>}
+                  {ex.instructions && (
+                    <p className="text-sm whitespace-pre-line text-zinc-700 dark:text-zinc-300">{ex.instructions}</p>
+                  )}
+                  <Link href={`/workouts/exercises/${ex.id}`}>
+                    <span className="flex items-center justify-center gap-1 w-full h-11 rounded-xl bg-zinc-100 text-zinc-900 text-sm font-medium dark:bg-white/10 dark:text-white">
+                      Ausführung & Statistik
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="w-full min-h-11 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm font-medium text-amber-800 dark:text-amber-200"
+                    onClick={() => void toggleFavorite(ex)}
+                  >
+                    {favorites.some((f) => f.id === ex.id)
+                      ? "Aus Favoriten entfernen"
+                      : "Zu Favoriten hinzufügen"}
+                  </button>
+                </div>
+              )}
             </div>
-            <ChevronRight className="h-5 w-5 text-zinc-400 dark:text-zinc-600 shrink-0" />
-          </button>
-        ))}
+          );
+        })}
         {tab === "all" && (isSearching ? searchHasMore : browseHasMore) && (
           <button
             type="button"
@@ -333,6 +337,16 @@ export default function ExercisesPage() {
         )}
       </div>
     </div>
+  );
+}
+
+function ExerciseThumb({ imageUrl }: { imageUrl?: string | null }) {
+  if (!imageUrl) {
+    return <div className="h-14 w-14 shrink-0 rounded-xl bg-zinc-200 dark:bg-zinc-800" aria-hidden />;
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover bg-zinc-950" />
   );
 }
 

@@ -29,6 +29,7 @@ const planSelect = {
           targetSets: true,
           targetReps: true,
           restSeconds: true,
+          notes: true,
           setTargets: true,
           exercise: {
             select: { id: true, name: true, muscleGroup: true },

@@ -43,7 +43,13 @@ function ExerciseRow({
           : "bg-white border border-zinc-200 shadow-sm hover:border-accent/40 dark:bg-zinc-900/80 dark:border-white/5 dark:shadow-none dark:hover:border-cyan-500/30"
       )}
     >
-      <div className="min-w-0">
+      {ex.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={ex.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover bg-zinc-950 mr-3" />
+      ) : (
+        <div className="h-12 w-12 shrink-0 rounded-xl bg-zinc-200 dark:bg-zinc-800 mr-3" aria-hidden />
+      )}
+      <div className="min-w-0 flex-1">
         <p className="font-semibold text-zinc-900 truncate dark:text-white">{ex.name}</p>
         <p className="text-xs text-zinc-500 mt-0.5">
           {ex.muscleGroup}

@@ -64,6 +64,36 @@ export async function POST(req: NextRequest, { params }: Params) {
       return jsonOk({ days: created }, 201);
     }
 
+    if (body.action === "duplicate" && typeof body.dayId === "string") {
+      if (plan.days.length >= 7) return jsonError("Maximal 7 Trainingstage pro Plan", 400);
+      const source = await prisma.workoutDay.findFirst({
+        where: { id: body.dayId, workoutPlanId: planId },
+        include: { exercises: { orderBy: { orderIndex: "asc" } } },
+      });
+      if (!source) return jsonError("Trainingstag nicht gefunden", 404);
+      const maxOrder = Math.max(-1, ...plan.days.map((d) => d.dayOrder));
+      const copy = await prisma.workoutDay.create({
+        data: {
+          workoutPlanId: planId,
+          name: `${source.name} Kopie`,
+          description: source.description,
+          dayOrder: maxOrder + 1,
+          exercises: {
+            create: source.exercises.map((exercise) => ({
+              exerciseLibraryId: exercise.exerciseLibraryId,
+              orderIndex: exercise.orderIndex,
+              targetSets: exercise.targetSets,
+              targetReps: exercise.targetReps,
+              restSeconds: exercise.restSeconds,
+              notes: exercise.notes,
+              setTargets: exercise.setTargets ?? undefined,
+            })),
+          },
+        },
+      });
+      return jsonOk({ day: copy }, 201);
+    }
+
     if (plan.days.length >= 7) return jsonError("Maximal 7 Trainingstage pro Plan", 400);
 
     const parsed = createSchema.safeParse(body);

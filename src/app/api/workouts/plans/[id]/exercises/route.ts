@@ -23,6 +23,7 @@ const planExerciseSelect = {
   targetSets: true,
   targetReps: true,
   restSeconds: true,
+  notes: true,
   setTargets: true,
   exercise: { select: { id: true, name: true, muscleGroup: true } },
 } as const;
@@ -99,7 +100,9 @@ export async function POST(req: NextRequest, { params }: Params) {
         exerciseLibraryId: parsed.data.exerciseLibraryId,
       },
     });
-    if (duplicate) return jsonError("Diese Übung ist bereits im Workout", 409);
+    if (duplicate && body.allowDuplicate !== true) {
+      return jsonError("Diese Übung ist bereits im Workout", 409);
+    }
 
     const maxOrder = await prisma.workoutExercise.aggregate({
       where: { workoutDayId: day.id },

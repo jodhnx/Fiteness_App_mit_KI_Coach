@@ -11,6 +11,9 @@ export type LibraryExercise = {
   equipment: string;
   ratingAvg: number | null;
   popularity: number;
+  imageUrl?: string | null;
+  description?: string;
+  instructions?: string;
 };
 
 type Options = {

@@ -107,6 +107,12 @@ type Props = {
   onRemove: () => void;
   onReplace: () => void;
   onSaveSets: (sets: PlanSetTarget[]) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  onDuplicate?: () => void;
+  restSeconds?: number;
+  notes?: string | null;
+  onSaveMeta?: (patch: { restSeconds?: number; notes?: string }) => void;
 };
 
 export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
@@ -119,6 +125,12 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
   onRemove,
   onReplace,
   onSaveSets,
+  onMoveUp,
+  onMoveDown,
+  onDuplicate,
+  restSeconds,
+  notes,
+  onSaveMeta,
 }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id });
@@ -197,6 +209,15 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
           </p>
           <p className="text-xs text-zinc-500">{muscleGroup}</p>
         </div>
+        <Button type="button" variant="ghost" size="icon" onClick={onMoveUp} title="Nach oben" disabled={!onMoveUp}>
+          ↑
+        </Button>
+        <Button type="button" variant="ghost" size="icon" onClick={onMoveDown} title="Nach unten" disabled={!onMoveDown}>
+          ↓
+        </Button>
+        <Button type="button" variant="ghost" size="icon" onClick={onDuplicate} title="Duplizieren" disabled={!onDuplicate}>
+          ⧉
+        </Button>
         <Button type="button" variant="ghost" size="icon" onClick={onReplace} title="Ersetzen">
           <RefreshCw className="h-4 w-4 text-cyan-400" />
         </Button>
@@ -250,6 +271,27 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
           <Plus className="h-4 w-4 mr-2" />
           Satz hinzufügen
         </Button>
+        {onSaveMeta && (
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <label className="text-xs text-zinc-500">
+              Pause (s)
+              <Input
+                type="number"
+                className="mt-1 h-11"
+                defaultValue={restSeconds ?? 90}
+                onBlur={(event) => onSaveMeta({ restSeconds: Number(event.target.value) || 90 })}
+              />
+            </label>
+            <label className="text-xs text-zinc-500">
+              Notiz
+              <Input
+                className="mt-1 h-11"
+                defaultValue={notes ?? ""}
+                onBlur={(event) => onSaveMeta({ notes: event.target.value })}
+              />
+            </label>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -265,6 +307,8 @@ export type PlanDaySortableItem = {
   muscleGroup: string;
   targetSets: number;
   targetReps: string;
+  restSeconds: number;
+  notes?: string | null;
   setTargets: unknown;
   libraryId: string;
 };
@@ -275,6 +319,9 @@ type PlanDaySortableListProps = {
   onRemove: (id: string) => void;
   onReplace: (id: string, libraryId: string) => void;
   onSaveSets: (id: string, sets: PlanSetTarget[]) => void;
+  onMove?: (id: string, direction: -1 | 1) => void;
+  onDuplicate?: (id: string) => void;
+  onSaveMeta?: (id: string, patch: { restSeconds?: number; notes?: string }) => void;
 };
 
 /** Isolated so @dnd-kit stays out of the plan-page initial chunk. */
@@ -284,6 +331,9 @@ export function PlanDaySortableList({
   onRemove,
   onReplace,
   onSaveSets,
+  onMove,
+  onDuplicate,
+  onSaveMeta,
 }: PlanDaySortableListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -309,7 +359,7 @@ export function PlanDaySortableList({
             </CardContent>
           </Card>
         ) : (
-          exercises.map((ex) => (
+          exercises.map((ex, index) => (
             <PlanExerciseSetsCard
               key={ex.id}
               id={ex.id}
@@ -318,9 +368,15 @@ export function PlanDaySortableList({
               targetSets={ex.targetSets}
               targetReps={ex.targetReps}
               setTargets={ex.setTargets}
+              restSeconds={ex.restSeconds}
+              notes={ex.notes}
               onRemove={() => onRemove(ex.id)}
               onReplace={() => onReplace(ex.id, ex.libraryId)}
               onSaveSets={(sets) => onSaveSets(ex.id, sets)}
+              onMoveUp={onMove && index > 0 ? () => onMove(ex.id, -1) : undefined}
+              onMoveDown={onMove && index < exercises.length - 1 ? () => onMove(ex.id, 1) : undefined}
+              onDuplicate={onDuplicate ? () => onDuplicate(ex.id) : undefined}
+              onSaveMeta={onSaveMeta ? (patch) => onSaveMeta(ex.id, patch) : undefined}
             />
           ))
         )}

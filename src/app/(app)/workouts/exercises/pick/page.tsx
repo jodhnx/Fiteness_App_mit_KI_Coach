@@ -41,6 +41,9 @@ type Exercise = {
   muscleGroup: string;
   difficulty: string;
   equipment: string;
+  imageUrl?: string | null;
+  description?: string;
+  instructions?: string;
 };
 
 export default function ExercisePickPage() {
@@ -52,6 +55,7 @@ export default function ExercisePickPage() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const searchUrl = useMemo(() => {
     const params = new URLSearchParams({ limit: "80", sort: "popularity" });
@@ -144,19 +148,51 @@ export default function ExercisePickPage() {
             </p>
           )}
           {!loading &&
-            exercises.map((ex) => (
-              <button
-                key={ex.id}
-                type="button"
-                onClick={() => router.push(`/workouts/exercises/${ex.id}`)}
-                className="w-full min-h-14 text-left card-premium p-4 active:scale-[0.99] duration-100"
-              >
-                <p className={cn("font-semibold", wTitle)}>{ex.name}</p>
-                <p className="text-xs text-zinc-500 mt-1">
-                  {ex.muscleGroup} · {ex.difficulty} · {ex.equipment}
-                </p>
-              </button>
-            ))}
+            exercises.map((ex) => {
+              const open = openId === ex.id;
+              return (
+                <div key={ex.id} className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(open ? null : ex.id)}
+                    aria-expanded={open}
+                    className="w-full min-h-14 text-left card-premium p-3 active:scale-[0.99] duration-100 flex items-center gap-3"
+                  >
+                    {ex.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={ex.imageUrl} alt="" className="h-14 w-14 rounded-xl object-cover bg-zinc-950 shrink-0" />
+                    ) : (
+                      <div className="h-14 w-14 rounded-xl bg-zinc-200 dark:bg-zinc-800 shrink-0" aria-hidden />
+                    )}
+                    <span className="min-w-0">
+                      <span className={cn("font-semibold block", wTitle)}>{ex.name}</span>
+                      <span className="text-xs text-zinc-500 mt-1 block">
+                        {ex.muscleGroup} · {ex.difficulty} · {ex.equipment}
+                      </span>
+                    </span>
+                  </button>
+                  {open && (
+                    <div className="card-premium p-3 space-y-2">
+                      {ex.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={ex.imageUrl} alt={ex.name} className="w-full h-44 object-contain rounded-xl bg-zinc-950" />
+                      )}
+                      {ex.description && <p className={cn("text-sm", wMuted)}>{ex.description}</p>}
+                      {ex.instructions && (
+                        <p className="text-sm whitespace-pre-line text-zinc-700 dark:text-zinc-300">{ex.instructions}</p>
+                      )}
+                      <button
+                        type="button"
+                        className="w-full min-h-11 rounded-xl bg-zinc-100 text-sm font-medium dark:bg-white/10"
+                        onClick={() => router.push(`/workouts/exercises/${ex.id}`)}
+                      >
+                        Statistik öffnen
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           {!loading && exercises.length < total && (
             <button
               type="button"

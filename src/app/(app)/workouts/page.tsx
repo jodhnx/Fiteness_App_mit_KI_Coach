@@ -250,6 +250,20 @@ export default function WorkoutsHubPage() {
           Start & Bibliothek
         </h2>
         <TrainingChoiceCard
+          href="/workouts/create"
+          title="Eigener Plan"
+          description="Leer starten und selbst füllen"
+          icon={Plus}
+          iconClassName={iconTone}
+        />
+        <TrainingChoiceCard
+          href="/workouts/generator"
+          title="Plan erstellen lassen"
+          description="Lokaler Vorschlag aus deinen Vorgaben"
+          icon={Sparkles}
+          iconClassName={iconTone}
+        />
+        <TrainingChoiceCard
           href="/workouts/quick"
           title="Quick Workout"
           description="Übungen wählen · Sofort starten"

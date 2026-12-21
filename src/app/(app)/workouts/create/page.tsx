@@ -22,6 +22,7 @@ export default function CreatePlanPage() {
   const [name, setName] = useState("");
   const [focus, setFocus] = useState<PlanFocusId>("PUSH");
   const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [saving, setSaving] = useState(false);
 
   function toggleWeekday(id: number) {
     setWeekdays((prev) =>
@@ -34,21 +35,20 @@ export default function CreatePlanPage() {
       toast.error("Bitte einen Plannamen eingeben");
       return;
     }
-    if (weekdays.length === 0) {
-      toast.error("Mindestens einen Trainingstag wählen");
-      return;
-    }
+    if (saving) return;
+    setSaving(true);
 
     const focusLabel = PLAN_FOCUS_OPTIONS.find((f) => f.id === focus)?.label ?? focus;
     const sortedDays = [...weekdays].sort((a, b) => a - b);
-    const days = sortedDays.map((wd) => {
+    const days = (sortedDays.length > 0 ? sortedDays : [-1]).map((wd, index) => {
       const weekday = TRAINING_WEEKDAYS.find((w) => w.id === wd);
       return {
-        name: weekday?.label ?? `Tag ${wd + 1}`,
+        name: weekday?.label ?? `Tag ${index + 1}`,
         description: focusLabel,
       };
     });
 
+    try {
     const res = await fetch("/api/workouts/plans", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -61,6 +61,7 @@ export default function CreatePlanPage() {
     });
     const data = await res.json();
     if (!res.ok) {
+      setSaving(false);
       toast.error(data.error ?? "Plan konnte nicht erstellt werden");
       return;
     }
@@ -68,6 +69,10 @@ export default function CreatePlanPage() {
     invalidateCache(CACHE_KEYS.PLANS_LIST);
     invalidateCache("workouts-my-plans-hub");
     router.push(`/workouts/plans/${data.plan.id}`);
+    } catch {
+      setSaving(false);
+      toast.error("Plan konnte nicht erstellt werden");
+    }
   }
 
   return (
@@ -122,16 +127,16 @@ export default function CreatePlanPage() {
             ))}
           </div>
           <p className={cn("text-xs mt-2", wMuted)}>
-            Der Plan startet leer — du fügst Übungen selbst hinzu.
+            Ohne Wochentag startet der Plan mit einem leeren Tag. Übungen fügst du danach hinzu.
           </p>
         </div>
 
         <Button
           className="w-full h-14 text-base rounded-2xl"
-          disabled={!name.trim() || weekdays.length === 0}
+          disabled={!name.trim() || saving}
           onClick={() => void save()}
         >
-          Erstellen
+          {saving ? "Speichert…" : "Erstellen"}
         </Button>
       </div>
     </FullscreenPage>
