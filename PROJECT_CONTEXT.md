@@ -74,6 +74,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Phase 8 lokal. Der Coach antwortet ohne API-Schlüssel über die lokale Engine. Wissensstand `src/lib/coach-engine/corpus.ts`. Katalogfragen lösen Lebensmittel, Übungen, Rekorde und Pläne auf, ohne ungefragt zu speichern. Kein lokales Sprachmodell.
 
+21.12.2026: Phase 9 lokal. Die Profilbearbeitung zeigt Ziel, kcal und Makros vor dem Speichern. Bei manuellem Makro und Zielwechsel muss zwischen Behalten und Neuberechnen gewählt werden. Fehlgeschlagenes Speichern ändert die angezeigten Sollwerte nicht. Passwort-Reset per Mail bleibt offen, Auth unverändert.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|

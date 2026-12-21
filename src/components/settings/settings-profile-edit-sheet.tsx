@@ -154,6 +154,7 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [macrosTouched, setMacrosTouched] = useState(false);
+  const [goalChoice, setGoalChoice] = useState<"keep" | "recalc" | null>(null);
   const saveLock = useRef(false);
   useBodyScrollLock(open);
 
@@ -166,6 +167,7 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
     setDraft(initial);
     setErrors({});
     setMacrosTouched(false);
+    setGoalChoice(null);
     saveLock.current = false;
   }, [open, initial]);
 
@@ -226,19 +228,40 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
     onClose();
   }, [saving, onClose]);
 
+  const goalChanged = draft.nutritionGoal !== initial.nutritionGoal;
+
+  const commitSave = useCallback(
+    async (nextDraft: ProfileEditForm, manual: boolean) => {
+      if (saving || saveLock.current) return;
+      const nextErrors = validateProfileEditForm(nextDraft);
+      setErrors(nextErrors);
+      if (Object.keys(nextErrors).length > 0) return;
+      saveLock.current = true;
+      try {
+        const ok = await onSave(nextDraft, { macrosTouched: manual });
+        if (!ok) saveLock.current = false;
+      } catch {
+        saveLock.current = false;
+      }
+    },
+    [onSave, saving]
+  );
+
   const handleSave = useCallback(async () => {
-    if (saving || saveLock.current) return;
-    const nextErrors = validateProfileEditForm(draft);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-    saveLock.current = true;
-    try {
-      const ok = await onSave(draft, { macrosTouched });
-      if (!ok) saveLock.current = false;
-    } catch {
-      saveLock.current = false;
-    }
-  }, [draft, onSave, saving]);
+    if (goalChanged && macrosTouched && goalChoice == null) return;
+    const manual = goalChanged && macrosTouched ? goalChoice === "keep" : macrosTouched;
+    const nextDraft =
+      !manual && live
+        ? {
+            ...draft,
+            calorieTarget: String(live.calorieTarget),
+            proteinTargetG: String(live.proteinTargetG),
+            carbsTargetG: String(live.carbsTargetG),
+            fatTargetG: String(live.fatTargetG),
+          }
+        : draft;
+    await commitSave(nextDraft, manual);
+  }, [commitSave, draft, goalChanged, goalChoice, live, macrosTouched]);
 
   if (!mounted || !open) return null;
 
@@ -267,7 +290,7 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
           type="button"
           size="sm"
           className="min-h-11 px-4"
-          disabled={saving}
+          disabled={saving || (goalChanged && macrosTouched && goalChoice == null)}
           onClick={() => void handleSave()}
         >
           {saving ? "Speichern…" : "Speichern"}
@@ -408,14 +431,31 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
             </div>
             {live ? (
               <p className="text-[11px] text-zinc-500 leading-relaxed">
-                Vorschlag aus Profil:{" "}
-                <span className="text-zinc-300 tabular-nums">
-                  {live.calorieTarget.toLocaleString("de-DE")} kcal
+                Vorschau {NUTRITION_GOAL_LABELS[draft.nutritionGoal]}:{" "}
+                <span className="tabular-nums text-zinc-800 dark:text-zinc-300">
+                  {live.calorieTarget.toLocaleString("de-DE")} kcal · {live.proteinTargetG} g Protein ·{" "}
+                  {live.carbsTargetG} g KH · {live.fatTargetG} g Fett
                 </span>
                 {macrosTouched
-                  ? " — manuelle Werte werden gespeichert."
-                  : " — Werte werden automatisch angepasst."}
+                  ? " — manuelle Werte sind aktiv."
+                  : " — Werte werden nach Bestätigung gespeichert."}
               </p>
+            ) : null}
+            {goalChanged && macrosTouched ? (
+              <div className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+                <p className="text-xs text-amber-900 dark:text-amber-100">
+                  Das Ziel ändert sich, die Makros wurden manuell gesetzt. Behalte die manuellen Werte
+                  oder berechne sie für das neue Ziel neu.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant={goalChoice === "keep" ? "default" : "secondary"} onClick={() => setGoalChoice("keep")}>
+                    Manuell behalten
+                  </Button>
+                  <Button type="button" size="sm" variant={goalChoice === "recalc" ? "default" : "secondary"} onClick={() => setGoalChoice("recalc")}>
+                    Neu berechnen
+                  </Button>
+                </div>
+              </div>
             ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -674,7 +714,7 @@ export const SettingsProfileEditSheet = memo(function SettingsProfileEditSheet({
           <Button
             type="button"
             className="w-full min-h-12 rounded-2xl text-base"
-            disabled={saving}
+            disabled={saving || (goalChanged && macrosTouched && goalChoice == null)}
             onClick={() => void handleSave()}
           >
             {saving ? "Speichern…" : "Speichern"}

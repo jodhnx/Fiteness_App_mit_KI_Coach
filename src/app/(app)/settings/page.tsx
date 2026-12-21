@@ -17,7 +17,7 @@ import {
   HOME_INSIGHTS_CACHE,
   HOME_DATA_EVENT,
 } from "@/lib/nutrition-sync";
-import { invalidateCache } from "@/lib/client-cache";
+import { getCacheOwner, invalidateCache } from "@/lib/client-cache";
 import type { NutritionDashboardPayload } from "@/lib/nutrition-defaults";
 import {
   createEmptyNutritionDashboard,
@@ -160,6 +160,7 @@ function SettingsPageInner() {
   );
   const [loggingOut, setLoggingOut] = useState(false);
   const formBaselineRef = useRef<string>("");
+  const saveSeqRef = useRef(0);
 
   const cachedProfile = getCached<ProfileApiResponse>(PROFILE_CACHE_KEY, {
     allowStale: true,
@@ -193,6 +194,18 @@ function SettingsPageInner() {
     setUserImage(profileData.user?.image ?? null);
   }, [profileData, editingPersonal]);
 
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      const owner = getCacheOwner();
+      if (!owner || event.key !== `nexform:profile-rev:${owner}`) return;
+      invalidateCache(PROFILE_CACHE_KEY);
+      invalidateCache(NUTRITION_DASHBOARD_CACHE_KEY);
+      invalidateCache(HOME_DATA_CACHE_KEY);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const livePreview = useMemo(() => previewTargetsFromForm(form), [form]);
 
   useEffect(() => {
@@ -216,18 +229,7 @@ function SettingsPageInner() {
     // Only treat macros as manual when the user explicitly edited them.
     // Auto-filled computed values must NOT lock old Cut macros after switching to Aufbau.
     const manualMacros = opts?.macrosTouched === true;
-
-    const sourcePreview = previewTargetsFromForm(sourceForm);
-    if (sourcePreview) {
-      setPreview({
-        bmi: sourcePreview.bmi,
-        calorieTarget: sourcePreview.calorieTarget,
-        proteinTargetG: sourcePreview.proteinTargetG,
-        carbsTargetG: sourcePreview.carbsTargetG,
-        fatTargetG: sourcePreview.fatTargetG,
-        recommendedTrainingDays: sourcePreview.recommendedTrainingDays,
-      });
-    }
+    const saveSeq = ++saveSeqRef.current;
 
     setSaving(true);
     if (process.env.NODE_ENV === "development") {
@@ -300,6 +302,8 @@ function SettingsPageInner() {
       if (process.env.NODE_ENV === "development") {
         console.log("[settings] PATCH Antwort", res.status, data);
       }
+
+      if (saveSeq !== saveSeqRef.current) return false;
 
       if (!res.ok) {
         const msg =
@@ -422,6 +426,7 @@ function SettingsPageInner() {
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((dash) => {
+          if (saveSeq !== saveSeqRef.current) return;
           if (dash) publishNutritionDashboard(dash);
         })
         .catch(() => undefined);
@@ -437,6 +442,11 @@ function SettingsPageInner() {
       invalidateCache(HOME_COACH_CACHE);
       invalidateCache(HOME_INSIGHTS_CACHE);
       invalidateCache("nutrition-coach");
+
+      const owner = getCacheOwner();
+      if (owner) {
+        localStorage.setItem(`nexform:profile-rev:${owner}`, String(Date.now()));
+      }
 
       toast.success("Änderungen gespeichert");
       setEditingPersonal(false);
