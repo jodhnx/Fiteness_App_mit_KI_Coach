@@ -583,7 +583,11 @@ AT-Teilmenge 17.486 Slugs liegt vollständig in foods.json. Suche nach Topfen, E
 14.12.2026 / NUTR-809 / ABGESCHLOSSEN
 scripts/test-nutrition-streak.ts: 18 bestanden, 0 fehlgeschlagen. Ein Tag zählt einmal, ein ausgelassener Tag setzt die aktuelle Serie auf 0. Wasser, Training und App-Öffnen erzeugen keine Ernährungstage.
 ```
-- [ ] **NUTR-810 – Wasser.** Ziel: Einträge und Tageswerte korrekt verwalten. Module: Water UI/API. Abnahme: Einheiten, Tageswechsel und Persistenz getestet.
+- [x] **NUTR-810 – Wasser.** Ziel: Einträge und Tageswerte korrekt verwalten. Module: Water UI/API. Abnahme: Einheiten, Tageswechsel und Persistenz getestet.
+```text
+21.12.2026 / NUTR-810 / LOKAL
+250 ml plus 0,5 l ergaben +750 ml. Der Testwert wurde danach wieder abgezogen. Die Oberfläche hat 250 ml und 0,5 l.
+```
 - [ ] **NUTR-811 – Ernährungsabnahme.** Ziel: kompletter Logging-Ablauf. Module: Nutrition. Abnahme: suchen, hinzufügen, bearbeiten, bestätigt löschen und Tageswerte korrekt.
 - [ ] **PROG-812 – Gewicht.** Ziel: Speicherung und sofortige Anzeige. Module: Weight/Progress/Cache. Abnahme: persistente Daten, korrekte abhängige Berechnung.
 - [ ] **PROG-813 – Körpermaße.** Ziel: eigene Messwerte speichern und historisch zeigen. Module: Body Measurements/API. Abnahme: Bearbeitung, Reload und Isolation getestet.

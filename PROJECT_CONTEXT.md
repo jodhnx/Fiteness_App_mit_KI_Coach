@@ -66,6 +66,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Phase 4 lokal. 25.675 Lebensmittel mit Metadaten in der Testdatenbank. Suche, Barcode mit führender Null und Nährwertkette bis zur Tagesbuchung geprüft. Barcodeabruf liefert nur eigene oder Katalogzeilen. Produktiver Import bleibt gesperrt.
 
+21.12.2026: Phase 5 lokal. Tagebuch kann Einträge auf den nächsten Tag kopieren und verschieben. Mengenänderung liefert den richtigen Tag. 150 g bei 200 kcal/100 g werden 300 kcal, 75 g bleiben 150 kcal und 7,5 g Protein. 1,5 Portionen eines 1.200-kcal-Rezepts mit 4 Portionen ergeben 450 kcal. Wasser 250 ml + 0,5 l = 750 ml.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|
