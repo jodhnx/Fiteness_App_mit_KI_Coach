@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* App light/dark follows html.dark / data-color-mode, not OS prefers-color-scheme. */
+@custom-variant dark (&:where(.dark, .dark *, [data-color-mode="dark"], [data-color-mode="dark"] *));
+
 :root {
   --background: #f4f7fa;
   --foreground: #0f172a;

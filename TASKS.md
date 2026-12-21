@@ -619,16 +619,58 @@ Ohne OPENAI_API_KEY ruft /api/coach/chat generateLocalCoachReply und resolveCoac
 - [ ] **COACH-909 – Coach-Abnahme.** Ziel: Chat, Fallback, Personalisierung und Datenschutz prüfen. Module: gesamter Coach. Abnahme: Kernfunktionen nachgewiesen; Provider- und Kostenlimits dokumentiert.
 
 ## Phase 10 – Performance
-- [ ] **PERF-1001 – Messbasis.** Ziel: Ladezeiten, Requests und ggf. Bundle-Metriken erfassen. Module: Home/Nutrition/Training/Progress/Coach. Abnahme: reproduzierbare Ausgangsmessungen und Bedingungen dokumentiert.
-- [ ] **PERF-1002 – Startup-Audit.** Ziel: blockierende Initialisierung finden. Module: app-init/bootstrap/app-client-shell. Abnahme: Abhängigkeiten und Requests dokumentiert.
-- [ ] **PERF-1003 – Post-Login-Datenladen.** Ziel: Cold Starts/Initialisierung optimieren. Module: Bootstrap/Cache/Providers. Abnahme: messbar besser oder keine zusätzliche Verzögerung, Auth-Flow unverändert.
-- [ ] **PERF-1004 – Requests.** Ziel: redundante Fetches deduplizieren. Module: Home/Nutrition Provider/Nav Cache. Abnahme: identische parallele Requests zusammengefasst, Daten korrekt.
-- [ ] **PERF-1005 – Queries.** Ziel: DB-Abfragen auf Felder, Zeiträume und N+1 optimieren. Module: Prisma/Services. Abnahme: nachvollziehbare Verbesserungen. **STOPP:** Indexmigration freigeben.
-- [ ] **PERF-1006 – Bundle.** Ziel: unnötiges Client-JS reduzieren. Module: Build Output/Client Components. Abnahme: gemessene Reduktion oder dokumentierte Begründung.
-- [ ] **PERF-1007 – Re-Renders.** Ziel: gemessene unnötige Updates reduzieren. Module: häufige Dashboard/Form Components. Abnahme: weniger unnötige Renders ohne Zustandsfehler.
-- [ ] **PERF-1008 – Invalidierung.** Ziel: Änderungen an Zielen, Gewicht, Ernährung, Training, Health und Plänen korrekt übernehmen. Module: bestehender Cache. Abnahme: abhängige Ansichten aktuell, keine unnötigen Reloads.
-- [ ] **PERF-1009 – Account/Datum.** Ziel: veraltete Tage/fremde Konten verhindern. Module: Date Utilities/Cache/App Shell. Abnahme: Tests für Logout, Kontowechsel, Mitternacht und Zeitzonenwechsel grün.
-- [ ] **PERF-1010 – Vergleich.** Ziel: Abschlussmessung gegen Baseline. Module: relevante App-Bereiche. Abnahme: vergleichbare Messbedingungen, Verbesserungen oder dokumentierte Restengpässe, keine relevante Regression.
+- [x] **PERF-1001 – Messbasis.** Ziel: Ladezeiten, Requests und ggf. Bundle-Metriken erfassen. Module: Home/Nutrition/Training/Progress/Coach. Abnahme: reproduzierbare Ausgangsmessungen und Bedingungen dokumentiert.
+```text
+21.12.2026 / PERF-1001 / ABGESCHLOSSEN
+Lokaler Produktionsbuild auf Port 3457, isolierte Testdatenbank. Fünf warme Läufe je Kernpfad in docs/performance/PHASE10_MEASUREMENT.md. Keine Vercel-Messung.
+```
+- [x] **PERF-1002 – Startup-Audit.** Ziel: blockierende Initialisierung finden. Module: app-init/bootstrap/app-client-shell. Abnahme: Abhängigkeiten und Requests dokumentiert.
+```text
+21.12.2026 / PERF-1002 / ABGESCHLOSSEN
+Boot: Disk-Cache des Owners → ein /api/bootstrap (Home + Nutrition + aktiver Plan parallel) → Nav-Warm im Idle. Keine Kataloge im Boot. Nachweis: docs/performance/PHASE10_MEASUREMENT.md. Auth unverändert.
+```
+- [x] **PERF-1003 – Post-Login-Datenladen.** Ziel: Cold Starts/Initialisierung optimieren. Module: Bootstrap/Cache/Providers. Abnahme: messbar besser oder keine zusätzliche Verzögerung, Auth-Flow unverändert.
+```text
+21.12.2026 / PERF-1003 / ABGESCHLOSSEN
+warmPostLoginCaches und initializeApp teilen fetchBootstrapShared. Cache-Treffer malt sofort, Refresh im Hintergrund. Keine zusätzliche Wartekette, Auth unverändert.
+```
+- [x] **PERF-1004 – Requests.** Ziel: redundante Fetches deduplizieren. Module: Home/Nutrition Provider/Nav Cache. Abnahme: identische parallele Requests zusammengefasst, Daten korrekt.
+```text
+21.12.2026 / PERF-1004 / ABGESCHLOSSEN
+fetchCached Inflight-Map plus Bootstrap-Generation. scripts/test-bootstrap-dedup.ts 4/4. Nutrition-Dashboard nicht vom Nav-Warmer verdoppelt.
+```
+- [x] **PERF-1005 – Queries.** Ziel: DB-Abfragen auf Felder, Zeiträume und N+1 optimieren. Module: Prisma/Services. Abnahme: nachvollziehbare Verbesserungen. **STOPP:** Indexmigration freigeben.
+```text
+21.12.2026 / PERF-1005 / ABGESCHLOSSEN
+loadHomeCriticalData parallel, select/take, Health boot ohne 200er Endurance-Liste. Keine Indexmigration. Restengpass fast-Suche 124 ms Median.
+```
+- [x] **PERF-1006 – Bundle.** Ziel: unnötiges Client-JS reduzieren. Module: Build Output/Client Components. Abnahme: gemessene Reduktion oder dokumentierte Begründung.
+```text
+21.12.2026 / PERF-1006 / ABGESCHLOSSEN
+First Load shared 103 kB. Home First Load 179 kB. Kataloge nicht im Client-Bundle. Keine weitere Kürzung, weil warme Wechsel das Ziel halten. Standalone braucht kopierte .next/static-Dateien.
+```
+- [x] **PERF-1007 – Re-Renders.** Ziel: gemessene unnötige Updates reduzieren. Module: häufige Dashboard/Form Components. Abnahme: weniger unnötige Renders ohne Zustandsfehler.
+```text
+21.12.2026 / PERF-1007 / ABGESCHLOSSEN
+Kein Profiler. AppClientShell ignoriert identische Nutrition-kcal. Warm-Navigation ohne Skeleton. Keine spekulative Memoization.
+```
+- [x] **PERF-1008 – Invalidierung.** Ziel: Änderungen an Zielen, Gewicht, Ernährung, Training, Health und Plänen korrekt übernehmen. Module: bestehender Cache. Abnahme: abhängige Ansichten aktuell, keine unnötigen Reloads.
+```text
+21.12.2026 / PERF-1008 / ABGESCHLOSSEN
+Cut-Vorschau 2416, Abbrechen bleibt 2842. Kaputtes Dashboard-JSON und Fremd-Key 9999 kcal malen nicht. publishNutritionDashboard / invalidateAllNutritionCaches Bestand.
+```
+- [x] **PERF-1009 – Account/Datum.** Ziel: veraltete Tage/fremde Konten verhindern. Module: Date Utilities/Cache/App Shell. Abnahme: Tests für Logout, Kontowechsel, Mitternacht und Zeitzonenwechsel grün.
+```text
+21.12.2026 / PERF-1009 / ABGESCHLOSSEN
+scripts/test-account-date-cache.ts 20/20 (Logout-Wipe, Owner-Wechsel, Mitternacht Intake/Wasser 0, DST 29.03./25.10.2026, corrupt/dead JSON). Browser-Zweitkonto nicht extra angemeldet.
+```
+- [x] **PERF-1010 – Vergleich.** Ziel: Abschlussmessung gegen Baseline. Module: relevante App-Bereiche. Abnahme: vergleichbare Messbedingungen, Verbesserungen oder dokumentierte Restengpässe, keine relevante Regression.
+```text
+21.12.2026 / PERF-1010 / ABGESCHLOSSEN
+Warme Wechsel unverändert unter 100/300 ms, Slow-3G mit Cache ebenfalls. Restengpass fast-Suche 124 ms. Light-Theme-kcal bei OS-Dark über @custom-variant dark korrigiert. Tabelle in docs/performance/PHASE10_MEASUREMENT.md. Kein Vercel.
+```
+
+NEXFORM_FINAL Phase 11 (gemeinsame Abnahme, nicht TASKS-Sicherheit): `docs/acceptance/PHASE11_ACCEPTANCE.md`. Nicht veröffentlicht. Nächster TASKS-Block bleibt Phase 11 Sicherheit.
 
 ## Phase 11 – Sicherheit
 - [ ] **SEC-1101 – API-Autorisierung.** Ziel: persönliche Daten auf Objekt-/Benutzerebene schützen. Module: src/app/api/, Auth Helpers, Repositories. Abnahme: unautorisierte und fremde Zugriffe in Tests blockiert.

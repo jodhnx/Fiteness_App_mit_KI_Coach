@@ -76,6 +76,12 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Phase 9 lokal. Die Profilbearbeitung zeigt Ziel, kcal und Makros vor dem Speichern. Bei manuellem Makro und Zielwechsel muss zwischen Behalten und Neuberechnen gewählt werden. Fehlgeschlagenes Speichern ändert die angezeigten Sollwerte nicht. Passwort-Reset per Mail bleibt offen, Auth unverändert.
 
+21.12.2026: Phase 10 lokal gemessen. Warme Tabwechsel lagen unter 100 ms Reaktion und unter 300 ms nutzbarem Inhalt. Keine Codeänderung, weil das Arbeitsziel in der lokalen Produktionsmessung gehalten wurde. Nachweis: `docs/performance/PHASE10_MEASUREMENT.md`.
+
+21.12.2026: PERF-1002–1010 abgeschlossen. Startup bleibt ein Bootstrap plus Disk-Cache. Slow-3G mit gültigem Cache hält das Wechselziel. Fast-Suche 124 ms bleibt der Restengpass, ohne Indexmigration. First Load shared 103 kB. Light-Theme-kcal-Zahl war bei OS-Dark weiß; `@custom-variant dark` folgt jetzt `html.dark` / `data-color-mode`. Standalone-Start kopiert `.next/static`. Tests: `scripts/test-account-date-cache.ts` 20/20.
+
+21.12.2026: NEXFORM_FINAL Phase 11 lokal abgenommen, nicht veröffentlicht. Katalog 25.675 Lebensmittel / 533 Übungen. Coach lokal zu RIR. Zielvorschau Cut ohne Speichern. Geräte ohne CONNECTED, kein Hardwaretest. Nachweis: `docs/acceptance/PHASE11_ACCEPTANCE.md`, Migrationsplan `docs/release/PRODUCTION_MIGRATION_PLAN.md`, KI `docs/ai/KI_UNTERSTUETZUNG.md`. TASKS Phase 11 Sicherheit bleibt der nächste Pflichtblock.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|
