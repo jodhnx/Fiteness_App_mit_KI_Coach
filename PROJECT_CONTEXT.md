@@ -58,6 +58,10 @@ Letzte Prüfungen: `scripts/test-wearable-foundation.ts` grün, `npx --no-instal
 
 Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und Krafttraining auf das Tagesrestziel addiert. Die Zielkalorienformel ist unverändert. Der lokale Coach erhält eine freigegebene Kurzfassung mit Zeitraum und Aktualität. Externe Modellaufrufe erhalten diesen Text nicht. Eine lokale App läuft mit Prozessvariablen gegen `127.0.0.1:55432/nexform_wearable_test`. `.env` wurde nicht geändert. Der Health-Check meldet Host `127.0.0.1`, Port `55432`, Modus `local`. Synthetisches Konto: `browser-test@example.test`. Trainingspläne, Sätze, Abschluss und Cardio sind auf der isolierten Testdatenbank geprüft. Zwei parallele Abschlüsse erzeugen eine XP-Zeile und einen Streak-Tag. Eine Planlöschung lässt die abgeschlossene Session und ihre Sätze stehen und leert die Plan- und Tagesverknüpfung. Die Löschroute ist unverändert. Offen im Training: TRAIN-706, TRAIN-708, TRAIN-709, TRAIN-717, TRAIN-718, TRAIN-720, TRAIN-722 bis TRAIN-724. TRAIN-704 bleibt gesperrt.
 
+21.12.2026: Der freigegebene Katalog aus NEXFORM_DATABASE_EXPORT.zip liegt in der isolierten Testdatenbank: 533 Übungen und 25.675 Lebensmittel, jeweils mit Metadaten. Importweg: `scripts/import-nexform-catalog.ts`, Standard ist der Probelauf. Schreiben nur mit `--apply --local-test` gegen `127.0.0.1:55432/nexform_wearable_test`. Die Übungssuche blättert weiter und findet Aliasnamen. Die Lebensmittelsuche nutzt Synonyme und Katalogaliase. Produktive Datenbank unverändert. Browserabnahme des Katalogs steht aus.
+
+21.12.2026: Jede Katalogübung hat ein lokales Bild unter `public/exercises`. Die Übungsdetails erscheinen an der geklickten Zeile. Der persönliche Planvorschlag läuft ohne API-Schlüssel über `src/lib/local-plan-builder.ts` und `/api/workouts/plan-preview`. Speichern erfolgt erst nach Bestätigung.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|
