@@ -72,7 +72,12 @@ export function ExercisePickerSheet({ open, onClose, onPick, excludeIds = [] }: 
 
   useBodyScrollLock(open);
 
-  const { exercises: searchResults, loading: searchLoading } = useExerciseLibrarySearch(
+  const {
+    exercises: searchResults,
+    loading: searchLoading,
+    loadMore,
+    hasMore,
+  } = useExerciseLibrarySearch(
     search,
     {},
     { limit: 80, enabled: open && search.trim().length > 0, debounceMs: 50 }
@@ -224,6 +229,15 @@ export function ExercisePickerSheet({ open, onClose, onPick, excludeIds = [] }: 
               onPick={handlePick}
             />
           ))}
+          {isSearching && hasMore && (
+            <button
+              type="button"
+              className="w-full min-h-11 rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
+              onClick={loadMore}
+            >
+              Weitere Übungen laden
+            </button>
+          )}
         </div>
       </div>
     </div>

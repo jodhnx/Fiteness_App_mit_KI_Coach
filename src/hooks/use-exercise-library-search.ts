@@ -32,6 +32,7 @@ export function useExerciseLibrarySearch(
   const [total, setTotal] = useState(0);
   const [libraryCount, setLibraryCount] = useState(0);
   const [seeding, setSeeding] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const retryRef = useRef(0);
 
   useEffect(() => {
@@ -104,5 +105,42 @@ export function useExerciseLibrarySearch(
     return () => controller.abort();
   }, [debouncedQ, filters.muscle, filters.equipment, filters.difficulty, limit, enabled]);
 
-  return { exercises, loading, error, total, libraryCount, seeding, debouncedQ };
+  const loadMore = () => {
+    if (!enabled || loading || loadingMore || exercises.length >= total) return;
+    const params = new URLSearchParams({
+      limit: String(limit),
+      offset: String(exercises.length),
+      sort: debouncedQ ? "name" : "popularity",
+    });
+    if (debouncedQ) params.set("q", debouncedQ);
+    if (filters.muscle) params.set("muscle", filters.muscle);
+    if (filters.equipment) params.set("equipment", filters.equipment);
+    if (filters.difficulty) params.set("difficulty", filters.difficulty);
+    setLoadingMore(true);
+    fetch(`/api/exercises?${params}`, { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        const next = (data.exercises ?? []) as LibraryExercise[];
+        setExercises((prev) => {
+          const seen = new Set(prev.map((row) => row.id));
+          return [...prev, ...next.filter((row) => !seen.has(row.id))];
+        });
+        setTotal((data as { total?: number }).total ?? total);
+      })
+      .catch(() => undefined)
+      .finally(() => setLoadingMore(false));
+  };
+
+  return {
+    exercises,
+    loading,
+    loadingMore,
+    error,
+    total,
+    libraryCount,
+    seeding,
+    debouncedQ,
+    loadMore,
+    hasMore: exercises.length < total,
+  };
 }

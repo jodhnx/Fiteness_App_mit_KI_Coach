@@ -46,3 +46,6 @@ next-env.d.ts
 # database backups — contain production user data, never commit
 /backups/
 *.dump
+
+# local catalog extract, not for git or public/
+/.tmp-catalog/

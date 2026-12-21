@@ -51,6 +51,7 @@ export default function ExercisePickPage() {
   const [difficulty, setDifficulty] = useState("");
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
 
   const searchUrl = useMemo(() => {
     const params = new URLSearchParams({ limit: "80", sort: "popularity" });
@@ -64,9 +65,28 @@ export default function ExercisePickPage() {
     setLoading(true);
     fetch(searchUrl)
       .then((r) => r.json())
-      .then((d) => setExercises(d.exercises ?? []))
+      .then((d) => {
+        setExercises(d.exercises ?? []);
+        setTotal(typeof d.total === "number" ? d.total : (d.exercises ?? []).length);
+      })
       .finally(() => setLoading(false));
   }, [searchUrl]);
+
+  const loadMore = () => {
+    const params = new URLSearchParams(searchUrl.split("?")[1] ?? "");
+    params.set("offset", String(exercises.length));
+    fetch(`/api/exercises?${params}`)
+      .then((r) => r.json())
+      .then((d) => {
+        const next = (d.exercises ?? []) as Exercise[];
+        setExercises((prev) => {
+          const seen = new Set(prev.map((row) => row.id));
+          return [...prev, ...next.filter((row) => !seen.has(row.id))];
+        });
+        if (typeof d.total === "number") setTotal(d.total);
+      })
+      .catch(() => undefined);
+  };
 
   return (
     <FullscreenPage title="Übung wählen" subtitle="Suche & Filter">
@@ -137,6 +157,15 @@ export default function ExercisePickPage() {
                 </p>
               </button>
             ))}
+          {!loading && exercises.length < total && (
+            <button
+              type="button"
+              className="w-full min-h-11 rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
+              onClick={loadMore}
+            >
+              Weitere Übungen laden
+            </button>
+          )}
         </div>
       </div>
     </FullscreenPage>

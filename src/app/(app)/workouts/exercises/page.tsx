@@ -59,13 +59,23 @@ export default function ExercisesPage() {
 
   const isSearching = search.trim().length > 0;
 
-  const { exercises: searchResults, loading: searchLoading } = useExerciseLibrarySearch(
+  const {
+    exercises: searchResults,
+    loading: searchLoading,
+    loadMore: loadMoreSearch,
+    hasMore: searchHasMore,
+  } = useExerciseLibrarySearch(
     search,
     { muscle: muscle || undefined, equipment: equipment || undefined },
     { limit: 100, enabled: isSearching, debounceMs: 120 }
   );
 
-  const { exercises: browseResults, loading: browseLoading } = useExerciseLibrarySearch(
+  const {
+    exercises: browseResults,
+    loading: browseLoading,
+    loadMore: loadMoreBrowse,
+    hasMore: browseHasMore,
+  } = useExerciseLibrarySearch(
     "",
     { muscle: muscle || undefined, equipment: equipment || undefined },
     { limit: 80, enabled: tab === "all" && !isSearching, debounceMs: 0 }
@@ -312,6 +322,15 @@ export default function ExercisesPage() {
             <ChevronRight className="h-5 w-5 text-zinc-400 dark:text-zinc-600 shrink-0" />
           </button>
         ))}
+        {tab === "all" && (isSearching ? searchHasMore : browseHasMore) && (
+          <button
+            type="button"
+            className="w-full min-h-11 rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
+            onClick={() => (isSearching ? loadMoreSearch() : loadMoreBrowse())}
+          >
+            Weitere Übungen laden
+          </button>
+        )}
       </div>
     </div>
   );

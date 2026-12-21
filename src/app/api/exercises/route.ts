@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import type { EquipmentType, MuscleGroup } from "@prisma/client";
 import { ensureExerciseLibrarySeeded } from "@/lib/exercise-seed-runtime";
+import { normalizeCatalogText } from "@/lib/catalog-search";
 import {
   exerciseCacheKey,
   getExerciseCache,
@@ -14,16 +15,15 @@ import {
 export const maxDuration = 60;
 
 function buildSearchClause(q: string) {
-  const tokens = q
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((t) => t.length >= 2);
+  const normalized = normalizeCatalogText(q);
+  const tokens = normalized.split(/\s+/).filter((t) => t.length >= 2);
+  const raw = q.trim();
   if (tokens.length === 0) {
     return {
       OR: [
-        { name: { contains: q, mode: "insensitive" as const } },
-        { slug: { contains: q, mode: "insensitive" as const } },
+        { name: { contains: raw, mode: "insensitive" as const } },
+        { slug: { contains: raw, mode: "insensitive" as const } },
+        { catalogMeta: { searchText: { contains: normalized } } },
       ],
     };
   }
@@ -32,6 +32,7 @@ function buildSearchClause(q: string) {
       OR: [
         { name: { contains: t, mode: "insensitive" as const } },
         { slug: { contains: t, mode: "insensitive" as const } },
+        { catalogMeta: { searchText: { contains: t } } },
       ],
     })),
   };
@@ -60,6 +61,8 @@ export async function GET(req: NextRequest) {
     const favorites = req.nextUrl.searchParams.get("favorites") === "1";
     const sort = req.nextUrl.searchParams.get("sort") ?? "name";
     const take = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? 50), 200);
+    const skip = Math.max(0, Number(req.nextUrl.searchParams.get("offset") ?? 0) || 0);
+    const location = req.nextUrl.searchParams.get("location");
 
     if (favorites) {
       const favs = await prisma.favoriteExercise.findMany({
@@ -70,15 +73,18 @@ export async function GET(req: NextRequest) {
       return jsonOk({ exercises: favs.map((f) => f.exercise) });
     }
 
+    const where = {
+      AND: [
+        muscle ? { muscleGroup: muscle } : {},
+        equipment ? { equipment: equipment as EquipmentType } : {},
+        difficulty ? { difficulty: difficulty as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" } : {},
+        location ? { catalogMeta: { trainingLocations: { has: location } } } : {},
+        q ? buildSearchClause(q) : {},
+      ],
+    };
+    const matchedTotal = await prisma.exerciseLibrary.count({ where });
     const exercises = await prisma.exerciseLibrary.findMany({
-      where: {
-        AND: [
-          muscle ? { muscleGroup: muscle } : {},
-          equipment ? { equipment: equipment as EquipmentType } : {},
-          difficulty ? { difficulty: difficulty as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" } : {},
-          q ? buildSearchClause(q) : {},
-        ],
-      },
+      where,
       select: {
         id: true,
         slug: true,
@@ -95,6 +101,7 @@ export async function GET(req: NextRequest) {
         usageCount: true,
       },
       orderBy: sort === "popularity" ? { usageCount: "desc" } : { name: "asc" },
+      skip,
       take,
     });
 
@@ -127,7 +134,7 @@ export async function GET(req: NextRequest) {
 
     const payload = {
       exercises: enriched,
-      total: enriched.length,
+      total: matchedTotal,
       libraryCount: dbCount,
       seeded: dbCount >= 50,
     };

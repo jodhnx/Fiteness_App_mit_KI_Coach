@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import type { FoodProduct } from "@/lib/food/food-product-types";
 import { fetchOffProductByCode } from "@/lib/food/open-food-facts-client";
 import { safePrisma } from "@/lib/prisma-safe";
+import { normalizeCatalogText } from "@/lib/catalog-search";
+import { expandFoodSearchTerms } from "@/lib/food/food-synonyms";
 
 const foodSelect = {
   id: true,
@@ -99,47 +101,48 @@ export async function searchLocalFoods(
 ): Promise<FoodProduct[]> {
   const q = query.trim();
   if (!q) return [];
-  const tokens = q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((t) => t.length >= 2);
-  const tokenClauses =
-    tokens.length > 0
-      ? tokens.map((t) => ({
-          OR: [
-            { name: { contains: t, mode: "insensitive" as const } },
-            { brand: { contains: t, mode: "insensitive" as const } },
-            { barcode: t },
-          ],
-        }))
-      : [
-          {
-            OR: [
-              { name: { contains: q, mode: "insensitive" as const } },
-              { brand: { contains: q, mode: "insensitive" as const } },
-            ],
-          },
-        ];
+  const terms = expandFoodSearchTerms(q, "AT").slice(0, 6);
+  const termClauses = terms.map((term) => {
+    const normalized = normalizeCatalogText(term);
+    return {
+      OR: [
+        { name: { contains: term, mode: "insensitive" as const } },
+        { brand: { contains: term, mode: "insensitive" as const } },
+        { barcode: term },
+        { catalogMeta: { searchText: { contains: normalized } } },
+      ],
+    };
+  });
   const where = {
-    AND: [{ OR: [{ userId: null }, { userId }] }, ...tokenClauses],
+    AND: [{ OR: [{ userId: null }, { userId }] }, { OR: termClauses }],
   };
 
   try {
     const rows = await prisma.foodItem.findMany({
       where,
       select: foodSelectMinimal,
-      take: limit,
+      take: Math.min(Math.max(limit * 3, limit), 80),
       orderBy: { name: "asc" },
     });
-    return rows.map((row) =>
-      mapDbFoodToProduct({
-        ...row,
-        fiberG: null,
-        offCode: null,
-        imageUrl: null,
-        dataSource: "local",
+    const needle = normalizeCatalogText(q);
+    return rows
+      .map((row) =>
+        mapDbFoodToProduct({
+          ...row,
+          fiberG: null,
+          offCode: null,
+          imageUrl: null,
+          dataSource: "local",
+        })
+      )
+      .sort((a, b) => {
+        const an = normalizeCatalogText(a.name);
+        const bn = normalizeCatalogText(b.name);
+        const as = an === needle ? 0 : an.startsWith(needle) ? 1 : 2;
+        const bs = bn === needle ? 0 : bn.startsWith(needle) ? 1 : 2;
+        return as - bs || a.name.localeCompare(b.name, "de");
       })
-    );
+      .slice(0, limit);
   } catch (e) {
     console.error("[food-database] search failed", e);
     return [];

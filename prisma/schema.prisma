@@ -210,10 +210,27 @@ model ExerciseLibrary {
   planExercises    WorkoutExercise[]
   sets             WorkoutSet[]
 
+  catalogMeta      ExerciseCatalogMeta?
+
   @@index([muscleGroup])
   @@index([equipment])
   @@index([usageCount])
   @@index([name])
+}
+
+model ExerciseCatalogMeta {
+  slug              String          @id
+  exerciseLibraryId String          @unique
+  nameEn            String?
+  aliases           String[]
+  searchText        String
+  trainingCategory  String?
+  trainingLocations String[]
+  payload           Json
+  exercise          ExerciseLibrary @relation(fields: [exerciseLibraryId], references: [id], onDelete: Cascade)
+
+  @@index([searchText])
+  @@index([trainingCategory])
 }
 
 model WorkoutPlan {
@@ -498,10 +515,25 @@ model FoodItem {
   recipeItems RecipeIngredient[]
   planItems   NutritionPlanItem[]
 
+  catalogMeta FoodCatalogMeta?
+
   @@index([category])
   @@index([name])
   @@index([userId])
   @@index([brand])
+}
+
+model FoodCatalogMeta {
+  slug         String   @id
+  foodItemId   String   @unique
+  aliases      String[]
+  countries    String[]
+  searchText   String
+  referenceUnit String
+  payload      Json
+  food         FoodItem @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
+
+  @@index([searchText])
 }
 
 model FoodSearchHistory {
