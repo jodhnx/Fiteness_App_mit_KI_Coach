@@ -4,6 +4,7 @@ import {
   RateLimitError,
 } from "openai";
 import type {
+  ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
@@ -11,8 +12,11 @@ import { NEXFORM_COACH_SYSTEM_PROMPT } from "@/lib/ai/coach-prompt";
 import { executeCoachTool } from "@/lib/ai/coach-tools";
 
 const DEFAULT_COMPAT_MODEL = "llama-3.3-70b-versatile";
-const MAX_TOOL_ROUNDS = 4;
-const MAX_HISTORY = 10;
+const MAX_TOOL_ROUNDS = 3;
+const MAX_HISTORY = 6;
+const MAX_MESSAGE_CHARS = 320;
+const MAX_TOOL_CHARS = 700;
+const MAX_OUTPUT_TOKENS = 350;
 
 export class CoachProviderError extends Error {
   readonly status: number;
@@ -171,8 +175,56 @@ const COACH_TOOLS: ChatCompletionTool[] = [
 ];
 
 function trimContent(content: string): string {
-  if (content.length <= 900) return content;
-  return `${content.slice(0, 900)}…`;
+  if (content.length <= MAX_MESSAGE_CHARS) return content;
+  return `${content.slice(0, MAX_MESSAGE_CHARS)}…`;
+}
+
+function compactToolContent(payload: unknown): string {
+  const limited = shrinkToolPayload(payload, 0);
+  const text = JSON.stringify(limited);
+  if (text.length <= MAX_TOOL_CHARS) return text;
+  return `${text.slice(0, MAX_TOOL_CHARS)}…`;
+}
+
+function shrinkToolPayload(value: unknown, depth: number): unknown {
+  if (depth > 3) return null;
+  if (typeof value === "string") {
+    return value.length <= 80 ? value : `${value.slice(0, 80)}…`;
+  }
+  if (Array.isArray(value)) {
+    return value.slice(0, 4).map((item) => shrinkToolPayload(item, depth + 1));
+  }
+  if (!value || typeof value !== "object") return value;
+  const next: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (key === "instructions" || key === "description" || key === "note") continue;
+    next[key] = shrinkToolPayload(entry, depth + 1);
+  }
+  return next;
+}
+
+function retryAfterSeconds(error: unknown): number | null {
+  if (!error || typeof error !== "object" || !("headers" in error)) return null;
+  const headers = (error as { headers?: unknown }).headers;
+  let raw: string | null = null;
+  if (headers && typeof headers === "object" && "get" in headers) {
+    const get = (headers as { get?: (name: string) => string | null }).get;
+    raw = typeof get === "function" ? get.call(headers, "retry-after") : null;
+  } else if (headers && typeof headers === "object") {
+    const record = headers as Record<string, unknown>;
+    const value = record["retry-after"] ?? record["Retry-After"];
+    raw = typeof value === "string" ? value : null;
+  }
+  if (!raw) return null;
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds)) return seconds;
+  const at = Date.parse(raw);
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, (at - Date.now()) / 1000);
+}
+
+function isRateLimited(error: unknown): boolean {
+  return error instanceof RateLimitError || providerErrorFields(error).status === 429;
 }
 
 function providerErrorFields(error: unknown): {
@@ -300,6 +352,7 @@ export async function runNexformCoach(input: {
       502
     );
   }
+  const api = client;
 
   const history = input.history
     .filter((item) => item.role === "user" || item.role === "assistant")
@@ -316,29 +369,49 @@ export async function runNexformCoach(input: {
 
   let tokens = 0;
   let toolFallbackUsed = false;
+  let rateLimitWaitUsed = false;
+
+  async function createCompletion(body: ChatCompletionCreateParamsNonStreaming) {
+    try {
+      return await api.chat.completions.create(body);
+    } catch (error) {
+      const wait = retryAfterSeconds(error);
+      if (
+        !rateLimitWaitUsed &&
+        isRateLimited(error) &&
+        wait != null &&
+        wait <= 5
+      ) {
+        rateLimitWaitUsed = true;
+        await new Promise((resolve) => setTimeout(resolve, Math.ceil(wait * 1000)));
+        return api.chat.completions.create(body);
+      }
+      throw error;
+    }
+  }
 
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       let response;
       try {
-        response = await client.chat.completions.create({
+        response = await createCompletion({
           model: config.model,
           messages,
           tools: COACH_TOOLS,
           tool_choice: "auto",
           parallel_tool_calls: false,
           temperature: 0.4,
-          max_tokens: 900,
+          max_tokens: MAX_OUTPUT_TOKENS,
         });
       } catch (error) {
         if (toolFallbackUsed || !isToolUseFailed(error)) throw error;
         toolFallbackUsed = true;
         logProviderError(error, config.apiKey);
-        response = await client.chat.completions.create({
+        response = await createCompletion({
           model: config.model,
           messages,
           temperature: 0.4,
-          max_tokens: 900,
+          max_tokens: MAX_OUTPUT_TOKENS,
         });
         tokens += response.usage?.total_tokens ?? 0;
         const fallback = (response.choices[0]?.message?.content ?? "").trim();
@@ -374,14 +447,10 @@ export async function runNexformCoach(input: {
           name == null
             ? { error: "Unbekanntes Tool" }
             : await executeCoachTool(name, args, input.userId);
-        const serialized = JSON.stringify(payload);
         messages.push({
           role: "tool",
           tool_call_id: call.id,
-          content:
-            serialized.length > 6000
-              ? `${serialized.slice(0, 6000)}…`
-              : serialized,
+          content: compactToolContent(payload),
         });
       }
     }

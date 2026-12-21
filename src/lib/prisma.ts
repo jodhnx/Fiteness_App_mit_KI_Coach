@@ -36,6 +36,8 @@ function getConnectionString(): string {
 function poolConfig(connectionString: string): PoolConfig {
   const isSupabase = /supabase\.(co|com)/i.test(connectionString);
   const isVercel = Boolean(process.env.VERCEL);
+  const serverless =
+    isVercel || process.env.NODE_ENV === "production";
   const parsed = parseDatabaseUrl(connectionString);
 
   return {
@@ -44,10 +46,11 @@ function poolConfig(connectionString: string): PoolConfig {
     host: parsed.host,
     port: Number(parsed.port) || 5432,
     database: parsed.database,
-    // Fail fast in serverless instead of hanging the login request
-    connectionTimeoutMillis: isVercel ? 8_000 : 15_000,
-    idleTimeoutMillis: isVercel ? 5_000 : 20_000,
-    max: isVercel ? 1 : 5,
+    // Fail fast in serverless instead of hanging the login request.
+    // max 3 stays under Supabase transaction-pooler pressure per instance.
+    connectionTimeoutMillis: serverless ? 8_000 : 15_000,
+    idleTimeoutMillis: serverless ? 10_000 : 20_000,
+    max: serverless ? 3 : 5,
     keepAlive: true,
     allowExitOnIdle: !isVercel,
     ssl: isSupabase ? { rejectUnauthorized: false } : undefined,

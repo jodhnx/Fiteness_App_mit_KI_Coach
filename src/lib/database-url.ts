@@ -3,9 +3,10 @@
  * Ensures postgres.<project-ref> is the USER on pooler hosts, never the HOST.
  *
  * Prisma 7 + @prisma/adapter-pg:
- * - Runtime MUST use Session pooler (:5432) or Direct (:5432).
- * - Transaction pooler (:6543) breaks prepared statements because
- *   `pgbouncer=true` is ignored by the Node pg driver adapter.
+ * - Production runtime uses DATABASE_URL as given (Transaction pooler :6543).
+ *   Do not rewrite it to Session :5432 and do not prefer DIRECT_URL.
+ *   Session mode on Vercel hits EMAXCONNSESSION (pool_size 15).
+ * - The adapter does not name prepared statements unless a generator is set.
  */
 
 export type ParsedDatabaseUrl = {
@@ -253,20 +254,29 @@ export function rewriteTransactionPoolerToSession(raw: string): string | null {
   }
 }
 
+function productionUsesDatabaseUrl(): boolean {
+  return process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+}
+
 /**
  * Pick the URL PrismaPg should use at runtime.
- * Prefer Session pooler (:5432 on *.pooler.supabase.com) over Direct (db.*).
- * Transaction (:6543) breaks prepared statements with the Node pg adapter
- * (`pgbouncer=true` has no effect there) — rewrite to Session :5432.
- *
- * On Vercel, Direct `db.*.supabase.co` is often IPv6-only / unreachable —
- * never prefer it when a pooler URL can be used instead.
+ * Production and Vercel use DATABASE_URL unchanged (Transaction :6543).
+ * DIRECT_URL stays for migrations only.
+ * Outside production, Session :5432 is still preferred when present.
  */
 export function resolvePrismaRuntimeUrl(
   databaseUrl: string,
   directUrl: string
 ): { url: string; mode: PoolingMode } {
-  const onVercel = Boolean(process.env.VERCEL);
+  if (databaseUrl && isLocalDatabaseUrl(databaseUrl)) {
+    return { url: databaseUrl, mode: "local" };
+  }
+
+  if (productionUsesDatabaseUrl()) {
+    const parsed = parseDatabaseUrl(databaseUrl);
+    return { url: databaseUrl, mode: detectPoolingMode(parsed) };
+  }
+
   const candidates = [directUrl, databaseUrl].filter(Boolean);
 
   // 1) Explicit Session pooler :5432
@@ -289,17 +299,14 @@ export function resolvePrismaRuntimeUrl(
     }
   }
 
-  // 3) Direct db.* — OK locally; skip on Vercel when pooler rewrite already tried
-  if (!onVercel) {
-    for (const candidate of candidates) {
-      try {
-        const parsed = parseDatabaseUrl(candidate);
-        if (isDirectDbHost(parsed.host) && parsed.port === "5432") {
-          return { url: candidate, mode: "direct" };
-        }
-      } catch {
-        /* try next */
+  for (const candidate of candidates) {
+    try {
+      const parsed = parseDatabaseUrl(candidate);
+      if (isDirectDbHost(parsed.host) && parsed.port === "5432") {
+        return { url: candidate, mode: "direct" };
       }
+    } catch {
+      /* try next */
     }
   }
 
@@ -343,10 +350,7 @@ export function validateSupabaseDatabaseEnv(): DatabaseEnvValidation {
   }
 
   // DATABASE_URL: accept Transaction (6543) or Session (5432) pooler.
-  // Do NOT hard-require ?pgbouncer=true for runtime: PrismaPg uses the Node `pg`
-  // driver and prefers DIRECT_URL :5432 (or rewrites :6543 → session). The
-  // pgbouncer query flag is a Prisma-engine CLI hint — rejecting login solely
-  // for a missing flag was the production root cause of DatabaseConnectionError.
+  // Production runtime keeps DATABASE_URL. DIRECT_URL is not used for queries.
   const issues = validateSingleUrl("DATABASE_URL", databaseUrl, {
     kind: "database",
     allowedPorts: ["6543", "5432"],
@@ -364,8 +368,8 @@ export function validateSupabaseDatabaseEnv(): DatabaseEnvValidation {
       !/[?&]pgbouncer=true/i.test(databaseUrl)
     ) {
       console.warn(
-        "[db] DATABASE_URL :6543 without ?pgbouncer=true — OK for PrismaPg runtime " +
-          "(uses DIRECT_URL / session rewrite). Add the flag for Prisma CLI/migrate."
+        "[db] DATABASE_URL :6543 without ?pgbouncer=true — runtime still uses this URL. " +
+          "Add the flag if the Prisma CLI migrate path needs it."
       );
     }
   } catch {
@@ -396,9 +400,9 @@ export function validateSupabaseDatabaseEnv(): DatabaseEnvValidation {
   const runtime = resolvePrismaRuntimeUrl(databaseUrl, directUrl);
   const runtimeParsed = parseDatabaseUrl(runtime.url);
 
-  if (runtime.mode === "transaction") {
+  if (runtime.mode === "transaction" && !productionUsesDatabaseUrl()) {
     console.warn(
-      "[db] Runtime uses Transaction pooler (:6543). PrismaPg may fail with prepared statements — set DIRECT_URL to Session pooler :5432."
+      "[db] Runtime uses Transaction pooler (:6543)."
     );
   }
 
@@ -531,8 +535,8 @@ export function explainSupabasePoolerError(message: string): string | null {
   }
   if (/prepared statement/i.test(message)) {
     return (
-      "Prepared-Statement-Fehler — Transaction Pooler (:6543) ist inkompatibel mit PrismaPg. " +
-      "DIRECT_URL auf Session Pooler (:5432) setzen; Runtime nutzt dann automatisch :5432."
+      "Prepared-Statement-Fehler auf dem Pooler. Runtime bleibt auf DATABASE_URL " +
+      "und darf auf Vercel nicht auf Session-Port 5432 umgeschrieben werden."
     );
   }
   if (/password authentication failed|Authentication failed against the database/i.test(message)) {

@@ -7,10 +7,10 @@ In **Prisma 7** liegt die CLI-Datenbank-URL in `prisma.config.ts` (`datasource.u
 
 | Nutzung | Variable | Port | Warum |
 |---------|----------|------|--------|
-| **Runtime** (Login, Prisma Client, `@prisma/adapter-pg`) | bevorzugt `DIRECT_URL`, sonst `DATABASE_URL` | **5432** Session/Direct | Node-`pg`-Adapter ignoriert `?pgbouncer=true`. Transaction-Pooler **:6543** bricht Prepared Statements → Login-Fehler. |
+| **Runtime** (Login, Prisma Client, `@prisma/adapter-pg`) | in Production nur `DATABASE_URL` | **6543** Transaction | Nicht auf Session **:5432** umschreiben. Session-Mode bricht auf Vercel mit `EMAXCONNSESSION` (pool_size 15). Pool `max: 3`. |
 | **CLI** (`prisma migrate`, `studio`) | `DIRECT_URL` (Fallback `DATABASE_URL`) | **5432** | Migrationen brauchen Session/Direct |
 
-`src/lib/database-url.ts` → `getRuntimeDatabaseUrl()` wählt automatisch die **:5432**-URL, wenn `DIRECT_URL` gültig ist — auch wenn `DATABASE_URL` noch auf Transaction **:6543** steht.
+`src/lib/database-url.ts` → `getRuntimeDatabaseUrl()` nutzt in Production und auf Vercel `DATABASE_URL` unverändert. `DIRECT_URL` bleibt für Migrationen.
 
 ```ts
 // prisma.config.ts — nur CLI
@@ -57,8 +57,8 @@ Wenn der Pooler meldet `tenant/user postgres.… not found`, existiert das Proje
 
 | Variable | Pflicht | Beschreibung |
 |----------|---------|--------------|
-| `DATABASE_URL` | Ja | Mindestens gültige Pooler-URL; für PrismaPg besser ebenfalls **5432** |
-| `DIRECT_URL` | **Stark empfohlen** | Session/Direct **5432** — Runtime-Login bevorzugt diese URL |
+| `DATABASE_URL` | Ja | Transaction Pooler **6543**. Production-Runtime nutzt genau diese URL. |
+| `DIRECT_URL` | Für Migrationen | Session **5432**. Wird für App-Queries in Production nicht verwendet. |
 | `AUTH_SECRET` | Ja | Min. 32 Zeichen |
 | `NEXTAUTH_SECRET` | Ja | Gleich wie `AUTH_SECRET` oder eigener Wert |
 | `NEXTAUTH_URL` / `AUTH_URL` | Empfohlen | Feste Produktions-Domain |
@@ -69,15 +69,15 @@ Wenn der Pooler meldet `tenant/user postgres.… not found`, existiert das Proje
 **Build:** `vercel-build` = `prisma generate && next build`  
 → **kein** `migrate deploy` im Production-Build.
 
-Ungültiges `DIRECT_URL` blockiert Login **nicht** mehr — Runtime fällt dann auf `DATABASE_URL` zurück (bei :6543 riskant für PrismaPg).
+Ungültiges `DIRECT_URL` blockiert Login nicht. Production-Queries nutzen `DATABASE_URL`.
 
 ---
 
-## Symptom „Anmeldung vorübergehend nicht möglich“
+## Symptom „max clients reached in session mode“
 
-Oft: Runtime hing an Transaction **:6543** → Prepared-Statement-/Driver-Fehler → `DatabaseConnectionError`.
+Ursache: Runtime hat Port **6543** auf Session **5432** umgeschrieben. Supabase begrenzt Session-Mode auf `pool_size` 15.
 
-Fix: `DIRECT_URL` auf Session **:5432** setzen und neu deployen. Health: `GET /api/health` → `connection.runtimePort` sollte `"5432"` sein.
+Fix: `DATABASE_URL` bleibt Transaction **6543**. Health: `GET /api/health` → `connection.runtimePort` ist `"6543"` und `poolingMode` ist `transaction`.
 
 ---
 

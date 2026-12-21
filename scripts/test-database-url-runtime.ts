@@ -1,6 +1,6 @@
 /**
  * Assert runtime DB URL resolution for PrismaPg.
- * Runtime must prefer Session/Direct :5432 over Transaction :6543.
+ * Production and Vercel keep DATABASE_URL (:6543). Other environments may still prefer Session :5432.
  * Run: npx tsx scripts/test-database-url-runtime.ts
  */
 import {
@@ -135,10 +135,28 @@ withEnv(
     check("on Vercel: ok with Direct + Transaction URLs", v.ok === true);
     if (v.ok) {
       check(
-        "on Vercel: prefers pooler session over db.* Direct",
-        v.poolingMode === "session" &&
-          /pooler\.supabase\.com/.test(v.runtimeUrl) &&
-          v.runtimePort === "5432"
+        "on Vercel: runtime stays on DATABASE_URL :6543",
+        v.poolingMode === "transaction" &&
+          v.runtimeUrl === sampleDb &&
+          v.runtimePort === "6543"
+      );
+    }
+  }
+);
+
+withEnv(
+  {
+    NODE_ENV: "production",
+    DATABASE_URL: sampleDb,
+    DIRECT_URL: sampleDirect,
+  },
+  () => {
+    const v = validateSupabaseDatabaseEnv();
+    check("production ignores DIRECT_URL for runtime", v.ok === true);
+    if (v.ok) {
+      check(
+        "production runtimePort stays 6543",
+        v.runtimePort === "6543" && v.poolingMode === "transaction"
       );
     }
   }
@@ -158,8 +176,8 @@ withEnv(
   try {
     const resolved = resolvePrismaRuntimeUrl(sampleDb, directDb);
     check(
-      "resolve on Vercel rewrites pooler over Direct db.*",
-      resolved.mode === "session" && /pooler\.supabase\.com/.test(resolved.url)
+      "resolve on Vercel keeps DATABASE_URL transaction pooler",
+      resolved.mode === "transaction" && resolved.url === sampleDb
     );
   } finally {
     if (prev === undefined) delete process.env.VERCEL;
