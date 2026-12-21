@@ -564,8 +564,16 @@ Derselbe Rechenfall wie TRAIN-716: nur abgeschlossene Sätze, 870 kg.
 Home und Ernährung nutzen resolveNutritionDisplayState, getCalorieDisplay und computeNutritionRemaining aus nutrition-display.ts. scripts/test-nutrition-display.ts: 31 bestanden. 2400 minus 600 plus 300 verbrannte kcal bleiben 2100 übrig. Millikalorien werden nicht 1:1 gutgeschrieben.
 ```
 - [ ] **NUTR-802 – Zielwechsel.** Ziel: Cut/Erhaltung/Aufbau und Gewichtsänderungen korrekt übernehmen. Module: User Goals, Calorie Calculation, Cache. Abnahme: abhängige Ziele sofort konsistent, keine neuen parallelen Formeln.
-- [ ] **NUTR-803 – Lebensmittelsuche.** Ziel: bestehende DB und Suchleistung prüfen. Module: Food Search/API/DB. Abnahme: korrekte vorhandene Daten und gemessene Suchleistung.
-- [ ] **NUTR-804 – Österreichische Lebensmittel.** Ziel: vorhandene Abdeckung und Lücken prüfen, erlaubte Quellen dokumentieren. Module: Food DB/Import Utilities. Abnahme: relevante Produkte auffindbar, keine erfundenen Nährwerte. **STOPP:** produktiver Import/neuer kostenpflichtiger Dienst vorher freigeben.
+- [x] **NUTR-803 – Lebensmittelsuche.** Ziel: bestehende DB und Suchleistung prüfen. Module: Food Search/API/DB. Abnahme: korrekte vorhandene Daten und gemessene Suchleistung.
+```text
+21.12.2026 / NUTR-803 / LOKAL
+25.675 Katalogzeilen, zweiter Import unverändert, 0 Konflikte. Lokale Suche Topfen/Quark/Erdäpfel/Kartoffeln/Paradeiser/Tomaten/Hendl/Huhn jeweils 15 Treffer. Fast-Suche Topfen: 45 lokale Treffer, 0 OFF. Letzter Katalogname auffindbar. scripts/test-food-catalog-local.ts und test-food-nutrition-consistency.ts grün.
+```
+- [x] **NUTR-804 – Österreichische Lebensmittel.** Ziel: vorhandene Abdeckung und Lücken prüfen, erlaubte Quellen dokumentieren. Module: Food DB/Import Utilities. Abnahme: relevante Produkte auffindbar, keine erfundenen Nährwerte. **STOPP:** produktiver Import/neuer kostenpflichtiger Dienst vorher freigeben.
+```text
+21.12.2026 / NUTR-804 / LOKAL
+AT-Teilmenge 17.486 Slugs liegt vollständig in foods.json. Suche nach Topfen, Erdäpfel, Paradeiser und Hendl liefert Treffer. Nährwerte Quelle = Datenbank = Produktdetail. 150 g Buchung entsprach der Detailrechnung und wurde danach gelöscht. Produktive Datenbank unverändert.
+```
 - [ ] **NUTR-805 – Barcode.** Ziel: EAN/UPC erfassen und nachschlagen. Module: Scanner/Food Lookup. Abnahme: reale bekannte Barcodes liefern belegte Daten, unbekannte kontrollierter Fallback; Gerätetest falls erforderlich manuell bestätigen.
 - [ ] **NUTR-806 – Fotoanalyse.** Ziel: vorhandene Vision-Funktion zuverlässig nutzbar. Module: Photo Analysis/AI Provider. Abnahme: unterstütztes Bild verarbeitet, Schätzwerte gekennzeichnet und editierbar, private Daten geschützt. **STOPP:** fehlende API-Konfiguration/Kosten/unklare Datenübermittlung klären.
 - [ ] **NUTR-807 – Gespeicherte Mahlzeiten.** Ziel: speichern und erneut loggen. Module: Saved Meals/API. Abnahme: eigene Mahlzeit persistent, korrekte Nährwerte beim Wiederverwenden.

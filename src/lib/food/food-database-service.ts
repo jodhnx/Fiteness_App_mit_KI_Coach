@@ -90,8 +90,10 @@ const foodSelectMinimal = {
   proteinG: true,
   carbsG: true,
   fatG: true,
+  fiberG: true,
   servingG: true,
   barcode: true,
+  offCode: true,
 } as const;
 
 export async function searchLocalFoods(
@@ -129,8 +131,6 @@ export async function searchLocalFoods(
       .map((row) =>
         mapDbFoodToProduct({
           ...row,
-          fiberG: null,
-          offCode: null,
           imageUrl: null,
           dataSource: "local",
         })
@@ -292,7 +292,10 @@ export async function importOffProductByCode(
   try {
     const existing = await prisma.foodItem.findFirst({
       where: {
-        OR: [{ barcode: normalized }, { offCode: normalized }],
+        AND: [
+          { OR: [{ barcode: normalized }, { offCode: normalized }] },
+          { OR: [{ userId: null }, { userId: ownerUserId }] },
+        ],
       },
       select: foodSelect,
     });

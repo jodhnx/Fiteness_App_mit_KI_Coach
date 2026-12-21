@@ -64,6 +64,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: „Eigener Plan“ war unsichtbar, weil das Vollbild im Tab-Wischbereich abgeschnitten wurde. `FullscreenPage` rendert jetzt über `document.body`. Im Live-Training gibt es RPE, Satznotiz und Übungstausch. Cardio zeigt Tempo nur bei bekannter Distanz. Quick Workout und die Zusammenfassung können als Vorlage gespeichert werden.
 
+21.12.2026: Phase 4 lokal. 25.675 Lebensmittel mit Metadaten in der Testdatenbank. Suche, Barcode mit führender Null und Nährwertkette bis zur Tagesbuchung geprüft. Barcodeabruf liefert nur eigene oder Katalogzeilen. Produktiver Import bleibt gesperrt.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|
