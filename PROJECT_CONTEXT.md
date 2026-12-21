@@ -82,6 +82,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: NEXFORM_FINAL Phase 11 lokal abgenommen, nicht veröffentlicht. Katalog 25.675 Lebensmittel / 533 Übungen. Coach lokal zu RIR. Zielvorschau Cut ohne Speichern. Geräte ohne CONNECTED, kein Hardwaretest. Nachweis: `docs/acceptance/PHASE11_ACCEPTANCE.md`, Migrationsplan `docs/release/PRODUCTION_MIGRATION_PLAN.md`, KI `docs/ai/KI_UNTERSTUETZUNG.md`. TASKS Phase 11 Sicherheit bleibt der nächste Pflichtblock.
 
+21.12.2026: Externer Coach hängt an der bestehenden Route `POST /api/coach/chat`, keine zweite Seite. Mit `AI_API_KEY` (sonst `OPENAI_API_KEY`), `AI_BASE_URL` und `AI_MODEL` (Fallback `llama-3.3-70b-versatile`) läuft Tool-Calling über `src/lib/ai/coach-client.ts`. Tools lesen nur Profil, heutige Mahlzeiten, Lebensmittel- und Übungssuche plus deterministische Makrorechnung. Wearable-Text geht nicht an den Provider. Ohne Schlüssel bleibt die lokale Engine. Tageslimit 25 Nachrichten, Wien. Schema unverändert.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|

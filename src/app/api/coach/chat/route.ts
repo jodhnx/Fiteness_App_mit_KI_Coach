@@ -2,13 +2,16 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { chatMessageSchema } from "@/lib/validations";
+import { logAIUsage } from "@/lib/openai";
 import {
-  COACH_SYSTEM_PROMPT,
-  chatCompletion,
-  chatCompletionStream,
-  isOpenAIConfigured,
-  logAIUsage,
-} from "@/lib/openai";
+  CoachProviderError,
+  isCoachProviderConfigured,
+  runNexformCoach,
+} from "@/lib/ai/coach-client";
+import {
+  COACH_DAILY_MESSAGE_LIMIT,
+  coachDailyLimitReached,
+} from "@/lib/ai/coach-tools";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { rateLimitAiUsage } from "@/lib/security/ai-rate-limit";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
@@ -20,7 +23,7 @@ import { titleFromFirstMessage } from "@/lib/coach-chats";
 import { messagesWithoutHealthSummary } from "@/lib/wearables/coach-health";
 import { loadInternalCoachHealth } from "@/lib/wearables/coach-health-load";
 
-const MAX_HISTORY_MESSAGES = 8;
+const MAX_HISTORY_MESSAGES = 10;
 const MAX_HISTORY_CHARS = 900;
 
 function trimHistoryContent(content: string): string {
@@ -131,21 +134,8 @@ async function prepareChat(
     history.push({ role: "user", content: message });
   }
 
-  const openAiMessages = messagesWithoutHealthSummary(
-    [
-      { role: "system" as const, content: COACH_SYSTEM_PROMPT },
-      { role: "system" as const, content: contextText },
-      ...history.map((h) => ({
-        role: h.role as "user" | "assistant",
-        content: h.content,
-      })),
-    ],
-    health.internalText
-  );
-
   return {
     chatId: chat.id,
-    openAiMessages,
     mode,
     actions,
     contextText,
@@ -228,11 +218,18 @@ export async function POST(req: NextRequest) {
     const parsed = chatMessageSchema.safeParse(body);
     if (!parsed.success) return jsonError("Ungültige Nachricht");
 
+    if (await coachDailyLimitReached(session.user.id)) {
+      return jsonError(
+        `Tageslimit erreicht: maximal ${COACH_DAILY_MESSAGE_LIMIT} Coach-Nachrichten pro Tag. Morgen kannst du wieder fragen.`,
+        429
+      );
+    }
+
     const streamRequested =
       parsed.data.stream === true ||
       req.headers.get("accept")?.includes("text/event-stream");
 
-    const { chatId, openAiMessages, mode, actions, contextText, history, healthSummary } =
+    const { chatId, mode, actions, contextText, history, healthSummary } =
       await prepareChat(
         session.user.id,
         parsed.data.message,
@@ -240,218 +237,83 @@ export async function POST(req: NextRequest) {
         parsed.data.contextMode as CoachContextMode | undefined
       );
 
-    // API-key-free path: local knowledge + rule engine (default when no OpenAI).
-    if (!isOpenAIConfigured()) {
-      const resolved = await resolveCoachTurn({
-        userId: session.user.id,
-        message: parsed.data.message,
-        history,
-        contextText,
-      });
-      const local = generateLocalCoachReply({
-        message: parsed.data.message,
-        contextText,
-        history,
-        hint: (parsed.data.contextMode as CoachContextMode | undefined) ?? mode,
-        actions,
-        healthSummary,
-        directAnswer: resolved.directAnswer,
-      });
-      await persistAssistant(
-        chatId,
-        local.message,
-        Math.ceil(local.message.length / 4),
-        session.user.id,
-        "chat-local",
-        "local-engine"
-      );
-      if (streamRequested) {
-        return sseLocalReply({
-          chatId,
-          mode: local.mode,
-          actions: local.actions,
-          message: local.message,
-        });
-      }
-      return jsonOk({
-        chatId,
-        message: local.message,
-        mode: local.mode,
-        actions: local.actions,
-        source: "local-engine",
-      });
-    }
-
-    if (streamRequested) {
-      const result = await chatCompletionStream(openAiMessages, session.user.id);
-      if ("error" in result) {
-        // Fallback to local engine instead of dead-end error.
-        const resolved = await resolveCoachTurn({
+    if (isCoachProviderConfigured()) {
+      try {
+        const ai = await runNexformCoach({
           userId: session.user.id,
-          message: parsed.data.message,
-          history,
-          contextText,
-        });
-        const local = generateLocalCoachReply({
-          message: parsed.data.message,
-          contextText,
-          history,
-          hint: mode,
-          actions,
-          healthSummary,
-          directAnswer: resolved.directAnswer,
+          history: messagesWithoutHealthSummary(history, healthSummary),
         });
         await persistAssistant(
           chatId,
-          local.message,
-          Math.ceil(local.message.length / 4),
+          ai.content,
+          ai.tokens,
           session.user.id,
-          "chat-local-fallback",
-          "local-engine"
+          "chat-ai",
+          ai.model
         );
-        return sseLocalReply({
+        if (streamRequested) {
+          return sseLocalReply({
+            chatId,
+            mode,
+            actions,
+            message: ai.content,
+          });
+        }
+        return jsonOk({
           chatId,
-          mode: local.mode,
-          actions: local.actions,
-          message: local.message,
+          message: ai.content,
+          mode,
+          actions,
+          source: "ai-coach",
         });
+      } catch (error) {
+        const status = error instanceof CoachProviderError ? error.status : 502;
+        const message =
+          error instanceof CoachProviderError
+            ? error.message
+            : "Der KI-Coach ist gerade nicht erreichbar. Bitte später erneut versuchen.";
+        console.error("[coach/chat] provider", status);
+        return jsonError(message, status);
       }
-
-      const encoder = new TextEncoder();
-      const readable = new ReadableStream({
-        async start(controller) {
-          const meta: {
-            type: string;
-            chatId: string;
-            mode: CoachContextMode;
-            actions: CoachAction[];
-          } = { type: "meta", chatId, mode, actions };
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(meta)}\n\n`)
-          );
-          let full = "";
-          try {
-            for await (const chunk of result.stream) {
-              const text = chunk.choices[0]?.delta?.content ?? "";
-              if (!text) continue;
-              full += text;
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ type: "delta", text })}\n\n`
-                )
-              );
-            }
-            const trimmed = full.trim();
-            if (trimmed) {
-              const tokens = Math.ceil(trimmed.length / 4);
-              await persistAssistant(
-                chatId,
-                trimmed,
-                tokens,
-                session.user!.id,
-                "chat-stream",
-                result.model
-              );
-            }
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({
-                  type: "done",
-                  message: trimmed,
-                  actions,
-                  mode,
-                })}\n\n`
-              )
-            );
-          } catch (e) {
-            console.error("[coach/chat] stream error", e);
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({
-                  type: "error",
-                  message: "Antwort unterbrochen. Bitte erneut versuchen.",
-                })}\n\n`
-              )
-            );
-          } finally {
-            controller.close();
-          }
-        },
-      });
-
-      return new Response(readable, {
-        headers: {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
-        },
-      });
     }
 
-    const { content, tokens } = await chatCompletion(
-      openAiMessages,
-      session.user.id
-    );
-    let trimmed = (content ?? "").trim();
-    let replyMode = mode;
-    let replyActions = actions;
-    let replyTokens = tokens;
-
-    // If OpenAI returned the "not configured" / unreachable stub, use local engine.
-    if (
-      !trimmed ||
-      /OPENAI_API_KEY|nicht verfügbar|nicht erreichbar/i.test(trimmed)
-    ) {
-      const resolved = await resolveCoachTurn({
-        userId: session.user.id,
-        message: parsed.data.message,
-        history,
-        contextText,
-      });
-      const local = generateLocalCoachReply({
-        message: parsed.data.message,
-        contextText,
-        history,
-        hint: mode,
-        actions,
-        healthSummary,
-        directAnswer: resolved.directAnswer,
-      });
-      trimmed = local.message;
-      replyMode = local.mode;
-      replyActions = local.actions;
-      replyTokens = Math.ceil(trimmed.length / 4);
-      await persistAssistant(
-        chatId,
-        trimmed,
-        replyTokens,
-        session.user.id,
-        "chat-local-fallback",
-        "local-engine"
-      );
-      return jsonOk({
-        chatId,
-        message: trimmed,
-        mode: replyMode,
-        actions: replyActions,
-        source: "local-engine",
-      });
-    }
-
+    const resolved = await resolveCoachTurn({
+      userId: session.user.id,
+      message: parsed.data.message,
+      history,
+      contextText,
+    });
+    const local = generateLocalCoachReply({
+      message: parsed.data.message,
+      contextText,
+      history,
+      hint: (parsed.data.contextMode as CoachContextMode | undefined) ?? mode,
+      actions,
+      healthSummary,
+      directAnswer: resolved.directAnswer,
+    });
     await persistAssistant(
       chatId,
-      trimmed,
-      replyTokens,
+      local.message,
+      Math.ceil(local.message.length / 4),
       session.user.id,
-      "chat",
-      "gpt-4o-mini"
+      "chat-local",
+      "local-engine"
     );
-
+    if (streamRequested) {
+      return sseLocalReply({
+        chatId,
+        mode: local.mode,
+        actions: local.actions,
+        message: local.message,
+      });
+    }
     return jsonOk({
       chatId,
-      message: trimmed,
-      mode: replyMode,
-      actions: replyActions,
+      message: local.message,
+      mode: local.mode,
+      actions: local.actions,
+      source: "local-engine",
     });
   } catch (e) {
     return handleApiError(e);
