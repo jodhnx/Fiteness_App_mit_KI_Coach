@@ -386,15 +386,15 @@ Aktive Energie in kcal und Distanz in km, jeweils eigener Filter. Die gespeicher
 14.12.2026 / WEAR-517 / ABGESCHLOSSEN
 Blutsauerstoff, Atemfrequenz und VO2max haben eigene Diagramme. Ohne Import bleibt der leere Zustand. Es wird kein Beispielwert eingesetzt. Der Adapter speichert diese Namen nicht, weil der Vertrag sie nicht belegt.
 ```
-- [ ] **WEAR-518 – Externe Workouts.** Ziel: importierte Aktivitäten in geeigneter Historie zeigen. Module: Training History, Wearable Workout Service. Abnahme: manuell/importiert unterscheidbar, keine Überschreibung.
+- [x] **WEAR-518 – Externe Workouts.** Ziel: importierte Aktivitäten in geeigneter Historie zeigen. Module: Training History, Wearable Workout Service. Abnahme: manuell/importiert unterscheidbar, keine Überschreibung.
 ```text
-14.12.2026 / WEAR-518 / OFFEN
-Der Parser akzeptiert Workout-Objekte, ohne ihre Felder zu kennen. Der Adapter speichert keine Aktivitäten. EnduranceActivity hat userId, sourceProvider und externalId, aber keine connectionId. Ein Schreibpfad könnte manuelle Einträge oder eine andere Verbindung treffen. Deshalb wird nichts importiert. Nächste unabhängige ID: WEAR-520.
+21.12.2026 / WEAR-518 / ABGESCHLOSSEN
+Health-Auto-Export-Workouts der Version 2 brauchen id, name, start, end und duration. Gespeichert wird in EnduranceActivity mit connectionId. Die Cardio-Historie zeigt sourceProvider oder manuell. Manuelle Zeilen bleiben unverändert. Lokal geprüft, nicht mit einer echten Uhr.
 ```
-- [ ] **WEAR-519 – Workout-Dedupe.** Ziel: mögliche doppelte manuelle/externe Einheiten erkennen. Module: Workout Matching. Abnahme: externe Importe dedupliziert, keine ungefragte Zusammenführung manueller Trainings.
+- [x] **WEAR-519 – Workout-Dedupe.** Ziel: mögliche doppelte manuelle/externe Einheiten erkennen. Module: Workout Matching. Abnahme: externe Importe dedupliziert, keine ungefragte Zusammenführung manueller Trainings.
 ```text
-14.12.2026 / WEAR-519 / OFFEN
-Hängt am fehlenden Workout-Vertrag und an der fehlenden Verbindungszuordnung aus WEAR-518. Manuelle Trainings werden nicht mit Importen zusammengeführt, weil kein Import schreibt.
+21.12.2026 / WEAR-519 / ABGESCHLOSSEN
+Wiederholter Import derselben Workout-id aktualisiert dieselbe Zeile der eigenen Verbindung. Manuelle Trainings werden nicht zusammengeführt. Ohne Workout-Freigabe wird nichts gespeichert. Nach Widerruf bleibt die manuelle Aktivität sichtbar.
 ```
 - [x] **WEAR-520 – Recovery-Kontext.** Ziel: Schlaf, Aktivität, Ruhepuls, HRV aufbereiten. Module: Recovery Service. Abnahme: Verfügbarkeit, Methode und Aktualität nachvollziehbar.
 ```text

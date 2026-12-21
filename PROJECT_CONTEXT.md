@@ -60,6 +60,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Der freigegebene Katalog aus NEXFORM_DATABASE_EXPORT.zip liegt in der isolierten Testdatenbank: 533 Übungen und 25.675 Lebensmittel, jeweils mit Metadaten. Importweg: `scripts/import-nexform-catalog.ts`, Standard ist der Probelauf. Schreiben nur mit `--apply --local-test` gegen `127.0.0.1:55432/nexform_wearable_test`. Die Übungssuche blättert weiter und findet Aliasnamen. Die Lebensmittelsuche nutzt Synonyme und Katalogaliase. Produktive Datenbank unverändert. Browserabnahme des Katalogs steht aus.
 
+21.12.2026: Phase 6 lokal. Geräteassistent auf `/geraete`. Health-Auto-Export-Workouts v2 landen in `EnduranceActivity.connectionId`. Migration `20261221_wearable_workout_link` nur auf der Testdatenbank. Google Health API und Health Connect bleiben ohne belegten Abruf geschlossen. Nachweis: `docs/wearables/PHASE6_EVIDENCE.md`. Kein Hardwaretest.
+
 21.12.2026: Jede Katalogübung hat ein lokales Bild unter `public/exercises`. Die Übungsdetails erscheinen an der geklickten Zeile. Der persönliche Planvorschlag läuft ohne API-Schlüssel über `src/lib/local-plan-builder.ts` und `/api/workouts/plan-preview`. Speichern erfolgt erst nach Bestätigung.
 
 21.12.2026: „Eigener Plan“ war unsichtbar, weil das Vollbild im Tab-Wischbereich abgeschnitten wurde. `FullscreenPage` rendert jetzt über `document.body`. Im Live-Training gibt es RPE, Satznotiz und Übungstausch. Cardio zeigt Tempo nur bei bekannter Distanz. Quick Workout und die Zusammenfassung können als Vorlage gespeichert werden.
