@@ -11,6 +11,7 @@ import {
 import {
   COACH_DAILY_MESSAGE_LIMIT,
   coachDailyLimitReached,
+  loadCoachBaseBrief,
 } from "@/lib/ai/coach-tools";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { rateLimitAiUsage } from "@/lib/security/ai-rate-limit";
@@ -239,9 +240,11 @@ export async function POST(req: NextRequest) {
 
     if (isCoachProviderConfigured()) {
       try {
+        const baseContext = await loadCoachBaseBrief(session.user.id);
         const ai = await runNexformCoach({
           userId: session.user.id,
           history: messagesWithoutHealthSummary(history, healthSummary),
+          baseContext,
         });
         await persistAssistant(
           chatId,

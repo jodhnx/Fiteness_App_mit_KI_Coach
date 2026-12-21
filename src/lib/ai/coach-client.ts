@@ -8,15 +8,18 @@ import type {
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from "openai/resources/chat/completions";
-import { NEXFORM_COACH_SYSTEM_PROMPT } from "@/lib/ai/coach-prompt";
+import {
+  COACH_FINAL_ANSWER_HINT,
+  buildCoachSystemPrompt,
+} from "@/lib/ai/coach-prompt";
 import { executeCoachTool } from "@/lib/ai/coach-tools";
 
 const DEFAULT_COMPAT_MODEL = "llama-3.3-70b-versatile";
-const MAX_TOOL_ROUNDS = 3;
+const MAX_TOOL_ROUNDS = 4;
 const MAX_HISTORY = 6;
-const MAX_MESSAGE_CHARS = 320;
+const MAX_MESSAGE_CHARS = 500;
 const MAX_TOOL_CHARS = 700;
-const MAX_OUTPUT_TOKENS = 350;
+const MAX_OUTPUT_TOKENS = 1000;
 
 export class CoachProviderError extends Error {
   readonly status: number;
@@ -343,6 +346,7 @@ function toolCallArguments(
 export async function runNexformCoach(input: {
   userId: string;
   history: { role: "user" | "assistant"; content: string }[];
+  baseContext?: string;
 }): Promise<{ content: string; tokens: number; model: string }> {
   const client = getCoachClient();
   const config = coachProviderConfig();
@@ -353,6 +357,7 @@ export async function runNexformCoach(input: {
     );
   }
   const api = client;
+  const modelName = config.model;
 
   const history = input.history
     .filter((item) => item.role === "user" || item.role === "assistant")
@@ -363,13 +368,26 @@ export async function runNexformCoach(input: {
     }));
 
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: NEXFORM_COACH_SYSTEM_PROMPT },
+    { role: "system", content: buildCoachSystemPrompt(input.baseContext ?? "") },
     ...history,
   ];
 
   let tokens = 0;
   let toolFallbackUsed = false;
   let rateLimitWaitUsed = false;
+
+  function answerParams(
+    extra: Omit<ChatCompletionCreateParamsNonStreaming, "model">
+  ): ChatCompletionCreateParamsNonStreaming {
+    return {
+      temperature: 0.5,
+      max_tokens: MAX_OUTPUT_TOKENS,
+      max_completion_tokens: MAX_OUTPUT_TOKENS,
+      reasoning_effort: "low",
+      ...extra,
+      model: modelName,
+    };
+  }
 
   async function createCompletion(body: ChatCompletionCreateParamsNonStreaming) {
     try {
@@ -386,42 +404,47 @@ export async function runNexformCoach(input: {
         await new Promise((resolve) => setTimeout(resolve, Math.ceil(wait * 1000)));
         return api.chat.completions.create(body);
       }
+      const fields = providerErrorFields(error);
+      if (
+        fields.status === 400 &&
+        /reasoning_effort|max_completion_tokens/i.test(fields.message)
+      ) {
+        const { reasoning_effort: _effort, max_completion_tokens: _cap, ...plain } = body;
+        return api.chat.completions.create(plain);
+      }
       throw error;
     }
+  }
+
+  async function finishWithoutTools(): Promise<string> {
+    messages.push({ role: "system", content: COACH_FINAL_ANSWER_HINT });
+    const response = await createCompletion(
+      answerParams({ messages })
+    );
+    tokens += response.usage?.total_tokens ?? 0;
+    const text = (response.choices[0]?.message?.content ?? "").trim();
+    if (text) return text;
+    return "Wobei soll ich dir konkret helfen: beim Essen heute oder beim nächsten Training? Dann mache ich dir einen klaren Vorschlag.";
   }
 
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
       let response;
       try {
-        response = await createCompletion({
-          model: config.model,
-          messages,
-          tools: COACH_TOOLS,
-          tool_choice: "auto",
-          parallel_tool_calls: false,
-          temperature: 0.4,
-          max_tokens: MAX_OUTPUT_TOKENS,
-        });
+        response = await createCompletion(
+          answerParams({
+            messages,
+            tools: COACH_TOOLS,
+            tool_choice: "auto",
+            parallel_tool_calls: false,
+          })
+        );
       } catch (error) {
         if (toolFallbackUsed || !isToolUseFailed(error)) throw error;
         toolFallbackUsed = true;
         logProviderError(error, config.apiKey);
-        response = await createCompletion({
-          model: config.model,
-          messages,
-          temperature: 0.4,
-          max_tokens: MAX_OUTPUT_TOKENS,
-        });
-        tokens += response.usage?.total_tokens ?? 0;
-        const fallback = (response.choices[0]?.message?.content ?? "").trim();
-        return {
-          content:
-            fallback ||
-            "Ich habe in den vorhandenen Daten keine ausreichende Grundlage für eine konkrete Antwort gefunden.",
-          tokens,
-          model: config.model,
-        };
+        const content = await finishWithoutTools();
+        return { content, tokens, model: modelName };
       }
       tokens += response.usage?.total_tokens ?? 0;
       const message = response.choices[0]?.message;
@@ -430,13 +453,8 @@ export async function runNexformCoach(input: {
       const calls = message.tool_calls ?? [];
       if (calls.length === 0) {
         const content = (message.content ?? "").trim();
-        return {
-          content:
-            content ||
-            "Ich habe in den vorhandenen Daten keine ausreichende Grundlage für eine konkrete Antwort gefunden.",
-          tokens,
-          model: config.model,
-        };
+        if (content) return { content, tokens, model: modelName };
+        break;
       }
 
       messages.push(message);
@@ -454,15 +472,10 @@ export async function runNexformCoach(input: {
         });
       }
     }
+    const content = await finishWithoutTools();
+    return { content, tokens, model: modelName };
   } catch (error) {
     logProviderError(error, config.apiKey);
     throw publicProviderError(error);
   }
-
-  return {
-    content:
-      "Ich konnte die Frage mit den vorhandenen Daten nicht in einem Schritt beantworten. Bitte formuliere sie kürzer.",
-    tokens,
-    model: config.model,
-  };
 }

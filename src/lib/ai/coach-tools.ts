@@ -188,6 +188,32 @@ function clip(value: string, max = 500): string {
   return `${value.slice(0, max)}…`;
 }
 
+/** Compact goal and today's intake for the system prompt. No wearable data. */
+export async function loadCoachBaseBrief(userId: string): Promise<string> {
+  const context = await getUserContext(userId);
+  let calories = 0;
+  let protein = 0;
+  for (const meal of context.meals) {
+    for (const item of meal.items) {
+      const factor = item.grams / 100;
+      calories += item.caloriesPer100g * factor;
+      protein += item.proteinPer100g * factor;
+    }
+  }
+  const profile = context.profile;
+  const goal = profile?.nutritionGoal ?? profile?.trainingGoal ?? "kein Ziel gespeichert";
+  const calorieTarget =
+    profile?.calorieTarget != null ? `${profile.calorieTarget} kcal` : "kein Kalorienziel";
+  const proteinTarget =
+    profile?.proteinTargetG != null ? `${profile.proteinTargetG} g` : "kein Proteinziel";
+  return [
+    `Ziel: ${goal}.`,
+    `Kalorienziel: ${calorieTarget}.`,
+    `Proteinziel: ${proteinTarget}.`,
+    `Heute bisher: ${Math.round(calories)} kcal, ${Math.round(protein)} g Protein.`,
+  ].join(" ");
+}
+
 export async function coachDailyLimitReached(userId: string): Promise<boolean> {
   const ymd = calendarDayInTimeZone(new Date(), "Europe/Vienna");
   const { from } = zonedDayRange(ymd, "Europe/Vienna");
