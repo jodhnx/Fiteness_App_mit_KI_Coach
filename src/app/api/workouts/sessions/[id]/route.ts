@@ -30,7 +30,7 @@ const setPatchSchema = z.object({
   rpe: z.number().min(1).max(10).nullable().optional(),
   restSeconds: z.number().optional(),
   completed: z.boolean().optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(200).nullable().optional(),
   name: z.string().optional(),
 });
 
@@ -403,6 +403,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       const result = await prisma.workoutSet.updateMany({
         where: { id: setId, workoutSessionId: id },
         data: {
+          exerciseLibraryId: parsed.data.exerciseLibraryId,
           exerciseName: parsed.data.exerciseName,
           reps: parsed.data.reps,
           weightKg: parsed.data.weightKg,

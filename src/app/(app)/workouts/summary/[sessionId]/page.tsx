@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { formatWorkoutClock } from "@/lib/workout-input";
 import { cn } from "@/lib/utils";
 import { wCard, wMuted, wSkeleton, wTitle } from "@/lib/workout-ui";
@@ -145,6 +146,32 @@ export default function WorkoutSummaryPage() {
         >
           Historie
         </Link>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full h-12 rounded-xl"
+          onClick={() => {
+            const exercises = (session?.sets ?? [])
+              .map((set) => ({
+                id: set.exerciseLibraryId ?? null,
+                name: set.exerciseName ?? "",
+              }))
+              .filter((set, index, all) => set.name && all.findIndex((row) => row.name === set.name) === index);
+            void fetch("/api/workouts/templates", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: session?.name || "Quick Workout",
+                payload: { exercises },
+              }),
+            }).then((res) => {
+              if (!res.ok) toast.error("Vorlage konnte nicht gespeichert werden");
+              else toast.success("Als Vorlage gespeichert");
+            });
+          }}
+        >
+          Als Vorlage speichern
+        </Button>
       </div>
     </div>
   );

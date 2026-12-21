@@ -62,6 +62,8 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Jede Katalogübung hat ein lokales Bild unter `public/exercises`. Die Übungsdetails erscheinen an der geklickten Zeile. Der persönliche Planvorschlag läuft ohne API-Schlüssel über `src/lib/local-plan-builder.ts` und `/api/workouts/plan-preview`. Speichern erfolgt erst nach Bestätigung.
 
+21.12.2026: „Eigener Plan“ war unsichtbar, weil das Vollbild im Tab-Wischbereich abgeschnitten wurde. `FullscreenPage` rendert jetzt über `document.body`. Im Live-Training gibt es RPE, Satznotiz und Übungstausch. Cardio zeigt Tempo nur bei bekannter Distanz. Quick Workout und die Zusammenfassung können als Vorlage gespeichert werden.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|

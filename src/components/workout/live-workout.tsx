@@ -98,6 +98,8 @@ const LiveSetRow = memo(function LiveSetRow({
     set.weightKg == null ? "" : String(set.weightKg)
   );
   const [reps, setReps] = useState(set.reps == null ? "" : String(set.reps));
+  const [rpe, setRpe] = useState(set.rpe == null ? "" : String(set.rpe));
+  const [notes, setNotes] = useState(set.notes ?? "");
   const [localError, setLocalError] = useState<string | null>(null);
   const focused = useRef(false);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -106,7 +108,9 @@ const LiveSetRow = memo(function LiveSetRow({
     if (focused.current) return;
     setWeight(set.weightKg == null ? "" : String(set.weightKg));
     setReps(set.reps == null ? "" : String(set.reps));
-  }, [set.id, set.weightKg, set.reps]);
+    setRpe(set.rpe == null ? "" : String(set.rpe));
+    setNotes(set.notes ?? "");
+  }, [set.id, set.weightKg, set.reps, set.rpe, set.notes]);
 
   const keepRowVisible = () => {
     focused.current = true;
@@ -117,6 +121,12 @@ const LiveSetRow = memo(function LiveSetRow({
     focused.current = false;
     const parsedReps = parseReps(reps);
     const parsedWeight = parseWeightKg(weight);
+    const parsedRpeRaw = rpe.trim() === "" ? null : Number(rpe.replace(",", "."));
+    const parsedRpe =
+      parsedRpeRaw != null && Number.isFinite(parsedRpeRaw) && parsedRpeRaw >= 1 && parsedRpeRaw <= 10
+        ? parsedRpeRaw
+        : null;
+    const parsedNotes = notes.trim() ? notes.trim() : null;
     const valid = validateCompleteSet(weight, reps);
 
     if (set.completed) {
@@ -125,19 +135,40 @@ const LiveSetRow = memo(function LiveSetRow({
         onComplete({ ...set, reps: parsedReps, weightKg: parsedWeight });
         return;
       }
-      if (parsedReps !== set.reps || parsedWeight !== set.weightKg) {
-        onPatch(set.id, { reps: parsedReps, weightKg: parsedWeight });
+      if (
+        parsedReps !== set.reps ||
+        parsedWeight !== set.weightKg ||
+        parsedRpe !== set.rpe ||
+        parsedNotes !== set.notes
+      ) {
+        onPatch(set.id, {
+          reps: parsedReps,
+          weightKg: parsedWeight,
+          rpe: parsedRpe,
+          notes: parsedNotes,
+        });
       }
       return;
     }
 
     if (valid.ok) {
       setLocalError(null);
-      onComplete({ ...set, weightKg: valid.weightKg, reps: valid.reps });
+      onComplete({
+        ...set,
+        weightKg: valid.weightKg,
+        reps: valid.reps,
+        rpe: parsedRpe,
+        notes: parsedNotes,
+      });
       return;
     }
 
-    onPatch(set.id, { reps: parsedReps, weightKg: parsedWeight });
+    onPatch(set.id, {
+      reps: parsedReps,
+      weightKg: parsedWeight,
+      rpe: parsedRpe,
+      notes: parsedNotes,
+    });
     if (reps.trim() !== "" || weight.trim() !== "") {
       setLocalError(valid.error);
     } else {
@@ -152,7 +183,7 @@ const LiveSetRow = memo(function LiveSetRow({
   };
 
   return (
-    <div ref={rowRef} className="space-y-0.5 set-row-enter">
+    <div ref={rowRef} className="space-y-0.5 set-row-enter" onBlurCapture={handleRowBlur}>
       <div
         className={cn(
           "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1.2fr)] gap-1.5 items-center rounded-lg px-1 py-0.5 min-h-10",
@@ -161,7 +192,6 @@ const LiveSetRow = memo(function LiveSetRow({
             : "bg-zinc-50 border border-zinc-200 dark:bg-zinc-800/40 dark:border-transparent",
           set.saveState === "error" && "border-amber-400 dark:border-amber-500/40"
         )}
-        onBlurCapture={handleRowBlur}
       >
         <button
           type="button"
@@ -250,6 +280,27 @@ const LiveSetRow = memo(function LiveSetRow({
           )}
         </div>
       )}
+      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 px-1 pt-1">
+        <Input
+          type="text"
+          inputMode="decimal"
+          placeholder="RPE"
+          aria-label="RPE"
+          className="h-10 text-center rounded-lg"
+          value={rpe}
+          onFocus={keepRowVisible}
+          onChange={(e) => setRpe(e.target.value.replace(/[^\d.,]/g, "").slice(0, 4))}
+        />
+        <Input
+          type="text"
+          placeholder="Notiz"
+          aria-label="Satznotiz"
+          className="h-10 rounded-lg"
+          value={notes}
+          onFocus={keepRowVisible}
+          onChange={(e) => setNotes(e.target.value.slice(0, 200))}
+        />
+      </div>
     </div>
   );
 });
@@ -404,6 +455,10 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   const [savingFinish, setSavingFinish] = useState(false);
   const [defaultEndName, setDefaultEndName] = useState("Workout 001");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [replaceFrom, setReplaceFrom] = useState<{
+    exerciseLibraryId: string | null;
+    exerciseName: string;
+  } | null>(null);
   const patchTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const inflight = useRef(new Set<string>());
   const addingLock = useRef(false);
@@ -641,6 +696,7 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
           weightKg: row.weightKg,
           reps: row.reps,
           rpe: row.rpe,
+          notes: row.notes,
         },
         true
       );
@@ -735,6 +791,22 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   }
 
   async function addExerciseFromPicker(ex: LibraryExercise) {
+    if (replaceFrom) {
+      const targets = session?.sets.filter(
+        (row) =>
+          row.exerciseLibraryId === replaceFrom.exerciseLibraryId &&
+          row.exerciseName === replaceFrom.exerciseName
+      ) ?? [];
+      setPickerOpen(false);
+      setReplaceFrom(null);
+      for (const row of targets) {
+        await patchSet(row.id, {
+          exerciseLibraryId: ex.id,
+          exerciseName: ex.name,
+        });
+      }
+      return;
+    }
     const existing = session?.sets.filter(
       (s) => s.exerciseLibraryId === ex.id || s.exerciseName === ex.name
     );
@@ -947,6 +1019,16 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
                     <p className="text-xs text-zinc-500 mt-0.5">{muscleGroup}</p>
                   )}
                 </div>
+                <button
+                  type="button"
+                  className="shrink-0 text-xs text-cyan-700 dark:text-cyan-300 min-h-11 px-2"
+                  onClick={() => {
+                    setReplaceFrom({ exerciseLibraryId, exerciseName: name });
+                    setPickerOpen(true);
+                  }}
+                >
+                  Tauschen
+                </button>
                 {newPr && (
                   <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
                     New PR
@@ -1040,7 +1122,10 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
 
       <ExercisePickerSheet
         open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
+        onClose={() => {
+          setPickerOpen(false);
+          setReplaceFrom(null);
+        }}
         onPick={addExerciseFromPicker}
         excludeIds={
           grouped

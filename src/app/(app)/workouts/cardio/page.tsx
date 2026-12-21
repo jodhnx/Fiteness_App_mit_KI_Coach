@@ -20,6 +20,7 @@ import {
   wMuted,
   wTitle,
 } from "@/lib/workout-ui";
+import { formatCardioPace } from "@/lib/cardio-pace";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Flame, Search } from "lucide-react";
 
@@ -27,6 +28,8 @@ type ActivityRow = {
   id: string;
   type: string;
   durationSec: number;
+  distanceM: number | null;
+  avgSpeedKmh: number | null;
   caloriesBurned: number | null;
   notes: string | null;
   startedAt: string;
@@ -177,7 +180,11 @@ export default function CardioHubPage() {
                   </p>
                   <p className="text-xs text-zinc-500">
                     {Math.round(a.durationSec / 60)} min
-                    {a.sourceProvider ? ` · ${a.sourceProvider}` : ""}
+                    {a.distanceM ? ` · ${(a.distanceM / 1000).toLocaleString("de-DE")} km` : ""}
+                    {formatCardioPace(a.distanceM, a.durationSec)
+                      ? ` · ${formatCardioPace(a.distanceM, a.durationSec)}`
+                      : ""}
+                    {a.sourceProvider ? ` · ${a.sourceProvider}` : " · manuell"}
                   </p>
                 </div>
                 <p className="text-sm font-semibold text-orange-600 dark:text-orange-300 tabular-nums">

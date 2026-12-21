@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,7 +25,11 @@ export function FullscreenPage({
   rightSlot,
 }: Props) {
   const router = useRouter();
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       className={cn(
         "fixed inset-0 z-[100] flex flex-col bg-zinc-950",
@@ -50,6 +56,7 @@ export function FullscreenPage({
         </div>
       </header>
       <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
-    </div>
+    </div>,
+    document.body
   );
 }

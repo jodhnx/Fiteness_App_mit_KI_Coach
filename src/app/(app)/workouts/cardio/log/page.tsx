@@ -13,6 +13,7 @@ import {
   type CardioIntensity,
 } from "@/lib/cardio/cardio-types";
 import { estimateCardioCalories } from "@/lib/cardio/estimate-calories";
+import { formatCardioPace } from "@/lib/cardio-pace";
 import { useCachedFetch } from "@/hooks/use-cached-fetch";
 import { toast } from "sonner";
 import { invalidateCache } from "@/lib/client-cache";
@@ -50,6 +51,13 @@ function CardioLogInner() {
   const [intensity, setIntensity] = useState<CardioIntensity>("MODERATE");
   const [customName, setCustomName] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const paceLabel = useMemo(() => {
+    const mins = Number(durationMin) || 0;
+    const km = distanceKm.trim() ? Number(distanceKm.replace(",", ".")) : NaN;
+    if (!mins || !Number.isFinite(km) || km <= 0) return null;
+    return formatCardioPace(km * 1000, Math.round(mins * 60));
+  }, [durationMin, distanceKm]);
 
   const estimate = useMemo(() => {
     const mins = Number(durationMin) || 0;
@@ -205,6 +213,10 @@ function CardioLogInner() {
           ))}
         </div>
       </div>
+
+      {paceLabel && (
+        <p className="text-sm font-medium tabular-nums">{paceLabel}</p>
+      )}
 
       <div className="rounded-2xl border border-orange-500/25 bg-orange-500/10 p-4 space-y-1">
         <p className="text-[11px] uppercase tracking-widest text-orange-600/80 dark:text-orange-300/80 font-semibold">

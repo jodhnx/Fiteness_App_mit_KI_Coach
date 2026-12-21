@@ -30,6 +30,7 @@ import {
 } from "../src/lib/live-rest-timer";
 import { mergeLiveSession, nextSetNumber } from "../src/lib/live-session-draft";
 import { parsePlanSetTargets } from "../src/lib/plan-exercise-sets";
+import { computeAvgSpeedKmh, formatCardioPace } from "../src/lib/cardio-pace";
 import {
   bindCacheOwner,
   getCached,
@@ -64,6 +65,14 @@ console.log("Workout metrics\n");
   ];
   assert("volume ignores incomplete", sessionCompletedVolume(sets) === 1280);
   assert("setVolume", setVolume(8, 80) === 640);
+  assert(
+    "acceptance volume 870",
+    sessionCompletedVolume([
+      { completed: true, reps: 8, weightKg: 60 },
+      { completed: true, reps: 6, weightKg: 65 },
+      { completed: false, reps: 10, weightKg: 100 },
+    ]) === 870
+  );
 }
 
 {
@@ -201,6 +210,7 @@ console.log("\nRest timer\n");
   const running = startRest(90, now);
   assert("start remaining", remainingRestSec(running, now) === 90);
   assert("timestamp remaining after 30s", remainingRestSec(running, now + 30_000) === 60);
+  assert("90s rest after 35s", remainingRestSec(running, now + 35_000) === 55);
   const paused = pauseRest(running, now + 10_000);
   assert("pause remaining ms", paused.remainingMs === 80_000);
   assert("pausedAt set", paused.pausedAt === now + 10_000);
@@ -295,6 +305,12 @@ console.log("\nUser isolation (cache)\n");
   assert("owner switch wipes", wiped);
   assert("B does not see A session", getCached("workouts-active") == null);
   assert("B does not see A history", getCached("workout-history-sessions") == null);
+}
+
+{
+  assert("5 km in 30 min is 10 km/h", computeAvgSpeedKmh(5000, 1800) === 10);
+  assert("5 km in 30 min is 6:00 min/km", formatCardioPace(5000, 1800) === "10 km/h · 6:00 min/km");
+  assert("no pace without distance", formatCardioPace(null, 1800) == null);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

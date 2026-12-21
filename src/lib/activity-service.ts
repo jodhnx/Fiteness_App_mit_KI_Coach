@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { mergeActivityIntoTodayHealth } from "@/lib/activity-health";
 import type { EnduranceActivityType } from "@prisma/client";
 import { startOfWeek } from "date-fns";
+import { computeAvgSpeedKmh } from "@/lib/cardio-pace";
 
 export type ActivityInput = {
   type: EnduranceActivityType;
@@ -14,11 +15,7 @@ export type ActivityInput = {
   startedAt?: Date;
 };
 
-export function computeAvgSpeedKmh(distanceM: number | undefined, durationSec: number): number | null {
-  if (!distanceM || distanceM <= 0 || durationSec <= 0) return null;
-  const hours = durationSec / 3600;
-  return Math.round((distanceM / 1000 / hours) * 10) / 10;
-}
+export { computeAvgSpeedKmh, formatCardioPace } from "@/lib/cardio-pace";
 
 async function activitiesAvailable(): Promise<boolean> {
   try {

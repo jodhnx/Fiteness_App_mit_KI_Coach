@@ -84,6 +84,29 @@ export default function QuickWorkoutPage() {
       </div>
 
       <Button
+        type="button"
+        variant="outline"
+        className="w-full h-12 rounded-2xl"
+        disabled={picked.length === 0}
+        onClick={() => {
+          void fetch("/api/workouts/templates", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: "Quick Workout",
+              payload: {
+                exercises: picked.map((ex) => ({ id: ex.id, name: ex.name })),
+              },
+            }),
+          }).then(async (res) => {
+            if (!res.ok) toast.error("Vorlage konnte nicht gespeichert werden");
+            else toast.success("Als Vorlage gespeichert");
+          });
+        }}
+      >
+        Als Vorlage speichern
+      </Button>
+      <Button
         className="w-full h-16 text-lg rounded-2xl"
         disabled={starting}
         onClick={() => void startWorkout()}
