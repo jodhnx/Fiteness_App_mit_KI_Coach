@@ -61,6 +61,14 @@ export const WaterTracker = memo(function WaterTracker({
       >
         <Plus className="h-4 w-4" aria-hidden />
       </button>
+      <button
+        type="button"
+        className="h-11 px-2 rounded-xl text-xs font-medium text-[var(--nutrition-water)]"
+        onClick={() => onAdd(500)}
+        aria-label="0,5 Liter Wasser hinzufügen"
+      >
+        0,5 l
+      </button>
         </>
       ) : null}
     </section>

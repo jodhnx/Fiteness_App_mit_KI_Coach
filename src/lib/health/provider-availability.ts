@@ -50,13 +50,12 @@ export function getProviderAvailabilityList(): ProviderAvailability[] {
       };
     }
 
-    // Native bridge: connectable but NOT "fully connected" until companion ingests
     return {
       ...p,
-      connectable: true,
-      mode: "native_bridge",
+      connectable: false,
+      mode: "unavailable",
       availabilityNote:
-        "Companion erforderlich — Browser kann HealthKit/Health Connect nicht direkt lesen. Verbinden richtet die Sync-Schnittstelle ein; Daten kommen erst nach Companion-Sync.",
+        "Kein Browser-Lesen. Apple-Weg: Health Auto Export. Android Health Connect braucht einen belegten Exporter oder eine native App. Es gibt keinen Verbinden-Button ohne diesen Nachweis.",
     };
   });
 }

@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { loadNutritionDashboard } from "@/lib/nutrition-service";
 import { recomputeNutritionStreak } from "@/lib/nutrition-streak";
-import { startOfDay } from "date-fns";
-
 export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -34,7 +32,7 @@ export async function DELETE(
         : null;
     const dashboard = await loadNutritionDashboard(
       session.user.id,
-      startOfDay(meal.date)
+      meal.date
     );
     return jsonOk({
       ok: true,

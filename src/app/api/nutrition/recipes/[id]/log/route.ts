@@ -8,6 +8,7 @@ import { z } from "zod";
 const schema = z.object({
   mealType: z.enum(["BREAKFAST", "LUNCH", "DINNER", "SNACK"]),
   date: z.string().optional(),
+  portions: z.coerce.number().positive().max(20).optional(),
 });
 
 export async function POST(
@@ -26,7 +27,8 @@ export async function POST(
       session.user.id,
       id,
       parsed.data.mealType as MealType,
-      parsed.data.date ?? null
+      parsed.data.date ?? null,
+      parsed.data.portions ?? 1
     );
     if ("error" in result && result.error) return jsonError(result.error, 404);
     return jsonOk(result);

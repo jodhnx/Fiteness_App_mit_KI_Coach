@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { HealthAutoExportPanel } from "@/components/health/health-auto-export-panel";
+import { DeviceSetupWizard } from "@/components/health/device-setup-wizard";
 import { PremiumCard } from "@/components/ui/premium-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -380,6 +381,7 @@ function GeraetePageInner() {
 
       <PageIntro pageId="geraete" />
 
+      <DeviceSetupWizard />
       <HealthAutoExportPanel />
 
       <section className="rounded-[1.75rem] border border-white/[0.08] bg-gradient-to-b from-zinc-900/95 to-zinc-950 px-4 py-4 space-y-2">

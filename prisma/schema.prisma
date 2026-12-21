@@ -656,13 +656,17 @@ model EnduranceActivity {
   notes          String?
   sourceProvider WearableProvider?
   externalId     String?
+  connectionId   String?
   avgHeartRate   Int?
   maxHeartRate   Int?
   createdAt      DateTime              @default(now())
   user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connection     WearableConnection?   @relation(fields: [connectionId], references: [id], onDelete: SetNull)
 
   @@unique([userId, sourceProvider, externalId])
+  @@unique([connectionId, externalId])
   @@index([userId, startedAt])
+  @@index([connectionId])
 }
 
 model ProgressEntry {
@@ -896,6 +900,7 @@ enum SupportRequestStatus {
 }
 
 model WearableConnection {
+  enduranceActivities EnduranceActivity[]
   id                String                   @id @default(cuid())
   userId            String
   provider          WearableProvider

@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { loadNutritionDashboard } from "@/lib/nutrition-service";
 import { recomputeNutritionStreak } from "@/lib/nutrition-streak";
-import { startOfDay } from "date-fns";
 import { z } from "zod";
 
 const patchSchema = z.object({
@@ -36,7 +35,7 @@ export async function PATCH(
 
     const dashboard = await loadNutritionDashboard(
       session.user.id,
-      startOfDay(item.meal.date)
+      item.meal.date
     );
     return jsonOk({ ok: true, dashboard });
   } catch (e) {
@@ -72,7 +71,7 @@ export async function DELETE(
         : null;
     const dashboard = await loadNutritionDashboard(
       session.user.id,
-      startOfDay(item.meal.date)
+      item.meal.date
     );
     return jsonOk({
       ok: true,

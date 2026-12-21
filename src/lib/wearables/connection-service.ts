@@ -16,6 +16,9 @@ export async function listOwnConnections(userId: string) {
       status: true,
       isActive: true,
       lastSyncAt: true,
+      lastSyncAttemptAt: true,
+      lastErrorCode: true,
+      grantedCategories: true,
       updatedAt: true,
     },
     orderBy: { updatedAt: "desc" },
@@ -89,14 +92,18 @@ export async function deleteOwnImportedData(input: {
   });
   if (!owned) throw new Error("Verbindung nicht gefunden");
   const where = { connectionId: input.connectionId, userId: input.userId };
-  const [measurements, sleep, logs] = await prisma.$transaction([
+  const [measurements, sleep, logs, workouts] = await prisma.$transaction([
     prisma.wearableMeasurement.deleteMany({ where }),
     prisma.wearableSleepSession.deleteMany({ where }),
     prisma.wearableSyncLog.deleteMany({ where }),
+    prisma.enduranceActivity.deleteMany({
+      where: { connectionId: input.connectionId, userId: input.userId },
+    }),
   ]);
   return {
     measurements: measurements.count,
     sleep: sleep.count,
     logs: logs.count,
+    workouts: workouts.count,
   };
 }

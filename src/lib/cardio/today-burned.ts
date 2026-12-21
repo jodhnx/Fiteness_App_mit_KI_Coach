@@ -10,6 +10,10 @@ import { estimateStepCalories } from "@/lib/activity-health";
 import { formatNutritionDayUtc, nutritionDayUtc } from "@/lib/nutrition-day";
 import { sanitizeExerciseKcal } from "@/lib/daily-kcal";
 import { combineExerciseEnergySources } from "@/lib/energy-sources";
+import {
+  allowedWorkoutConnectionIds,
+  isVisibleEnduranceActivity,
+} from "@/lib/wearables/workout-visibility";
 
 export type TodayExerciseBurn = {
   /** Total exercise kcal to add back to remaining / show on Home */
@@ -70,6 +74,7 @@ export async function getTodayExerciseBurn(
           notes: true,
           sourceProvider: true,
           externalId: true,
+          connectionId: true,
         },
       }),
       prisma.workoutSession.findMany({
@@ -98,11 +103,13 @@ export async function getTodayExerciseBurn(
         .catch(() => null),
     ]);
 
+    const allowed = await allowedWorkoutConnectionIds(userId);
+    const visibleEndurance = endurance.filter((row) => isVisibleEnduranceActivity(row, allowed));
     const steps = metric?.steps ?? 0;
     const stepKcal = estimateStepCalories(steps, profile?.weightKg ?? null);
 
     // Dedup: unique constraint on (userId, sourceProvider, externalId).
-    const activities = endurance.map((a) => {
+    const activities = visibleEndurance.map((a) => {
       const kcal = sanitizeExerciseKcal(a.caloriesBurned ?? 0);
       const estimated = !a.sourceProvider || notesEstimated(a.notes);
       return {

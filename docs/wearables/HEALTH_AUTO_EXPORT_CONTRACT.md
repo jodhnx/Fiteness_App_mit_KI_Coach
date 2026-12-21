@@ -1,12 +1,13 @@
 # Health Auto Export — belegter Vertrag
 
-Quellen, gelesen am 14.12.2026:
+Quellen, gelesen am 14.12.2026, Workout-Felder erneut am 21.12.2026:
 
 - https://help.healthyapps.dev/en/health-auto-export/automations/rest-api/ (aktualisiert 9.12.2026)
 - https://help.healthyapps.dev/en/health-auto-export/export-format/ (aktualisiert 31.10.2026)
 - https://help.healthyapps.dev/en/health-auto-export/export-format/health-metrics/ (aktualisiert 31.10.2026)
+- https://help.healthyapps.dev/en/health-auto-export/export-format/workouts/ (aktualisiert 21.12.2026)
 
-Das sind Herstellerbeispiele, kein eigener Export von einem NEXFORM-Gerät. Version 1 und die Workout-Detailfelder sind hier nicht vollständig abgebildet. Stand 14.12.2026: der Adapter übernimmt die belegten Metrikbeispiele. Workouts bleiben unausgewertet. Ein Geräteexport ist davon unabhängig und nicht erfolgt.
+Das sind Herstellerbeispiele, kein eigener Export von einem NEXFORM-Gerät. Version-2-Workouts brauchen `id`, `name`, `start`, `end` und `duration`. Ohne `id` wird nichts geraten. Version 1 ohne `id` bleibt ungespeichert. Distanz nur in `m`, `km` oder `mi`. Importierte Zeilen liegen in `EnduranceActivity` mit `connectionId`. Manuelle Aktivitäten bleiben unverändert.
 
 ## Transport
 

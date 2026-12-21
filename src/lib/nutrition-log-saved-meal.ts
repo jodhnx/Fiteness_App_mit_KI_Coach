@@ -12,7 +12,8 @@ export async function logSavedMealToDiary(
   userId: string,
   recipeId: string,
   mealType: MealType,
-  dateInput?: string | Date | null
+  dateInput?: string | Date | null,
+  portions = 1
 ) {
   const recipe = await prisma.recipe.findFirst({
     where: { id: recipeId, userId },
@@ -29,12 +30,14 @@ export async function logSavedMealToDiary(
   const day = resolveNutritionDay({ date: ymd });
   const meal = await getOrCreateMeal(userId, day.date, mealType);
 
+  const servingCount = recipe.servings > 0 ? recipe.servings : 1;
+  const factor = portions / servingCount;
   for (const ing of recipe.ingredients) {
     await prisma.mealItem.create({
       data: {
         mealId: meal.id,
         foodItemId: ing.foodItemId,
-        quantityG: ing.quantityG,
+        quantityG: ing.quantityG * factor,
       },
     });
     await recordFoodRecent(userId, ing.foodItemId);

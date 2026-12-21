@@ -111,6 +111,10 @@ export async function POST(req: NextRequest) {
     }
 
     const oauthUrl = getProviderOAuthUrl(provider, redirectUri, state);
+    const availability = getProviderAvailabilityList().find((item) => item.id === provider);
+    if (availability && !availability.connectable) {
+      return jsonError(availability.availabilityNote, 400);
+    }
 
     if (oauthUrl === null && ["FITBIT", "GOOGLE_FIT", "GARMIN", "POLAR", "COROS", "SUUNTO"].includes(provider)) {
       return jsonError(

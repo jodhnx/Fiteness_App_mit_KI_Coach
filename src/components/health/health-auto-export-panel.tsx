@@ -6,6 +6,7 @@ import { invalidateCache } from "@/lib/client-cache";
 import { WEARABLE_REFRESH_EVENT } from "@/lib/wearables/day-client";
 import { Button } from "@/components/ui/button";
 import { CONSENT_CATEGORIES, type ConsentCategory } from "@/lib/wearables/consent";
+import { wearableSetupStatus } from "@/lib/wearables/setup-status";
 
 type ConnectionRow = {
   id: string;
@@ -14,6 +15,8 @@ type ConnectionRow = {
   status: string;
   isActive: boolean;
   lastSyncAt: string | null;
+  lastSyncAttemptAt: string | null;
+  lastErrorCode: string | null;
 };
 
 const LABELS: Record<ConsentCategory, string> = {
@@ -24,29 +27,9 @@ const LABELS: Record<ConsentCategory, string> = {
   workouts: "Trainingsaktivitäten",
 };
 
-function statusText(status: string) {
-  switch (status) {
-    case "CONNECTED":
-      return "Verbunden nach einem gespeicherten Import";
-    case "PENDING":
-      return "Eingerichtet, noch kein Import";
-    case "ERROR":
-      return "Letzter Versuch fehlgeschlagen";
-    case "DISCONNECTED":
-      return "Getrennt";
-    case "SYNCING":
-      return "Synchronisierung läuft";
-    default:
-      return "Nicht eingerichtet";
-  }
-}
-
-function staleLabel(lastSyncAt: string | null) {
-  if (!lastSyncAt) return "Noch kein erfolgreicher Import";
-  const age = Date.now() - new Date(lastSyncAt).getTime();
-  const formatted = new Date(lastSyncAt).toLocaleString("de-DE");
-  if (age > 36 * 60 * 60 * 1000) return `Letzter Import ${formatted} · veraltet`;
-  return `Letzter Import ${formatted}`;
+function formatWhen(value: string | null) {
+  if (!value) return "noch keiner";
+  return new Date(value).toLocaleString("de-DE");
 }
 
 export function HealthAutoExportPanel() {
@@ -201,11 +184,26 @@ export function HealthAutoExportPanel() {
       </div>
 
       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-        {connection ? statusText(connection.status) : "Nicht eingerichtet"}
+        {wearableSetupStatus({
+          status: connection?.status,
+          lastSyncAt: connection?.lastSyncAt,
+          lastErrorCode: connection?.lastErrorCode,
+        }).label}
       </p>
       <p className="text-xs text-zinc-500">
-        {connection ? staleLabel(connection.lastSyncAt) : "Noch kein erfolgreicher Import"}
+        {wearableSetupStatus({
+          status: connection?.status,
+          lastSyncAt: connection?.lastSyncAt,
+          lastErrorCode: connection?.lastErrorCode,
+        }).action}
       </p>
+      <p className="text-xs text-zinc-500">
+        Letzter Versuch: {formatWhen(connection?.lastSyncAttemptAt ?? null)}
+      </p>
+      <p className="text-xs text-zinc-500">
+        Letzter Erfolg: {formatWhen(connection?.lastSyncAt ?? null)}
+      </p>
+      <p className="text-xs text-zinc-500">Quelle: Health Auto Export, nach dem Import am iPhone</p>
 
       {!connection ? (
         <Button type="button" disabled={busy} onClick={() => void createConnection()}>

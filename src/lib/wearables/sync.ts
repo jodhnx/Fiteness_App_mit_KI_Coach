@@ -12,6 +12,8 @@ import {
 } from "@/lib/wearables/consent";
 import { consentStateFromRow } from "@/lib/wearables/consent-store";
 import { adaptHealthAutoExport, type HaeGranularity } from "@/lib/wearables/providers/hae-adapter";
+import { parseHaeWorkouts } from "@/lib/wearables/hae-workouts";
+import { computeAvgSpeedKmh } from "@/lib/cardio-pace";
 import { verifyWearableCredential } from "@/lib/wearables/credential-store";
 import type { ProviderMeasurement, ProviderSleep } from "@/lib/wearables/providers/provider-interface";
 
@@ -87,9 +89,10 @@ export async function importHealthAutoExport(input: {
   }
 
   const adapted = adaptHealthAutoExport(input.body, granularity);
+  const parsedWorkouts = parseHaeWorkouts(input.body);
   let created = 0;
   let updated = 0;
-  let invalid = adapted.failures.length;
+  let invalid = adapted.failures.length + parsedWorkouts.invalid;
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -216,6 +219,51 @@ export async function importHealthAutoExport(input: {
         }
       }
 
+      let workoutsAllowed = false;
+      try {
+        assertWearableConsent(state, "import", "workouts");
+        workoutsAllowed = true;
+      } catch (error) {
+        if (!(error instanceof ConsentDeniedError)) throw error;
+        invalid += parsedWorkouts.workouts.length;
+        if (state.healthRevokedAt || !state.healthConsentAt) throw error;
+      }
+      if (workoutsAllowed) {
+        for (const workout of parsedWorkouts.workouts) {
+          const existing = await tx.enduranceActivity.findFirst({
+            where: {
+              connectionId: identity.connectionId,
+              externalId: workout.externalId,
+              userId: identity.userId,
+            },
+            select: { id: true },
+          });
+          const data = {
+            type: workout.type,
+            startedAt: new Date(workout.startedAt),
+            durationSec: workout.durationSec,
+            distanceM: workout.distanceM,
+            caloriesBurned: workout.caloriesBurned,
+            avgSpeedKmh: computeAvgSpeedKmh(workout.distanceM ?? undefined, workout.durationSec),
+            avgHeartRate: workout.avgHeartRate,
+            maxHeartRate: workout.maxHeartRate,
+            sourceProvider: "HEALTH_AUTO_EXPORT" as const,
+            externalId: workout.externalId,
+            connectionId: identity.connectionId,
+            notes: workout.source ? `${workout.name} · ${workout.source}` : workout.name,
+          };
+          if (existing) {
+            await tx.enduranceActivity.update({ where: { id: existing.id }, data });
+            updated += 1;
+          } else {
+            await tx.enduranceActivity.create({
+              data: { userId: identity.userId, ...data },
+            });
+            created += 1;
+          }
+        }
+      }
+
       const succeeded = created + updated > 0;
       await tx.wearableSyncLog.create({
         data: {
@@ -224,7 +272,7 @@ export async function importHealthAutoExport(input: {
           startedAt,
           finishedAt: new Date(),
           status: succeeded ? "SUCCESS" : "FAILED",
-          receivedCount: adapted.measurements.length + adapted.sleep.length,
+          receivedCount: adapted.measurements.length + adapted.sleep.length + parsedWorkouts.workouts.length + parsedWorkouts.invalid,
           createdCount: created,
           updatedCount: updated,
           duplicateCount: 0,

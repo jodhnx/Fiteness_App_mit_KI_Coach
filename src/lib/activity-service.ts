@@ -3,6 +3,10 @@ import { mergeActivityIntoTodayHealth } from "@/lib/activity-health";
 import type { EnduranceActivityType } from "@prisma/client";
 import { startOfWeek } from "date-fns";
 import { computeAvgSpeedKmh } from "@/lib/cardio-pace";
+import {
+  allowedWorkoutConnectionIds,
+  isVisibleEnduranceActivity,
+} from "@/lib/wearables/workout-visibility";
 
 export type ActivityInput = {
   type: EnduranceActivityType;
@@ -57,11 +61,15 @@ export async function createActivity(userId: string, input: ActivityInput) {
 
 export async function listActivities(userId: string, limit = 30) {
   if (!(await activitiesAvailable())) return [];
-  return prisma.enduranceActivity.findMany({
-    where: { userId },
-    orderBy: { startedAt: "desc" },
-    take: limit,
-  });
+  const [rows, allowed] = await Promise.all([
+    prisma.enduranceActivity.findMany({
+      where: { userId },
+      orderBy: { startedAt: "desc" },
+      take: limit,
+    }),
+    allowedWorkoutConnectionIds(userId),
+  ]);
+  return rows.filter((row) => isVisibleEnduranceActivity(row, allowed));
 }
 
 export async function getActivityWeekSummary(userId: string) {
@@ -69,9 +77,12 @@ export async function getActivityWeekSummary(userId: string) {
     return { count: 0, totalDurationSec: 0, totalDistanceM: 0, totalCalories: 0 };
   }
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const activities = await prisma.enduranceActivity.findMany({
-    where: { userId, startedAt: { gte: weekStart } },
-  });
+  const allowed = await allowedWorkoutConnectionIds(userId);
+  const activities = (
+    await prisma.enduranceActivity.findMany({
+      where: { userId, startedAt: { gte: weekStart } },
+    })
+  ).filter((row) => isVisibleEnduranceActivity(row, allowed));
   const totalDurationSec = activities.reduce((s, a) => s + a.durationSec, 0);
   const totalDistanceM = activities.reduce((s, a) => s + (a.distanceM ?? 0), 0);
   const totalCalories = activities.reduce((s, a) => s + (a.caloriesBurned ?? 0), 0);
@@ -85,8 +96,11 @@ export async function getActivityWeekSummary(userId: string) {
 
 export async function getRecentActivity(userId: string) {
   if (!(await activitiesAvailable())) return null;
-  return prisma.enduranceActivity.findFirst({
+  const allowed = await allowedWorkoutConnectionIds(userId);
+  const recent = await prisma.enduranceActivity.findMany({
     where: { userId },
     orderBy: { startedAt: "desc" },
+    take: 20,
   });
+  return recent.find((row) => isVisibleEnduranceActivity(row, allowed)) ?? null;
 }

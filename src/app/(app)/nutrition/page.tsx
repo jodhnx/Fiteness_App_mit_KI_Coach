@@ -92,7 +92,10 @@ function NutritionPageInner() {
     label: string;
   } | null>(null);
   const [streakDays, setStreakDays] = useState(0);
-  const [selectedDay, setSelectedDay] = useState(() => nutritionDayKey());
+  const [selectedDay, setSelectedDay] = useState(() => {
+    if (typeof window === "undefined") return nutritionDayKey();
+    return sessionStorage.getItem("nexform:nutrition-day") || nutritionDayKey();
+  });
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   useEffect(() => {
@@ -174,6 +177,20 @@ function NutritionPageInner() {
       /* ignore */
     }
   }, [panelReturnTo]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("nexform:nutrition-day", selectedDay);
+    } catch {
+      /* ignore */
+    }
+  }, [selectedDay]);
+
+  const shiftDay = (delta: number) => {
+    const [y, m, d] = selectedDay.split("-").map(Number);
+    const next = new Date(y, m - 1, d + delta);
+    setSelectedDay(nutritionDayKey(next));
+  };
 
   const { dashboard, loading, reload, applyDashboard, viewingToday } =
     useNutritionPageDashboard(selectedDay, 120_000);
@@ -347,6 +364,25 @@ function NutritionPageInner() {
       else dashboardRef.current = updated;
     },
     [applyOptimistic, reload]
+  );
+
+  const transferItem = useCallback(
+    async (itemId: string, mode: "copy" | "move") => {
+      const [y, m, d] = selectedDay.split("-").map(Number);
+      const target = nutritionDayKey(new Date(y, m - 1, d + 1));
+      const res = await fetch(`/api/nutrition/items/${itemId}/transfer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, date: target, mealType: "SNACK" }),
+      });
+      if (!res.ok) {
+        toast.error(mode === "copy" ? "Kopieren fehlgeschlagen" : "Verschieben fehlgeschlagen");
+        return;
+      }
+      toast.success(mode === "copy" ? "Auf den nächsten Tag kopiert" : "Auf den nächsten Tag verschoben");
+      reload();
+    },
+    [selectedDay, reload]
   );
 
   const addWater = useCallback(
@@ -549,6 +585,14 @@ function NutritionPageInner() {
       bottomNav={false}
       maxWidth="full"
     >
+      <div className="flex items-center gap-2">
+        <button type="button" className="h-11 px-3 rounded-xl border border-zinc-200 text-sm dark:border-white/10" onClick={() => shiftDay(-1)}>
+          Vorheriger Tag
+        </button>
+        <button type="button" className="h-11 px-3 rounded-xl border border-zinc-200 text-sm dark:border-white/10" onClick={() => shiftDay(1)}>
+          Nächster Tag
+        </button>
+      </div>
       <header className="flex items-center gap-2 min-h-11">
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -603,7 +647,7 @@ function NutritionPageInner() {
       {!viewingToday ? (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
           <p className="text-xs text-zinc-600 dark:text-zinc-400">
-            Historischer Tag — Anzeige der gespeicherten Mahlzeiten
+            Anderer Tag — Einträge können hier geändert werden
           </p>
           <button
             type="button"
@@ -662,12 +706,12 @@ function NutritionPageInner() {
             <MealTrackList
               meals={dashboard?.mealsByType ?? []}
               mealTypes={["BREAKFAST", "LUNCH", "DINNER", "SNACK"]}
-              onRemove={viewingToday ? removeItem : undefined}
-              onEdit={viewingToday ? editItemQuantity : undefined}
-              onDeleteMeal={viewingToday ? requestDeleteMeal : undefined}
-              onAddClick={
-                viewingToday ? (mealType) => openFoodSearch(mealType) : undefined
-              }
+              onRemove={removeItem}
+              onEdit={editItemQuantity}
+              onCopy={(itemId) => void transferItem(itemId, "copy")}
+              onMove={(itemId) => void transferItem(itemId, "move")}
+              onDeleteMeal={requestDeleteMeal}
+              onAddClick={(mealType) => openFoodSearch(mealType)}
             />
           )}
         </div>
@@ -677,7 +721,7 @@ function NutritionPageInner() {
             consumedMl={dashboard?.water?.consumedMl ?? 0}
             targetMl={dashboard?.water?.targetMl ?? 2500}
             onAdd={addWater}
-            readOnly={!viewingToday}
+            readOnly={false}
           />
         </div>
       </div>

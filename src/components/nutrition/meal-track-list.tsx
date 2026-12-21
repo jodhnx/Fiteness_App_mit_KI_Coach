@@ -25,6 +25,8 @@ type Props = {
   meals: MealSlotData[];
   onRemove?: (itemId: string) => void;
   onEdit?: (itemId: string, quantityG: number) => void;
+  onCopy?: (itemId: string) => void;
+  onMove?: (itemId: string) => void;
   onDeleteMeal?: (mealId: string, mealLabel: string) => void;
   onAddClick?: (mealType: MealType) => void;
   /** Limit which meal slots to render (default: TRACK_MEAL_ORDER). */
@@ -38,6 +40,8 @@ export const MealTrackList = memo(function MealTrackList({
   meals,
   onRemove,
   onEdit,
+  onCopy,
+  onMove,
   onDeleteMeal,
   onAddClick,
   mealTypes = TRACK_MEAL_ORDER,
@@ -151,6 +155,24 @@ export const MealTrackList = memo(function MealTrackList({
                         {item.food?.brand ? ` · ${item.food.brand}` : ""}
                       </p>
                     </button>
+                    {onCopy ? (
+                      <button
+                        type="button"
+                        onClick={() => onCopy(item.id)}
+                        className="h-11 px-2 text-[11px] text-zinc-500"
+                      >
+                        Kopieren
+                      </button>
+                    ) : null}
+                    {onMove ? (
+                      <button
+                        type="button"
+                        onClick={() => onMove(item.id)}
+                        className="h-11 px-2 text-[11px] text-zinc-500"
+                      >
+                        Verschieben
+                      </button>
+                    ) : null}
                     {onRemove ? (
                     <button
                       type="button"
