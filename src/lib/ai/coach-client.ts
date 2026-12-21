@@ -30,15 +30,23 @@ type ProviderConfig = {
   model: string;
 };
 
+/** Drops wrapping quotes Vercel sometimes stores around env values. */
+function stripEnvQuotes(value: string | undefined): string {
+  return (value ?? "")
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .trim();
+}
+
 /** Reads AI_API_KEY / AI_BASE_URL / AI_MODEL. Falls back to OPENAI_API_KEY without logging secrets. */
 export function coachProviderConfig(): ProviderConfig | null {
-  const compatKey = process.env.AI_API_KEY?.trim() ?? "";
+  const compatKey = stripEnvQuotes(process.env.AI_API_KEY);
   const openAiKey = process.env.OPENAI_API_KEY?.trim() ?? "";
   const apiKey = compatKey || openAiKey;
   if (!apiKey) return null;
 
-  const baseURL = process.env.AI_BASE_URL?.trim() || undefined;
-  const configuredModel = process.env.AI_MODEL?.trim();
+  const baseURL = stripEnvQuotes(process.env.AI_BASE_URL) || undefined;
+  const configuredModel = stripEnvQuotes(process.env.AI_MODEL);
   const model =
     configuredModel || (compatKey ? DEFAULT_COMPAT_MODEL : "gpt-4o-mini");
 
@@ -167,6 +175,67 @@ function trimContent(content: string): string {
   return `${content.slice(0, 900)}…`;
 }
 
+function providerErrorFields(error: unknown): {
+  type: string;
+  status: number | null;
+  code: string | null;
+  message: string;
+} {
+  const record =
+    error && typeof error === "object"
+      ? (error as Record<string, unknown>)
+      : {};
+  const nested =
+    record.error && typeof record.error === "object"
+      ? (record.error as Record<string, unknown>)
+      : {};
+  const status = typeof record.status === "number" ? record.status : null;
+  const codeValue = [record.code, nested.code].find(
+    (value) => typeof value === "string" && value.length > 0
+  );
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof nested.message === "string"
+        ? nested.message
+        : "";
+  return {
+    type: error instanceof Error ? error.name : typeof error,
+    status,
+    code: typeof codeValue === "string" ? codeValue : null,
+    message,
+  };
+}
+
+function redactSecrets(text: string, secret?: string): string {
+  let out = text;
+  if (secret && secret.length >= 6) out = out.split(secret).join("[redacted]");
+  return out.replace(
+    /\b((?:gsk_|sk-|sk-proj-|Bearer\s+)[A-Za-z0-9_\-]{8,})/gi,
+    "[redacted]"
+  );
+}
+
+function logProviderError(error: unknown, apiKey?: string): void {
+  const fields = providerErrorFields(error);
+  console.error("[coach] provider", {
+    type: fields.type,
+    status: fields.status,
+    code: fields.code,
+    message: redactSecrets(fields.message, apiKey).slice(0, 300),
+  });
+}
+
+function isToolUseFailed(error: unknown): boolean {
+  const fields = providerErrorFields(error);
+  if (fields.status !== 400) return false;
+  return (
+    fields.code === "tool_use_failed" ||
+    /tool_use_failed/i.test(fields.message) ||
+    /tool_use_failed/i.test(fields.code ?? "")
+  );
+}
+
 function publicProviderError(error: unknown): CoachProviderError {
   if (error instanceof CoachProviderError) return error;
   if (error instanceof RateLimitError) {
@@ -246,17 +315,41 @@ export async function runNexformCoach(input: {
   ];
 
   let tokens = 0;
+  let toolFallbackUsed = false;
 
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const response = await client.chat.completions.create({
-        model: config.model,
-        messages,
-        tools: COACH_TOOLS,
-        tool_choice: "auto",
-        temperature: 0.4,
-        max_tokens: 900,
-      });
+      let response;
+      try {
+        response = await client.chat.completions.create({
+          model: config.model,
+          messages,
+          tools: COACH_TOOLS,
+          tool_choice: "auto",
+          parallel_tool_calls: false,
+          temperature: 0.4,
+          max_tokens: 900,
+        });
+      } catch (error) {
+        if (toolFallbackUsed || !isToolUseFailed(error)) throw error;
+        toolFallbackUsed = true;
+        logProviderError(error, config.apiKey);
+        response = await client.chat.completions.create({
+          model: config.model,
+          messages,
+          temperature: 0.4,
+          max_tokens: 900,
+        });
+        tokens += response.usage?.total_tokens ?? 0;
+        const fallback = (response.choices[0]?.message?.content ?? "").trim();
+        return {
+          content:
+            fallback ||
+            "Ich habe in den vorhandenen Daten keine ausreichende Grundlage für eine konkrete Antwort gefunden.",
+          tokens,
+          model: config.model,
+        };
+      }
       tokens += response.usage?.total_tokens ?? 0;
       const message = response.choices[0]?.message;
       if (!message) break;
@@ -293,14 +386,7 @@ export async function runNexformCoach(input: {
       }
     }
   } catch (error) {
-    console.error(
-      "[coach] provider",
-      error instanceof RateLimitError
-        ? 429
-        : error instanceof APIConnectionTimeoutError
-          ? "timeout"
-          : "failed"
-    );
+    logProviderError(error, config.apiKey);
     throw publicProviderError(error);
   }
 
