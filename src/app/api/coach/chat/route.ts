@@ -15,6 +15,7 @@ import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { buildSelectiveCoachContext } from "@/lib/coach-context-engine";
 import type { CoachAction, CoachContextMode } from "@/lib/coach-actions";
 import { generateLocalCoachReply } from "@/lib/coach-engine";
+import { resolveCoachTurn } from "@/lib/coach-engine/resolve";
 import { titleFromFirstMessage } from "@/lib/coach-chats";
 import { messagesWithoutHealthSummary } from "@/lib/wearables/coach-health";
 import { loadInternalCoachHealth } from "@/lib/wearables/coach-health-load";
@@ -241,6 +242,12 @@ export async function POST(req: NextRequest) {
 
     // API-key-free path: local knowledge + rule engine (default when no OpenAI).
     if (!isOpenAIConfigured()) {
+      const resolved = await resolveCoachTurn({
+        userId: session.user.id,
+        message: parsed.data.message,
+        history,
+        contextText,
+      });
       const local = generateLocalCoachReply({
         message: parsed.data.message,
         contextText,
@@ -248,6 +255,7 @@ export async function POST(req: NextRequest) {
         hint: (parsed.data.contextMode as CoachContextMode | undefined) ?? mode,
         actions,
         healthSummary,
+        directAnswer: resolved.directAnswer,
       });
       await persistAssistant(
         chatId,
@@ -278,6 +286,12 @@ export async function POST(req: NextRequest) {
       const result = await chatCompletionStream(openAiMessages, session.user.id);
       if ("error" in result) {
         // Fallback to local engine instead of dead-end error.
+        const resolved = await resolveCoachTurn({
+          userId: session.user.id,
+          message: parsed.data.message,
+          history,
+          contextText,
+        });
         const local = generateLocalCoachReply({
           message: parsed.data.message,
           contextText,
@@ -285,6 +299,7 @@ export async function POST(req: NextRequest) {
           hint: mode,
           actions,
           healthSummary,
+          directAnswer: resolved.directAnswer,
         });
         await persistAssistant(
           chatId,
@@ -387,6 +402,12 @@ export async function POST(req: NextRequest) {
       !trimmed ||
       /OPENAI_API_KEY|nicht verfügbar|nicht erreichbar/i.test(trimmed)
     ) {
+      const resolved = await resolveCoachTurn({
+        userId: session.user.id,
+        message: parsed.data.message,
+        history,
+        contextText,
+      });
       const local = generateLocalCoachReply({
         message: parsed.data.message,
         contextText,
@@ -394,6 +415,7 @@ export async function POST(req: NextRequest) {
         hint: mode,
         actions,
         healthSummary,
+        directAnswer: resolved.directAnswer,
       });
       trimmed = local.message;
       replyMode = local.mode;

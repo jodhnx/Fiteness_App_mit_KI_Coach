@@ -80,6 +80,34 @@ export async function listMeasurementsForUser(input: {
 }
 
 /** Sessions that start before the window and reach into it stay included. */
+type SleepStoredRow = {
+  id: string;
+  startAt: Date;
+  endAt: Date;
+  durationSec: number;
+  awakeSec: number | null;
+  lightSec: number | null;
+  deepSec: number | null;
+  remSec: number | null;
+  unspecifiedSec: number | null;
+  source: string | null;
+  sourceTimezone: string | null;
+};
+
+const sleepSelect = {
+  id: true,
+  startAt: true,
+  endAt: true,
+  durationSec: true,
+  awakeSec: true,
+  lightSec: true,
+  deepSec: true,
+  remSec: true,
+  unspecifiedSec: true,
+  source: true,
+  sourceTimezone: true,
+} as const;
+
 export async function listSleepSessionsForUser(input: {
   userId: string;
   from: Date;
@@ -97,19 +125,60 @@ export async function listSleepSessionsForUser(input: {
     },
     orderBy: [{ startAt: "asc" }, { id: "asc" }],
     take: Math.min(input.limit ?? 100, 500),
-    select: {
-      startAt: true,
-      endAt: true,
-      durationSec: true,
-      awakeSec: true,
-      lightSec: true,
-      deepSec: true,
-      remSec: true,
-      unspecifiedSec: true,
-      source: true,
-      sourceTimezone: true,
-    },
+    select: sleepSelect,
   });
+}
+
+/** Pages the whole sleep window. Charts must not stop after 500 intervals. */
+export async function collectSleepSessionsForUser(input: {
+  userId: string;
+  from: Date;
+  to: Date;
+}) {
+  const filters = await displayFilters(input.userId, "SLEEP_DURATION");
+  if (filters.length === 0) {
+    return {
+      rows: [] as SleepStoredRow[],
+      truncated: false,
+      hidden: await explainHiddenDisplay(input.userId, "SLEEP_DURATION"),
+    };
+  }
+  const pageSize = 500;
+  const rows: SleepStoredRow[] = [];
+  let cursor: { startAt: Date; id: string } | null = null;
+  let truncated = false;
+  for (let page = 0; page < 40; page += 1) {
+    const batch: SleepStoredRow[] = await prisma.wearableSleepSession.findMany({
+      where: {
+        userId: input.userId,
+        AND: [
+          { OR: filters.map((filter) => ({ connectionId: filter.connectionId })) },
+          { startAt: { lt: input.to } },
+          { endAt: { gt: input.from } },
+          cursor
+            ? {
+                OR: [
+                  { startAt: { gt: cursor.startAt } },
+                  { startAt: cursor.startAt, id: { gt: cursor.id } },
+                ],
+              }
+            : {},
+        ],
+      },
+      orderBy: [{ startAt: "asc" }, { id: "asc" }],
+      take: pageSize,
+      select: sleepSelect,
+    });
+    rows.push(...batch);
+    const last = batch.at(-1);
+    if (!last || batch.length < pageSize) {
+      truncated = false;
+      break;
+    }
+    cursor = { startAt: last.startAt, id: last.id };
+    if (page === 39) truncated = true;
+  }
+  return { rows, truncated, hidden: null as string | null };
 }
 
 export async function earliestMeasurementAt(input: {

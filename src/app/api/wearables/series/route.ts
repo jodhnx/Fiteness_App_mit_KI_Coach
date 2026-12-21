@@ -5,10 +5,10 @@ import type { WearableMetric } from "@/lib/wearables/constants";
 import { WEARABLE_METRICS } from "@/lib/wearables/constants";
 import {
   collectSeriesRows,
+  collectSleepSessionsForUser,
   earliestMeasurementAt,
-  listSleepSessionsForUser,
 } from "@/lib/wearables/repository";
-import { buildChartSeries, seriesBounds } from "@/lib/wearables/series";
+import { buildChartSeries, seriesBounds, seriesFreshness } from "@/lib/wearables/series";
 import { inferSleepKind, summarizeSleepNights } from "@/lib/wearables/sleep-summary";
 import { calendarDayInTimeZone } from "@/lib/wearables/time";
 
@@ -46,7 +46,16 @@ export async function GET(req: Request) {
       return jsonError("Zeitzone ist ungültig", 400);
     }
     if (!bounds) {
-      return jsonOk({ points: [], resolution: "days", limitation: null, hidden: null, unit: unitFor(metric) });
+      return jsonOk({
+        points: [],
+        resolution: "days",
+        limitation: null,
+        hidden: null,
+        unit: unitFor(metric),
+        freshness: null,
+        source: null,
+        measuredAt: null,
+      });
     }
     const collected = await collectSeriesRows({
       userId: session.user.id,
@@ -67,7 +76,18 @@ export async function GET(req: Request) {
         value: Math.round((point.value / 1000) * 100) / 100,
       }));
     }
-    return jsonOk({ ...series, hidden: collected.hidden, unit: unitFor(metric) });
+    const newest = collected.rows.reduce<(typeof collected.rows)[number] | null>((latest, row) => {
+      if (!latest || row.startAt > latest.startAt) return row;
+      return latest;
+    }, null);
+    return jsonOk({
+      ...series,
+      hidden: collected.hidden,
+      unit: unitFor(metric),
+      freshness: seriesFreshness(newest?.startAt ?? null, now),
+      source: newest?.source ?? null,
+      measuredAt: newest?.startAt.toISOString() ?? null,
+    });
   } catch (error) {
     return handleApiError(error);
   }
@@ -95,17 +115,35 @@ async function sleepSeries(userId: string, range: ChartRange, timeZone: string, 
       earliest: range === "all" ? new Date("2000-01-01T00:00:00.000Z") : null,
     });
   } catch {
-    return { points: [], resolution: "days", limitation: "Zeitzone ist ungültig", hidden: null, unit: "h" };
+    return {
+      points: [],
+      resolution: "days",
+      limitation: "Zeitzone ist ungültig",
+      hidden: null,
+      unit: "h",
+      freshness: null,
+      source: null,
+      measuredAt: null,
+    };
   }
   if (!bounds) {
-    return { points: [], resolution: "days", limitation: null, hidden: null, unit: "h" };
+    return {
+      points: [],
+      resolution: "days",
+      limitation: null,
+      hidden: null,
+      unit: "h",
+      freshness: null,
+      source: null,
+      measuredAt: null,
+    };
   }
-  const sessions = await listSleepSessionsForUser({
+  const collected = await collectSleepSessionsForUser({
     userId,
     from: bounds.from,
     to: bounds.to,
-    limit: 500,
   });
+  const sessions = collected.rows;
   const nights = summarizeSleepNights(
     sessions.map((row) => ({
       ...row,
@@ -120,16 +158,22 @@ async function sleepSeries(userId: string, range: ChartRange, timeZone: string, 
       label: night.wakeDay,
       value: Math.round(((night.durationSec ?? 0) / 3600) * 10) / 10,
     }));
+  const newest = sessions.reduce<(typeof sessions)[number] | null>((latest, row) => {
+    if (!latest || row.endAt > latest.endAt) return row;
+    return latest;
+  }, null);
   return {
     points,
     resolution: "days",
-    limitation:
-      sessions.length === 500
-        ? "Es werden höchstens 500 Schlafintervalle zusammengefasst."
-        : nights.some((night) => night.limitation)
-          ? nights.find((night) => night.limitation)?.limitation ?? null
-          : null,
-    hidden: null,
+    limitation: collected.truncated
+      ? "Zwischentage können fehlen. Der älteste und der neueste gespeicherte Wert bleiben enthalten."
+      : nights.some((night) => night.limitation)
+        ? nights.find((night) => night.limitation)?.limitation ?? null
+        : null,
+    hidden: collected.hidden,
     unit: "h",
+    freshness: seriesFreshness(newest?.endAt ?? null, now),
+    source: newest?.source ?? null,
+    measuredAt: newest?.endAt.toISOString() ?? null,
   };
 }

@@ -40,6 +40,16 @@ export function expandCoachSynonyms(normalized: string): string {
     [/\bsleep\b/g, "schlaf"],
     [/\bcreatine\b/g, "creatin"],
     [/\bsupplement(s|e)?\b/g, "supplements"],
+    [/\btopfen\b/g, "topfen quark"],
+    [/\bparadeiser\b/g, "tomate"],
+    [/\berdaepfel\b/g, "kartoffel"],
+    [/\bjause\b/g, "mahlzeit"],
+    [/\bbankdrucken\b/g, "bankdruecken"],
+    [/\bbankdrücken\b/g, "bankdruecken"],
+    [/\bkurzhanteln?\b/g, "kurzhantel"],
+    [/\bohne maschine\b/g, "ohne maschine"],
+    [/\bprotien\b/g, "protein"],
+    [/\beiweis\b/g, "protein"],
   ];
   for (const [re, rep] of pairs) t = t.replace(re, rep);
   return t;

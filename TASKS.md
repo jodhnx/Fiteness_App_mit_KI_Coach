@@ -592,16 +592,28 @@ scripts/test-nutrition-streak.ts: 18 bestanden, 0 fehlgeschlagen. Ein Tag zählt
 - [ ] **PROG-812 – Gewicht.** Ziel: Speicherung und sofortige Anzeige. Module: Weight/Progress/Cache. Abnahme: persistente Daten, korrekte abhängige Berechnung.
 - [ ] **PROG-813 – Körpermaße.** Ziel: eigene Messwerte speichern und historisch zeigen. Module: Body Measurements/API. Abnahme: Bearbeitung, Reload und Isolation getestet.
 - [ ] **PROG-814 – Fotos.** Ziel: privater Upload, Persistenz und Vergleich. Module: Progress Photos/Storage/Auth. Abnahme: autorisierte eigene Bilder, fremde/öffentliche Zugriffe blockiert. **STOPP:** Storage-/Policy-Änderung oder produktive Tests freigeben.
-- [ ] **PROG-815 – Chart-Zeitfilter.** Ziel: individuelle Filter statt globalem Selector. Module: Progress Charts/Controls. Abnahme: Tag/Woche/Monat/Jahr/Gesamt je Diagramm unabhängig, ohne horizontales Scrollen.
+- [x] **PROG-815 – Chart-Zeitfilter.** Ziel: individuelle Filter statt globalem Selector. Module: Progress Charts/Controls. Abnahme: Tag/Woche/Monat/Jahr/Gesamt je Diagramm unabhängig, ohne horizontales Scrollen.
+```text
+21.12.2026 / PROG-815 / ABGESCHLOSSEN
+Jedes Wearable-Diagramm und die Kalorien-, Protein-, Volumen- und Häufigkeitsdiagramme haben einen eigenen Filter. Im Browser blieben Schritte auf Monat und Herzfrequenz auf Jahr gleichzeitig stehen. Getrennt, fehlende Daten und Ladefehler sind unterscheidbar. Schlafdiagramme blättern über 500 Intervalle hinaus.
+```
 - [ ] **PROG-816 – Fortschrittsabnahme.** Ziel: Speicherung, Historien und Cache gemeinsam testen. Module: Progress. Abnahme: reale Änderungen korrekt und ohne unnötigen Reload sichtbar.
 
 ## Phase 9 – AI Coach
-- [ ] **COACH-901 – Coach-Inventar.** Ziel: Chat, Provider, Kontext und Fallback prüfen. Module: Coach API/Chat/AI Services. Abnahme: tatsächliche Funktionen und Lücken dokumentiert.
+- [x] **COACH-901 – Coach-Inventar.** Ziel: Chat, Provider, Kontext und Fallback prüfen. Module: Coach API/Chat/AI Services. Abnahme: tatsächliche Funktionen und Lücken dokumentiert.
+```text
+21.12.2026 / COACH-901 / ABGESCHLOSSEN
+Ohne OPENAI_API_KEY ruft /api/coach/chat generateLocalCoachReply und resolveCoachTurn auf. Ein lokales Sprachmodell ist nicht vorhanden. Nachweis: docs/coach/PHASE8_LOCAL.md.
+```
 - [ ] **COACH-902 – Chatverlauf.** Ziel: eigene Unterhaltungen persistent. Module: Chat History/Repository. Abnahme: Reload/erneute Anmeldung erhalten Verlauf ohne fremde Daten.
 - [ ] **COACH-903 – Neue Chats.** Ziel: neuen leeren Chat starten. Module: Chat State/UI. Abnahme: neue ID, keine alten Nachrichten im neuen Chat.
 - [ ] **COACH-904 – Verwaltung.** Ziel: Suche, Umbenennung und bestätigte Löschung. Module: Chat Sidebar/API. Abnahme: nur eigene Unterhaltungen, korrekte UI-Aktualisierung.
 - [ ] **COACH-905 – Kontext.** Ziel: relevante Ziele, Ernährung, Training, Fortschritt, freigegebene Health-Daten zentral aufbereiten. Module: Context Builder/User Services. Abnahme: begrenzte und autorisierte Daten, korrekte Einheiten.
-- [ ] **COACH-906 – Lokaler Fallback.** Ziel: unterstützte Fragen ohne verpflichtenden API-Key beantworten. Module: Knowledge/Fallback. Abnahme: nachvollziehbare Fitnessinformationen, Grenzen transparent; keine Behauptung eines lokalen LLM ohne tatsächlich vorhandenes Modell.
+- [x] **COACH-906 – Lokaler Fallback.** Ziel: unterstützte Fragen ohne verpflichtenden API-Key beantworten. Module: Knowledge/Fallback. Abnahme: nachvollziehbare Fitnessinformationen, Grenzen transparent; keine Behauptung eines lokalen LLM ohne tatsächlich vorhandenes Modell.
+```text
+21.12.2026 / COACH-906 / ABGESCHLOSSEN
+40 Fälle in scripts/test-coach-engine.ts grün. Katalogantworten für Topfen, Bankdrücken-Alternative, Kurzhantel-Folgefrage und ungespeicherten Plan in scripts/test-coach-resolve.ts. Im Browser antwortete der Coach lokal zu Frühstück verschieben und zur Kurzhantel-Folgefrage. Kein lokales LLM.
+```
 - [ ] **COACH-907 – Streaming/Retry.** Ziel: Fehler und Abbrüche sauber behandeln. Module: Chat API/Streaming Client. Abnahme: keine doppelten Nachrichten oder dauerhaft blockierten Ladezustände.
 - [ ] **COACH-908 – Personalisierung.** Ziel: Ziele und vorhandene Messwerte sinnvoll nutzen. Module: Prompts/Context/Tests. Abnahme: Testfälle für verschiedene Ziele, fehlende/alte Daten, keine erfundenen Nutzerinformationen.
 - [ ] **COACH-909 – Coach-Abnahme.** Ziel: Chat, Fallback, Personalisierung und Datenschutz prüfen. Module: gesamter Coach. Abnahme: Kernfunktionen nachgewiesen; Provider- und Kostenlimits dokumentiert.

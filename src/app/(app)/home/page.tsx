@@ -38,6 +38,13 @@ const HomeHealthEcosystem = dynamic(
     })),
   { ssr: false }
 );
+const HomeBottomCards = dynamic(
+  () =>
+    import("@/components/home/home-bottom-cards").then((m) => ({
+      default: m.HomeBottomCards,
+    })),
+  { ssr: false }
+);
 const HomeProgressGrid = dynamic(
   () =>
     import("@/components/home/home-progress-grid").then((m) => ({
@@ -411,6 +418,8 @@ export default function HomePage() {
           ),
         }}
       />
+
+      <HomeBottomCards home={data} />
 
       <PageIntro pageId="home" />
       <HomePhoneStepsHint />

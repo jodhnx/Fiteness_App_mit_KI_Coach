@@ -23,7 +23,7 @@ import {
 } from "../src/lib/wearables/time";
 import { summarizeSummableDay } from "../src/lib/wearables/aggregation";
 import { acceptWearableResponse } from "../src/lib/wearables/day-client";
-import { buildChartSeries, legacyAscendingWindow } from "../src/lib/wearables/series";
+import { buildChartSeries, legacyAscendingWindow, seriesFreshness } from "../src/lib/wearables/series";
 import { buildWearableRecoveryReport } from "../src/lib/wearables/recovery-context";
 import { toStandardUnit, UnitConversionError } from "../src/lib/wearables/units";
 
@@ -634,6 +634,30 @@ const recovery = buildWearableRecoveryReport({
   consented: { sleep: false, activity: false, heart: false },
 });
 assert("missing wearable recovery is not a score", recovery.score == null && recovery.signals.every((signal) => !signal.available));
+assert(
+  "fresh measurement stays current",
+  seriesFreshness(new Date("2026-06-15T10:00:00.000Z"), new Date("2026-06-15T12:00:00.000Z")) === "current"
+);
+assert(
+  "old measurement is stale",
+  seriesFreshness(new Date("2026-06-13T10:00:00.000Z"), new Date("2026-06-15T12:00:00.000Z")) === "stale"
+);
+const zeroDay = buildChartSeries({
+  metric: "STEPS",
+  range: "day",
+  timeZone: "Europe/Vienna",
+  truncated: false,
+  rows: [
+    {
+      value: 0,
+      aggregationType: "DAILY",
+      connectionId: "a",
+      startAt: new Date("2026-06-15T10:00:00.000Z"),
+      endAt: null,
+    },
+  ],
+});
+assert("measured zero stays a point", zeroDay.points.length === 1 && zeroDay.points[0]?.value === 0);
 
 if (failed) {
   console.error(`\n${failed} failed`);

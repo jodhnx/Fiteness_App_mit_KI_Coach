@@ -261,7 +261,7 @@ const TOPIC_RULES: TopicRule[] = [
     topic: "today_decision",
     mode: "training",
     patterns: [
-      /\bsoll ich (heute )?(trainieren|essen|weniger)\b/,
+      /\bsoll ich (heute )?(trainieren|weniger)\b/,
       /\bheute train/,
       /\btrotz.*schlaf/,
     ],
@@ -283,7 +283,7 @@ const TOPIC_RULES: TopicRule[] = [
 ];
 
 const FOLLOW_UP =
-  /^(und|aber|ok|okay|dann|was ist mit|wie sieht es aus|bei|im|wenn ich|falls)\b|^und\b/;
+  /^(und|aber|ok|okay|dann|was ist mit|wie sieht es aus|bei|im|wenn ich|falls|nur|ohne)\b|^und\b/;
 
 function detectKind(t: string, isFollowUp: boolean): CoachIntentKind {
   if (isFollowUp) return "follow_up";

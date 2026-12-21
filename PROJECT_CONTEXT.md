@@ -70,6 +70,10 @@ Wearable-Aktivitätskalorien werden nicht zusätzlich zu Schritten, Ausdauer und
 
 21.12.2026: Phase 5 lokal. Tagebuch kann Einträge auf den nächsten Tag kopieren und verschieben. Mengenänderung liefert den richtigen Tag. 150 g bei 200 kcal/100 g werden 300 kcal, 75 g bleiben 150 kcal und 7,5 g Protein. 1,5 Portionen eines 1.200-kcal-Rezepts mit 4 Portionen ergeben 450 kcal. Wasser 250 ml + 0,5 l = 750 ml.
 
+21.12.2026: Phase 7 lokal. Fortschrittsdiagramme behalten eigene Filter. Schlafserien werden seitenweise geladen. Home zeigt unter den bisherigen Karten den Wochenvergleich und einen Geräte- oder Erholungshinweis. Die obere Home-Ansicht bleibt. Kein Hardwaretest.
+
+21.12.2026: Phase 8 lokal. Der Coach antwortet ohne API-Schlüssel über die lokale Engine. Wissensstand `src/lib/coach-engine/corpus.ts`. Katalogfragen lösen Lebensmittel, Übungen, Rekorde und Pläne auf, ohne ungefragt zu speichern. Kein lokales Sprachmodell.
+
 ## Integrationsstatus (BASE-004, nicht live mit Hardware geprüft)
 | Anbieter | Stand |
 |---|---|

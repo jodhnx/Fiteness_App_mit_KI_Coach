@@ -30,6 +30,7 @@ export function generateLocalCoachReply(input: {
   actions?: CoachAction[];
   /** Already consent-checked. Never forward this block to an external model. */
   healthSummary?: string | null;
+  directAnswer?: string | null;
 }): LocalCoachResult {
   const intent = classifyCoachIntent(input.message, {
     hint: input.hint,
@@ -37,7 +38,7 @@ export function generateLocalCoachReply(input: {
   });
   const facts = parseCoachUserFacts(input.contextText);
   const health = input.healthSummary?.trim();
-  const message = [composeLocalCoachReply(intent, facts).trim(), health]
+  const message = [composeLocalCoachReply(intent, facts, input.directAnswer).trim(), health]
     .filter((part) => part && part.length > 0)
     .join("\n\n");
   const actions =

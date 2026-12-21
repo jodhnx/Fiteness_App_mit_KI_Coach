@@ -174,6 +174,13 @@ export function buildChartSeries(input: {
   };
 }
 
+const STALE_MS = 36 * 60 * 60 * 1000;
+
+export function seriesFreshness(latestAt: Date | null, now: Date): "current" | "stale" | null {
+  if (!latestAt) return null;
+  return now.getTime() - latestAt.getTime() > STALE_MS ? "stale" : "current";
+}
+
 export function seriesIncludesEnds(
   points: { label: string }[],
   oldest: string,

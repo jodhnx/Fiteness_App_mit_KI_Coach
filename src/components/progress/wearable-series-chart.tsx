@@ -20,6 +20,9 @@ type Payload = {
   hidden: string | null;
   unit: string;
   resolution: string;
+  freshness?: "current" | "stale" | null;
+  source?: string | null;
+  measuredAt?: string | null;
 };
 
 const inflight = new Map<string, Promise<Payload | null>>();
@@ -74,16 +77,19 @@ export function WearableSeriesChart({
   }, [metric, period, attempt]);
 
   const points = payload?.points ?? [];
+  const hasZero = points.some((point) => point.value === 0);
   const message =
     status === "loading"
       ? "Laden…"
       : status === "error"
-        ? null
+        ? "Laden fehlgeschlagen."
         : payload?.hidden
           ? payload.hidden
           : points.length === 0
             ? emptyLabel
-            : null;
+            : hasZero
+              ? "Ein Wert 0 ist ein gemessener Nullwert, keine Lücke."
+              : null;
 
   return (
     <section className="card-premium space-y-3 p-4">
@@ -121,6 +127,15 @@ export function WearableSeriesChart({
       {payload?.limitation ? <p className="text-xs text-zinc-500">{payload.limitation}</p> : null}
       {payload?.unit && points.length > 0 ? (
         <p className="text-xs text-zinc-500">Einheit: {payload.unit}. Lücken werden nicht verbunden.</p>
+      ) : null}
+      {payload?.freshness === "stale" ? (
+        <p className="text-xs text-zinc-500">Letzte Messung ist älter als 36 Stunden.</p>
+      ) : null}
+      {metric === "VO2_MAX" && payload?.measuredAt ? (
+        <p className="text-xs text-zinc-500">
+          Messdatum: {new Date(payload.measuredAt).toLocaleString("de-DE")}
+          {payload.source ? ` · Quelle: ${payload.source}` : " · Quelle nicht belegt"}
+        </p>
       ) : null}
     </section>
   );

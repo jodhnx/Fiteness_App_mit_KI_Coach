@@ -4,6 +4,7 @@ import {
   type CoachUserFacts,
 } from "@/lib/coach-engine/facts";
 import { knowledgeForTopics } from "@/lib/coach-engine/knowledge";
+import { searchCoachKnowledge } from "@/lib/coach-engine/search";
 
 function section(title: string, body: string[]): string {
   if (!body.length) return "";
@@ -390,8 +391,26 @@ function genericTopicAnswer(
 
 export function composeLocalCoachReply(
   intent: CoachIntent,
-  facts: CoachUserFacts
+  facts: CoachUserFacts,
+  directAnswer?: string | null
 ): string {
+  if (directAnswer?.trim()) {
+    return [
+      directAnswer.trim(),
+      "_Lokale Antwort aus Katalog, gespeicherten Daten oder geprüftem Wissen. Keine Diagnose._",
+    ].join("\n\n");
+  }
+  const hits = searchCoachKnowledge(intent.normalized, 1);
+  if (hits[0] && hits[0].score >= 4 && intent.topics.includes("general")) {
+    const entry = hits[0].entry;
+    return [
+      entry.statement,
+      entry.application,
+      `Grenze: ${entry.limits}`,
+      `Quelle: ${entry.source}`,
+      "_Lokale Wissensantwort, kein generatives Modell._",
+    ].join("\n\n");
+  }
   if (intent.topics.includes("protein") && intent.kind === "how_much") {
     return proteinAnswer(facts, intent);
   }
