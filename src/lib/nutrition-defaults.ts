@@ -14,6 +14,7 @@ export type NutritionDashboardPayload = {
     waterTargetMl: number;
     nutritionGoal: NutritionGoal | null;
   };
+  calorieMode?: "FIXED" | "DYNAMIC" | null;
   consumed: { calories: number; proteinG: number; carbsG: number; fatG: number; fiberG: number };
   remaining: { calories: number; proteinG: number; carbsG: number; fatG: number };
   /** Today's exercise kcal added back to remaining (cardio + workouts) */
@@ -156,7 +157,7 @@ export function normalizeNutritionDashboard(
     calories: sanitizeExerciseKcal(data.exerciseBurned?.calories),
     estimated: Boolean(data.exerciseBurned?.estimated),
   };
-  const burned = exerciseBurned.calories;
+  const burned = data.calorieMode === "FIXED" ? 0 : exerciseBurned.calories;
   const remaining = {
     calories: Math.max(0, targets.calories - consumed.calories + burned),
     proteinG: Math.max(0, targets.proteinG - consumed.proteinG),

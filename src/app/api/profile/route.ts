@@ -37,21 +37,27 @@ function mergeProfile(
   const input = profileToMetricsInput(mergedSmart);
   if (!input) return mergedSmart;
 
-  const manual = patch.manualCalorieTarget === true;
-  const recalc = shouldRecalculateCalories(patch);
+  const manual =
+    patch.manualCalorieTarget === true ||
+    (existing as Profile & { manualCalorieTarget?: boolean } | null)?.manualCalorieTarget === true;
   const computed = computeProfileTargets(mergedSmart, calorieContext);
 
   if (!computed) return mergedSmart;
+
+  const keepManual =
+    manual &&
+    patch.manualCalorieTarget !== false &&
+    (patch.calorieTarget != null || existing?.calorieTarget != null);
 
   return {
     ...mergedSmart,
     trainingGoal:
       mergedSmart.trainingGoal ?? trainingGoalFromNutritionGoal(input.nutritionGoal),
     nutritionGoal: input.nutritionGoal,
-    calorieTarget:
-      manual && !recalc && patch.calorieTarget != null
-        ? (sanitizeCalorieTarget(patch.calorieTarget) ?? computed.calorieTarget)
-        : computed.calorieTarget,
+    calorieTarget: keepManual
+      ? (sanitizeCalorieTarget(patch.calorieTarget ?? existing?.calorieTarget) ?? computed.calorieTarget)
+      : computed.calorieTarget,
+    manualCalorieTarget: keepManual,
     proteinTargetG:
       manual && patch.proteinTargetG != null ? patch.proteinTargetG : computed.proteinTargetG,
     carbsTargetG:
@@ -89,9 +95,17 @@ export async function GET() {
       loadCaloriePlanContext(session.user.id),
     ]);
 
-    const calculations =
-      readStoredProfileTargets(profile) ??
-      (profile ? computeProfileTargets(profile, calorieContext) : null);
+    const computed = profile ? computeProfileTargets(profile, calorieContext) : null;
+    const stored = readStoredProfileTargets(profile);
+    const calculations = computed
+      ? {
+          ...computed,
+          calorieTarget: stored?.calorieTarget ?? computed.calorieTarget,
+          proteinTargetG: stored?.proteinTargetG ?? computed.proteinTargetG,
+          carbsTargetG: stored?.carbsTargetG ?? computed.carbsTargetG,
+          fatTargetG: stored?.fatTargetG ?? computed.fatTargetG,
+        }
+      : stored;
 
     logProfile("GET ok");
     return jsonOk({

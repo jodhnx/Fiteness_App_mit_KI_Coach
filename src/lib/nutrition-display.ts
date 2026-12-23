@@ -63,7 +63,8 @@ export function resolveNutritionDisplayState(
   const consumed = coerceToKilocalories(dashboard.consumed?.calories);
   const remainingFromDashboard = dashboard.remaining?.calories ?? null;
   const burned = sanitizeExerciseKcal(dashboard.exerciseBurned?.calories);
-  const cal = getCalorieDisplay(consumed, target, remainingFromDashboard, burned);
+  const credit = dashboard.calorieMode !== "FIXED";
+  const cal = getCalorieDisplay(consumed, target, remainingFromDashboard, burned, credit);
 
   return {
     kind: "ready",
@@ -82,11 +83,12 @@ export function getCalorieDisplay(
   consumed: number,
   target: number,
   _remainingFromDashboard?: number | null,
-  exerciseBurned?: number | null
+  exerciseBurned?: number | null,
+  creditExercise = true
 ): CalorieDisplay {
   const consumedR = coerceToKilocalories(consumed);
   const targetR = sanitizeCalorieTarget(target) ?? 0;
-  const burnedR = sanitizeExerciseKcal(exerciseBurned);
+  const burnedR = creditExercise ? sanitizeExerciseKcal(exerciseBurned) : 0;
 
   if (targetR <= 0) {
     return {
@@ -155,8 +157,12 @@ export function computeNutritionRemaining(dashboard: {
     "calories" | "proteinG" | "carbsG" | "fatG"
   >;
   exerciseBurned?: NutritionDashboardPayload["exerciseBurned"];
+  calorieMode?: string | null;
 }): NutritionDashboardPayload["remaining"] {
-  const burned = sanitizeExerciseKcal(dashboard.exerciseBurned?.calories);
+  const burned =
+    dashboard.calorieMode === "FIXED"
+      ? 0
+      : sanitizeExerciseKcal(dashboard.exerciseBurned?.calories);
   const consumedCal = coerceToKilocalories(dashboard.consumed.calories);
   const targetCal = sanitizeCalorieTarget(dashboard.targets.calories) ?? 0;
   const { consumed, targets } = dashboard;

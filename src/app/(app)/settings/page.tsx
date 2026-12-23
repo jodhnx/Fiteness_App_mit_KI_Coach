@@ -35,6 +35,7 @@ import { SettingsPrivacyPanel } from "@/components/settings/settings-privacy-pan
 import { SettingsNotificationsPanel } from "@/components/settings/settings-notifications-panel";
 import { SettingsAboutPanel } from "@/components/settings/settings-about-panel";
 import { SettingsLocaleUnitsPanel } from "@/components/settings/settings-locale-units-panel";
+import { SettingsNutritionGoalsPanel } from "@/components/settings/settings-nutrition-goals-panel";
 import { SettingsSecurityPanel } from "@/components/settings/settings-security-panel";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -538,6 +539,15 @@ function SettingsPageInner() {
       <div className="space-y-4 max-w-2xl pb-24">
         {backLink}
         <SettingsNotificationsPanel />
+      </div>
+    );
+  }
+
+  if (view === "nutrition") {
+    return (
+      <div className="space-y-4 max-w-2xl pb-24">
+        {backLink}
+        <SettingsNutritionGoalsPanel />
       </div>
     );
   }

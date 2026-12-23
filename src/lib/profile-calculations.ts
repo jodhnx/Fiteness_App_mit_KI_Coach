@@ -48,6 +48,8 @@ export function recalculateProfileTargets(
     proteinTargetG: macros.proteinG,
     carbsTargetG: macros.carbsG,
     fatTargetG: macros.fatG,
+    fiberTargetG: macros.fiberG,
+    tdee: plan.tdee,
     recommendedTrainingDays: recommendedTrainingDays(
       input.workoutDaysPerWeek,
       trainingGoal
@@ -106,11 +108,19 @@ export const TRAINING_GOAL_LABELS: Record<TrainingGoal, string> = {
 };
 
 export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
-  SEDENTARY: "Kaum aktiv",
+  SEDENTARY: "Sehr wenig aktiv",
   LIGHT: "Leicht aktiv",
-  MODERATE: "Aktiv",
-  ACTIVE: "Aktiv",
-  VERY_ACTIVE: "Sehr aktiv",
+  MODERATE: "Moderat aktiv",
+  ACTIVE: "Sehr aktiv",
+  VERY_ACTIVE: "Extrem aktiv",
+};
+
+export const ACTIVITY_DESCRIPTIONS: Record<ActivityLevel, string> = {
+  SEDENTARY: "Überwiegend sitzend, wenig Schritte, kaum Sport.",
+  LIGHT: "Leichte Alltagsbewegung oder 1–3 lockere Einheiten pro Woche.",
+  MODERATE: "Regelmäßig unterwegs und etwa 3–5 Trainingseinheiten pro Woche.",
+  ACTIVE: "Körperlich fordernder Alltag oder 6–7 Trainingseinheiten.",
+  VERY_ACTIVE: "Harte körperliche Arbeit plus tägliches intensives Training.",
 };
 
 export { EXPERIENCE_LABELS } from "@/lib/profile-training-days";

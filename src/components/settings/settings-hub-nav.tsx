@@ -136,6 +136,12 @@ export function SettingsHubNav({
     <div className={cn("space-y-5", className)}>
       <Section title="App">
         <Row
+          href="/settings?view=nutrition"
+          label="Ernährung & Kalorienziele"
+          value="Ziel"
+          icon={Bell}
+        />
+        <Row
           href="/settings?view=design"
           label="Design"
           value={designValue}

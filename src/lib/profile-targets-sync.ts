@@ -50,6 +50,7 @@ export function readStoredProfileTargets(profile: Profile | null): CalculatedTar
     proteinTargetG: proteinG,
     carbsTargetG: carbsG,
     fatTargetG: fatG,
+    fiberTargetG: profile.fiberTargetG ?? undefined,
     recommendedTrainingDays: recommendedTrainingDays(
       profile.workoutDaysPerWeek,
       trainingGoal
@@ -78,6 +79,7 @@ export async function syncProfileTargetsToDb(
       proteinTargetG: computed.proteinTargetG,
       carbsTargetG: computed.carbsTargetG,
       fatTargetG: computed.fatTargetG,
+      fiberTargetG: computed.fiberTargetG ?? null,
       bmi: computed.bmi,
     },
   });

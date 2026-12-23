@@ -147,6 +147,12 @@ model Profile {
   colorMode          String         @default("light")
   locale             String         @default("de")
   unitPrefs          Json?
+  calorieMode        String         @default("FIXED")
+  caloriePace        String?
+  weeklyWeightChangeKg Float?
+  fiberTargetG       Int?
+  adaptiveCalories   Boolean        @default(true)
+  manualCalorieTarget Boolean       @default(false)
   /// ISO country for food DB: AT | DE (default Austria)
   countryCode        String         @default("AT")
   createdAt          DateTime       @default(now())

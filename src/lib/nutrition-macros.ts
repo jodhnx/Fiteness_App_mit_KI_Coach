@@ -14,6 +14,7 @@ export type NutritionMacroTargets = {
   proteinG: number;
   carbsG: number;
   fatG: number;
+  fiberG: number;
 };
 
 /** Absolute hard caps — never suggest these as normal defaults. */
@@ -93,7 +94,7 @@ export function calculateMacros(
 ): NutritionMacroTargets {
   const kcal = Math.round(Number(calories) || 0);
   if (kcal <= 0) {
-    return { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+    return { calories: 0, proteinG: 0, carbsG: 0, fatG: 0, fiberG: 0 };
   }
 
   const weight = sanitizeWeightKgForTargets(weightKg);
@@ -108,6 +109,9 @@ export function calculateMacros(
 
   let proteinG = Math.round(weight * proteinGramsPerKg(nutritionGoal, trainingGoal));
   let fatG = Math.round(weight * fatGramsPerKg(nutritionGoal, trainingGoal));
+  if (trainingGoal === "ENDURANCE") {
+    proteinG = Math.round(weight * 1.65);
+  }
 
   const maxProtein = Math.min(Math.round(weight * 2.4), MAX_SUGGESTED_PROTEIN_G);
   const minProtein = Math.max(Math.round(weight * 1.4), MIN_PROTEIN_G);
@@ -161,7 +165,14 @@ function finalizeMacros(
     proteinG: p,
     carbsG,
     fatG: f,
+    fiberG: fiberTargetFromCalories(calories),
   };
+}
+
+/** DGE/ÖGE orientation: about 14 g fiber per 1000 kcal, kept in 25–40 g. */
+export function fiberTargetFromCalories(calories: number): number {
+  if (!(calories > 0)) return 0;
+  return Math.max(25, Math.min(40, Math.round((calories / 1000) * 14)));
 }
 
 /** True when stored macros look invented / broken (e.g. 500 g protein). */

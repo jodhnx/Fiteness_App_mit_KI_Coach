@@ -119,6 +119,10 @@ export const profileSchema = z.object({
   waistCm: optionalNum(1, 200),
   hipsCm: optionalNum(1, 200),
   manualCalorieTarget: z.boolean().optional(),
+  calorieMode: z.enum(["FIXED", "DYNAMIC"]).optional(),
+  caloriePace: z.enum(["slow", "moderate", "fast"]).optional(),
+  weeklyWeightChangeKg: optionalNum(-1.5, 1.5),
+  adaptiveCalories: z.boolean().optional(),
 });
 
 export const onboardingSchema = z.object({

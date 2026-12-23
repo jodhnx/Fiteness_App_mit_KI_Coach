@@ -23,5 +23,7 @@ export type CalculatedTargets = {
   proteinTargetG: number;
   carbsTargetG: number;
   fatTargetG: number;
+  fiberTargetG?: number;
+  tdee?: number;
   recommendedTrainingDays: number;
 };

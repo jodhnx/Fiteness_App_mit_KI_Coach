@@ -25,17 +25,20 @@ export const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
   VERY_ACTIVE: 1.9,
 };
 
-/** Moderate goal adjustments — avoid extreme deficits / surpluses. */
+/** Start estimates for healthy adults. Not a medical guarantee. */
 const GOAL_ADJUSTMENT: Record<
   NutritionGoal,
   { defaultPct: number; minPct: number; maxPct: number }
 > = {
   FAT_LOSS: { defaultPct: -0.15, minPct: -0.2, maxPct: -0.1 },
   MAINTENANCE: { defaultPct: 0, minPct: 0, maxPct: 0 },
-  LEAN_BULK: { defaultPct: 0.075, minPct: 0.05, maxPct: 0.1 },
-  MUSCLE_GAIN: { defaultPct: 0.12, minPct: 0.08, maxPct: 0.15 },
+  LEAN_BULK: { defaultPct: 0.05, minPct: 0.05, maxPct: 0.08 },
+  MUSCLE_GAIN: { defaultPct: 0.1, minPct: 0.08, maxPct: 0.12 },
   RECOMP: { defaultPct: 0, minPct: -0.05, maxPct: 0.05 },
 };
+
+export type CaloriePace = "slow" | "moderate" | "fast";
+export type CalorieMode = "FIXED" | "DYNAMIC";
 
 const KCAL_PER_KG = 7700;
 const MIN_CALORIES_FLOOR = 1200;
@@ -59,6 +62,8 @@ export type CaloriePlanInput = {
   workoutDaysPerWeek?: number | null;
   targetWeightKg?: number | null;
   targetWeightDate?: Date | null;
+  weeklyWeightChangeKg?: number | null;
+  caloriePace?: CaloriePace | null;
   context?: CaloriePlanContext;
 };
 
@@ -80,55 +85,39 @@ function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
 
-/** Trainingshäufigkeit: 0–1 / 2–3 / 4–5 / 6–7 Tage → Extra auf TDEE */
-export function trainingFrequencyBonusPct(workoutDaysPerWeek?: number | null): number {
-  const d = workoutDaysPerWeek ?? 0;
-  if (d <= 1) return 0;
-  if (d <= 3) return 0.03;
-  if (d <= 5) return 0.06;
-  return 0.09;
-}
-
-/** Schritte: zusätzliche NEAT */
-export function stepsBonusPct(averageDailySteps?: number | null): number {
-  const s = averageDailySteps ?? 0;
-  if (s >= 15_000) return 0.05;
-  if (s >= 12_000) return 0.03;
-  if (s >= 10_000) return 0.015;
-  if (s >= 8_000) return 0.008;
+/** Activity factor already covers usual movement. Extra bonuses stay 0. */
+export function trainingFrequencyBonusPct(_workoutDaysPerWeek?: number | null): number {
   return 0;
 }
 
-/** Cardio / aktive Minuten */
-export function cardioBonusPct(averageActiveMinutes?: number | null): number {
-  const m = averageActiveMinutes ?? 0;
-  if (m >= 75) return 0.06;
-  if (m >= 45) return 0.04;
-  if (m >= 25) return 0.02;
+export function stepsBonusPct(_averageDailySteps?: number | null): number {
+  return 0;
+}
+
+export function cardioBonusPct(_averageActiveMinutes?: number | null): number {
   return 0;
 }
 
 function goalPercentForInput(
   nutritionGoal: NutritionGoal,
-  trainingGoal: TrainingGoal
+  _trainingGoal: TrainingGoal,
+  pace?: CaloriePace | null
 ): number {
   const band = GOAL_ADJUSTMENT[nutritionGoal];
-  let pct = band.defaultPct;
-
-  if (nutritionGoal === "MUSCLE_GAIN") {
-    if (trainingGoal === "GAIN_MUSCLE" || trainingGoal === "STRENGTH") {
-      pct = band.maxPct;
-    }
-  } else if (nutritionGoal === "LEAN_BULK") {
-    pct = trainingGoal === "GAIN_MUSCLE" ? band.maxPct : band.defaultPct;
-  } else if (nutritionGoal === "FAT_LOSS") {
-    if (trainingGoal === "LOSE_WEIGHT") pct = band.minPct;
-    else if (trainingGoal === "ENDURANCE") pct = (band.minPct + band.defaultPct) / 2;
-  } else if (nutritionGoal === "RECOMP") {
-    pct = 0;
+  if (nutritionGoal === "FAT_LOSS") {
+    if (pace === "slow") return -0.1;
+    if (pace === "fast") return -0.2;
+    return -0.15;
   }
+  return band.defaultPct;
+}
 
-  return clamp(pct, band.minPct, band.maxPct);
+function roundKcal(value: number): number {
+  return Math.round(value);
+}
+
+function roundBmr(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 /** Kalorienbedarf laut Zielgewicht bis Datum (auf Basis TDEE) */
@@ -179,45 +168,63 @@ export function computeCaloriePlan(input: CaloriePlanInput): CaloriePlanBreakdow
   const trainingGoal =
     input.trainingGoal ?? trainingGoalFromNutritionGoal(input.nutritionGoal);
 
-  const bmr = Math.round(calculateBMR(weightKg, heightCm, age, input.gender));
+  const bmrExact = calculateBMR(weightKg, heightCm, age, input.gender);
+  const bmr = roundBmr(bmrExact);
   const activityFactor = ACTIVITY_MULTIPLIERS[input.activityLevel];
-  const tdee = Math.round(bmr * activityFactor);
+  const tdeeExact = bmrExact * activityFactor;
+  const tdee = roundKcal(tdeeExact);
 
-  const trainingBonusPct = trainingFrequencyBonusPct(input.workoutDaysPerWeek);
-  const stepsPct = stepsBonusPct(input.context?.averageDailySteps);
-  const cardioPct = cardioBonusPct(input.context?.averageActiveMinutes);
-  const bonusPct = trainingBonusPct + stepsPct + cardioPct;
-
-  const adjustedTdee = Math.round(tdee * (1 + bonusPct));
-  const goalPct = goalPercentForInput(input.nutritionGoal, trainingGoal);
-  const goalCalories = Math.round(adjustedTdee * (1 + goalPct));
+  const trainingBonusPct = 0;
+  const stepsPct = 0;
+  const cardioPct = 0;
+  const adjustedTdee = tdee;
+  const goalPct = goalPercentForInput(
+    input.nutritionGoal,
+    trainingGoal,
+    input.caloriePace
+  );
+  const goalCalories = roundKcal(tdeeExact * (1 + goalPct));
 
   let dateCalories: number | null = null;
   const targetKg = input.targetWeightKg;
   const targetDate = input.targetWeightDate;
-  if (targetKg != null && targetDate && isAfter(targetDate, new Date())) {
+  const weekly = input.weeklyWeightChangeKg;
+  if (weekly != null && Number.isFinite(weekly) && Math.abs(weekly) >= 0.05) {
+    const dailyDelta = (weekly * KCAL_PER_KG) / 7;
+    dateCalories = roundKcal(tdeeExact + dailyDelta);
+  } else if (targetKg != null && targetDate && isAfter(targetDate, new Date())) {
     dateCalories = caloriesForWeightDeadline(
-      adjustedTdee,
+      tdeeExact,
       weightKg,
       targetKg,
       targetDate
     );
   }
 
-  const kgChange = targetKg != null ? targetKg - weightKg : 0;
-  const rawTarget = mergeGoalAndDateTargets(
+  const kgChange =
+    weekly != null && Number.isFinite(weekly)
+      ? weekly
+      : targetKg != null
+        ? targetKg - weightKg
+        : 0;
+  let rawTarget = mergeGoalAndDateTargets(
     goalCalories,
-    adjustedTdee,
+    tdeeExact,
     dateCalories,
     input.nutritionGoal,
     kgChange
   );
 
-  // Context-aware bounds: never below ~BMR×1.1 floor, never absurd surplus
-  const minCal = Math.max(MIN_CALORIES_FLOOR, Math.round(bmr * 1.1));
+  const bmi = weightKg / ((heightCm / 100) * (heightCm / 100));
+  const blockDeficit = age < 18 || bmi < 18.5;
+  if (blockDeficit && rawTarget < tdee) {
+    rawTarget = tdee;
+  }
+
+  const minCal = Math.max(MIN_CALORIES_FLOOR, roundKcal(bmrExact * 1.1));
   const maxCal = Math.min(
     MAX_CALORIES_CEILING,
-    Math.max(minCal + 200, Math.round(adjustedTdee * 1.35))
+    Math.max(minCal + 200, roundKcal(tdeeExact * 1.35))
   );
   const calorieTarget = clamp(rawTarget, minCal, maxCal);
 
@@ -263,6 +270,14 @@ export function profileToCaloriePlanInput(
     workoutDaysPerWeek: profile.workoutDaysPerWeek,
     targetWeightKg: profile.targetWeightKg,
     targetWeightDate: profile.targetWeightDate,
+    weeklyWeightChangeKg:
+      "weeklyWeightChangeKg" in profile
+        ? ((profile as Profile & { weeklyWeightChangeKg?: number | null }).weeklyWeightChangeKg ?? null)
+        : null,
+    caloriePace:
+      "caloriePace" in profile
+        ? ((profile as Profile & { caloriePace?: CaloriePace | null }).caloriePace ?? null)
+        : null,
     context,
   };
 }
@@ -301,6 +316,8 @@ export function computeProfileTargets(
     proteinTargetG: macros.proteinG,
     carbsTargetG: macros.carbsG,
     fatTargetG: macros.fatG,
+    fiberTargetG: macros.fiberG,
+    tdee: plan.tdee,
     recommendedTrainingDays: recommendedTrainingDays(
       profile.workoutDaysPerWeek,
       trainingGoal
@@ -503,6 +520,8 @@ export function previewTargetsFromForm(fields: {
     proteinTargetG: macros.proteinG,
     carbsTargetG: macros.carbsG,
     fatTargetG: macros.fatG,
+    fiberTargetG: macros.fiberG,
+    tdee: plan.tdee,
     recommendedTrainingDays: recommendedTrainingDays(
       Number.isFinite(workoutDays) ? workoutDays : undefined,
       trainingGoal
@@ -560,7 +579,7 @@ export function calculateNutritionTargets(input: {
     carbs: macros.carbsG,
     fat: macros.fatG,
     bmr: plan.bmr,
-    tdee: plan.adjustedTdee,
+    tdee: plan.tdee,
   };
 }
 

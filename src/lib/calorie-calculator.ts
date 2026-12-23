@@ -86,7 +86,7 @@ export function calculateRegistrationCalories(input: {
   });
   return {
     bmr: plan.bmr,
-    tdee: plan.adjustedTdee,
+    tdee: plan.tdee,
     calorieTarget: plan.calorieTarget,
   };
 }

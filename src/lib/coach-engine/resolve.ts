@@ -200,5 +200,33 @@ export async function resolveCoachTurn(input: {
     };
   }
 
+  if (
+    /kalorienziel|grundumsatz|bmr|tdee|noch essen|protein fehlt|nicht ab|kalorien erhohen|muskelaufbau/.test(
+      text
+    )
+  ) {
+    const profile = await prisma.profile.findUnique({ where: { userId: input.userId } });
+    if (!profile?.calorieTarget) {
+      return { directAnswer: "Für dein Konto ist noch kein berechnetes Kalorienziel gespeichert." };
+    }
+    const { computeCaloriePlanFromProfile } = await import("@/lib/calorie-target");
+    const plan = computeCaloriePlanFromProfile(profile);
+    if (/grundumsatz|bmr/.test(text)) {
+      return {
+        directAnswer: plan
+          ? `Dein geschätzter Grundumsatz liegt bei ${plan.bmr.toLocaleString("de-DE")} kcal.`
+          : "Für den Grundumsatz fehlen Alter, Größe, Gewicht oder Geschlecht.",
+      };
+    }
+    if (/kalorienziel|warum/.test(text) && plan) {
+      return {
+        directAnswer: `Dein Tagesziel ist ${profile.calorieTarget} kcal. Das ist eine Schätzung aus Grundumsatz ${plan.bmr.toLocaleString("de-DE")} kcal, Erhaltung ${plan.tdee} kcal und deinem Ernährungsziel.`,
+      };
+    }
+    return {
+      directAnswer: `Dein aktuelles Kalorienziel ist ${profile.calorieTarget} kcal, Proteinziel ${profile.proteinTargetG ?? "offen"} g. Die Werte sind Schätzungen aus deinem Profil.`,
+    };
+  }
+
   return { directAnswer: null };
 }

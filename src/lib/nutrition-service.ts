@@ -214,7 +214,9 @@ export async function loadNutritionDashboard(
         }, 0) * 10
     ) / 10;
     const consumed = { ...consumedMacros, fiberG };
-    const fiberTargetG = Math.max(25, Math.min(50, Math.round(targets.calories / 1000) * 14));
+    const fiberTargetG =
+      profile?.fiberTargetG ??
+      Math.max(25, Math.min(40, Math.round((targets.calories / 1000) * 14)));
 
     const waterMl = Math.max(
       0,
@@ -253,11 +255,15 @@ export async function loadNutritionDashboard(
         nutritionGoal: profile?.nutritionGoal ?? null,
       },
       consumed,
+      calorieMode: profile?.calorieMode === "FIXED" ? "FIXED" : "DYNAMIC",
       remaining: {
-        // Budget: Ziel − gegessen + verbrannt (Übung)
         calories: Math.max(
           0,
-          targets.calories - consumed.calories + sanitizeExerciseKcal(exerciseBurn.calories)
+          targets.calories -
+            consumed.calories +
+            (profile?.calorieMode === "FIXED"
+              ? 0
+              : sanitizeExerciseKcal(exerciseBurn.calories))
         ),
         proteinG: Math.max(0, targets.proteinG - consumed.proteinG),
         carbsG: Math.max(0, targets.carbsG - consumed.carbsG),
@@ -292,7 +298,9 @@ export async function loadNutritionDashboard(
           )
         )
       );
-      const fiberTargetG = Math.max(25, Math.min(50, Math.round(targets.calories / 1000) * 14));
+      const fiberTargetG =
+        profile?.fiberTargetG ??
+        Math.max(25, Math.min(40, Math.round((targets.calories / 1000) * 14)));
       const consumed = { ...consumedMacros, fiberG: 0 };
       return {
         ...empty,
