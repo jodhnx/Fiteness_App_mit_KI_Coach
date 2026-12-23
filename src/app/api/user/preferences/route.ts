@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { z } from "zod";
 import type { AccentId, ColorMode, UiDensity } from "@/lib/themes";
+import type { Prisma } from "@prisma/client";
 import {
   UI_DENSITY_OPTIONS,
   DEFAULT_DENSITY,
@@ -21,6 +22,8 @@ const patchSchema = z.object({
   accent: z.string().optional(),
   uiDensity: z.enum(["compact", "standard", "large"]).optional(),
   colorMode: z.enum(["dark", "light"]).optional(),
+  locale: z.enum(["de", "en"]).optional(),
+  unitPrefs: z.record(z.string(), z.unknown()).optional(),
 });
 
 function resolvePrefs(rawTheme: string | null | undefined, rawAccent?: unknown) {
@@ -37,8 +40,13 @@ export async function GET() {
 
     let profile = await prisma.profile.findUnique({
       where: { userId: session.user.id },
-      select: { theme: true, uiDensity: true, colorMode: true },
-    });
+      select: { theme: true, uiDensity: true, colorMode: true, locale: true, unitPrefs: true },
+    }).catch(async () =>
+      prisma.profile.findUnique({
+        where: { userId: session.user.id },
+        select: { theme: true, uiDensity: true, colorMode: true },
+      })
+    );
 
     if (!profile) {
       profile = await prisma.profile.create({
@@ -61,6 +69,8 @@ export async function GET() {
         ? uiDensity
         : DEFAULT_DENSITY,
       colorMode: colorMode ?? DEFAULT_COLOR_MODE,
+      locale: "locale" in profile && profile.locale === "en" ? "en" : "de",
+      unitPrefs: "unitPrefs" in profile ? profile.unitPrefs ?? null : null,
     });
   } catch (e) {
     return handleApiError(e);
@@ -120,8 +130,12 @@ export async function PATCH(req: NextRequest) {
         ...(themeChanged ? { theme: storedTheme } : {}),
         ...(parsed.data.uiDensity ? { uiDensity: parsed.data.uiDensity } : {}),
         ...(colorMode ? { colorMode } : {}),
+        ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
+        ...(parsed.data.unitPrefs
+          ? { unitPrefs: parsed.data.unitPrefs as Prisma.InputJsonValue }
+          : {}),
       },
-      select: { theme: true, uiDensity: true, colorMode: true },
+      select: { theme: true, uiDensity: true, colorMode: true, locale: true, unitPrefs: true },
     });
 
     const resolved = resolvePrefs(profile.theme);
@@ -130,6 +144,8 @@ export async function PATCH(req: NextRequest) {
       accent: resolved.accent,
       uiDensity: profile.uiDensity,
       colorMode: profile.colorMode,
+      locale: profile.locale === "en" ? "en" : "de",
+      unitPrefs: profile.unitPrefs ?? null,
     });
   } catch (e) {
     return handleApiError(e);

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
 import { PreferencesProvider } from "@/components/providers/preferences-provider";
+import { LocaleUnitsProvider } from "@/components/providers/locale-units-provider";
 import { RootProvidersBoundary } from "@/components/layout/root-providers-boundary";
 import { ServiceWorkerProvider } from "@/components/providers/service-worker-provider";
 import "./globals.css";
@@ -78,8 +79,10 @@ export default function RootLayout({
           <ServiceWorkerProvider />
           <AuthSessionProvider>
             <PreferencesProvider>
-              {children}
-              <Toaster theme="system" position="bottom-center" richColors offset={88} />
+              <LocaleUnitsProvider>
+                {children}
+                <Toaster theme="system" position="bottom-center" richColors offset={88} />
+              </LocaleUnitsProvider>
             </PreferencesProvider>
           </AuthSessionProvider>
         </RootProvidersBoundary>

@@ -103,16 +103,17 @@ export function isNewWeightPr(
   return sessionMax > prevMax;
 }
 
-export const KG_PER_LB = 0.45359237;
+export { KG_PER_LB } from "@/lib/units";
+import { kgToLb, lbToKg, roundDisplay } from "@/lib/units";
 
 export function kgToUnit(kg: number, unit: "kg" | "lb"): number {
-  if (unit === "kg") return Math.round(kg * 10) / 10;
-  return Math.round((kg / KG_PER_LB) * 10) / 10;
+  if (unit === "kg") return roundDisplay(kg, 1);
+  return roundDisplay(kgToLb(kg), 1);
 }
 
 export function unitToKg(value: number, unit: "kg" | "lb"): number {
-  if (unit === "kg") return Math.round(value * 10) / 10;
-  return Math.round(value * KG_PER_LB * 10) / 10;
+  if (unit === "kg") return roundDisplay(value, 1);
+  return roundDisplay(lbToKg(value), 1);
 }
 
 export function validateCompleteSet(

@@ -347,6 +347,7 @@ export async function runNexformCoach(input: {
   userId: string;
   history: { role: "user" | "assistant"; content: string }[];
   baseContext?: string;
+  locale?: "de" | "en";
 }): Promise<{ content: string; tokens: number; model: string }> {
   const client = getCoachClient();
   const config = coachProviderConfig();
@@ -368,7 +369,7 @@ export async function runNexformCoach(input: {
     }));
 
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: buildCoachSystemPrompt(input.baseContext ?? "") },
+    { role: "system", content: buildCoachSystemPrompt(input.baseContext ?? "", input.locale ?? "de") },
     ...history,
   ];
 

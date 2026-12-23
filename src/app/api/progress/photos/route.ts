@@ -41,8 +41,29 @@ export async function POST(req: NextRequest) {
     const weightRaw = formData.get("weightKg");
     const takenAtRaw = formData.get("takenAt");
     const analyzeFlag = String(formData.get("analyze") ?? "0") === "1";
+    const clientUploadIdRaw = formData.get("clientUploadId");
+    const clientUploadId =
+      typeof clientUploadIdRaw === "string" && clientUploadIdRaw.trim()
+        ? clientUploadIdRaw.trim().slice(0, 80)
+        : null;
 
     if (!file) return jsonError("Keine Datei");
+
+    if (clientUploadId) {
+      try {
+        const existing = await prisma.progressPhoto.findFirst({
+          where: { userId, clientUploadId },
+        });
+        if (existing) {
+          return jsonOk(
+            { photo: { ...existing, imageUrl: progressPhotoImageUrl(existing.id) } },
+            200
+          );
+        }
+      } catch {
+        /* column may be absent until the additive migration is applied */
+      }
+    }
 
     const invalid = validateImageUpload(file);
     if (invalid) return jsonError(invalid);
@@ -101,11 +122,42 @@ export async function POST(req: NextRequest) {
           aiBodyFat: analysis.bodyFat,
           aiMuscle: analysis.muscle,
           aiProgress: analysis.progress,
+          ...(clientUploadId ? { clientUploadId } : {}),
         },
       });
     } catch (e) {
-      await deletePrivateObject(storageKey).catch(() => {});
-      throw e;
+      if (clientUploadId) {
+        const existing = await prisma.progressPhoto.findFirst({
+          where: { userId, clientUploadId },
+        }).catch(() => null);
+        if (existing) {
+          await deletePrivateObject(storageKey).catch(() => {});
+          return jsonOk(
+            { photo: { ...existing, imageUrl: progressPhotoImageUrl(existing.id) } },
+            200
+          );
+        }
+        try {
+          photo = await prisma.progressPhoto.create({
+            data: {
+              userId,
+              imageUrl: storageKey,
+              caption,
+              takenAt,
+              aiAnalysis: analysis.analysis,
+              aiBodyFat: analysis.bodyFat,
+              aiMuscle: analysis.muscle,
+              aiProgress: analysis.progress,
+            },
+          });
+        } catch (retryError) {
+          await deletePrivateObject(storageKey).catch(() => {});
+          throw retryError;
+        }
+      } else {
+        await deletePrivateObject(storageKey).catch(() => {});
+        throw e;
+      }
     }
 
     await awardXP(userId, 25, "Fortschrittsfoto hochgeladen");

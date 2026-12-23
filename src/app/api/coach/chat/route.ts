@@ -241,10 +241,21 @@ export async function POST(req: NextRequest) {
     if (isCoachProviderConfigured()) {
       try {
         const baseContext = await loadCoachBaseBrief(session.user.id);
+        let locale: "de" | "en" = "de";
+        try {
+          const profile = await prisma.profile.findUnique({
+            where: { userId: session.user.id },
+            select: { locale: true },
+          });
+          if (profile?.locale === "en") locale = "en";
+        } catch {
+          locale = "de";
+        }
         const ai = await runNexformCoach({
           userId: session.user.id,
           history: messagesWithoutHealthSummary(history, healthSummary),
           baseContext,
+          locale,
         });
         await persistAssistant(
           chatId,

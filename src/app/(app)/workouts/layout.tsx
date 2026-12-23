@@ -6,9 +6,9 @@ export const metadata: Metadata = workoutsMetadata;
 
 export default function WorkoutsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-0.5">
+    <div className="w-full">
       <WorkoutSubpageBack />
-      <div className="min-w-0 flex-1">{children}</div>
+      {children}
     </div>
   );
 }

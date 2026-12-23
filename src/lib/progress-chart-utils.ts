@@ -7,30 +7,36 @@ export type NutritionPoint = {
   proteinG: number;
 };
 
-export type ChartPoint = { label: string; value: number };
+export type ChartPoint = { label: string; value: number; date?: string };
 
-function weekKey(isoDate: string): string {
-  const d = new Date(isoDate);
-  const onejan = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil(
-    ((d.getTime() - onejan.getTime()) / 86400000 + onejan.getDay() + 1) / 7
-  );
-  return `${d.getFullYear()}-W${week}`;
+function parseDay(isoDate: string): Date {
+  return new Date(`${isoDate}T12:00:00`);
 }
 
 function monthKey(isoDate: string): string {
-  const d = new Date(isoDate);
+  const d = parseDay(isoDate);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function yearKey(isoDate: string): string {
-  return String(new Date(isoDate).getFullYear());
+function weekStartKey(isoDate: string): string {
+  const d = parseDay(isoDate);
+  const day = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - day);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function formatBucketLabel(key: string, range: ChartRange): string {
-  if (range === "week") return key.replace(/^\d+-W/, "W");
-  if (range === "month") return key.replace(/^\d+-/, "");
-  return key;
+function inRange(isoDate: string, range: ChartRange, latest: string): boolean {
+  if (range === "all") return true;
+  const end = parseDay(latest).getTime();
+  const current = parseDay(isoDate).getTime();
+  const days =
+    range === "day" ? 1 : range === "week" ? 7 : range === "month" ? 31 : 366;
+  return current >= end - (days - 1) * 86400000 && current <= end;
+}
+
+function latestDate(points: { date: string }[]): string | null {
+  if (!points.length) return null;
+  return [...points].sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.date ?? null;
 }
 
 export function aggregateNutrition(
@@ -38,66 +44,79 @@ export function aggregateNutrition(
   range: ChartRange,
   field: "calories" | "proteinG"
 ): ChartPoint[] {
-  if (points.length === 0) return [];
+  const latest = latestDate(points);
+  if (!latest) return [];
+  const filtered = points.filter((point) => inRange(point.date, range, latest));
+  if (filtered.length === 0) return [];
 
-  if (range === "day") {
-    return points.slice(-14).map((p) => ({
-      label: p.label,
-      value: field === "calories" ? p.calories : p.proteinG,
+  if (range === "day" || range === "week" || range === "month") {
+    return filtered.map((point) => ({
+      label: point.label,
+      value: field === "calories" ? point.calories : point.proteinG,
+      date: point.date,
     }));
   }
 
-  const keyFn =
-    range === "week" ? weekKey : range === "year" ? yearKey : monthKey;
-
-  const map = new Map<string, { sum: number; count: number; label: string }>();
-  for (const p of points) {
-    const key = keyFn(p.date);
-    const prev = map.get(key) ?? { sum: 0, count: 0, label: key };
-    prev.sum += field === "calories" ? p.calories : p.proteinG;
+  const map = new Map<string, { sum: number; count: number }>();
+  for (const point of filtered) {
+    const key = monthKey(point.date);
+    const prev = map.get(key) ?? { sum: 0, count: 0 };
+    prev.sum += field === "calories" ? point.calories : point.proteinG;
     prev.count += 1;
     map.set(key, prev);
   }
 
-  const slice =
-    range === "week" ? -12 : range === "month" ? -12 : range === "year" ? -8 : undefined;
-
-  const entries = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const sliced = slice != null ? entries.slice(slice) : entries;
-
-  return sliced.map(([, v]) => ({
-    label: formatBucketLabel(v.label, range === "all" ? "month" : range),
-    value: Math.round(v.sum / Math.max(1, v.count)),
-  }));
+  return [...map.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, value]) => ({
+      label: `${key.slice(5)} Ø`,
+      value: Math.round(value.sum / Math.max(1, value.count)),
+      date: key,
+    }));
 }
 
 export function aggregateSumByRange(
   points: { date: string; label: string; value: number }[],
   range: ChartRange
 ): ChartPoint[] {
-  if (points.length === 0) return [];
+  const latest = latestDate(points);
+  if (!latest) return [];
+  const filtered = points.filter((point) => inRange(point.date, range, latest));
+  if (filtered.length === 0) return [];
 
-  if (range === "day") {
-    return points.slice(-14).map((p) => ({ label: p.label, value: p.value }));
+  if (range === "day" || range === "week") {
+    const byDay = new Map<string, { label: string; value: number }>();
+    for (const point of filtered) {
+      const prev = byDay.get(point.date) ?? { label: point.label, value: 0 };
+      prev.value += point.value;
+      byDay.set(point.date, prev);
+    }
+    return [...byDay.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, value]) => ({
+        label: value.label,
+        value: Math.round(value.value),
+        date,
+      }));
   }
 
-  const keyFn =
-    range === "week" ? weekKey : range === "year" ? yearKey : monthKey;
-
+  const keyFn = range === "month" ? weekStartKey : monthKey;
   const map = new Map<string, number>();
-  for (const p of points) {
-    const key = keyFn(p.date);
-    map.set(key, (map.get(key) ?? 0) + p.value);
+  for (const point of filtered) {
+    const key = keyFn(point.date);
+    map.set(key, (map.get(key) ?? 0) + point.value);
   }
 
-  const slice =
-    range === "week" ? -12 : range === "month" ? -12 : range === "year" ? -8 : undefined;
+  return [...map.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, value]) => ({
+      label: range === "month" ? key.slice(5) : key.slice(5),
+      value: Math.round(value),
+      date: key,
+    }));
+}
 
-  const entries = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const sliced = slice != null ? entries.slice(slice) : entries;
-
-  return sliced.map(([k, v]) => ({
-    label: formatBucketLabel(k, range === "all" ? "month" : range),
-    value: Math.round(v),
-  }));
+export function averageOf(points: ChartPoint[]): number | null {
+  if (!points.length) return null;
+  return Math.round(points.reduce((sum, point) => sum + point.value, 0) / points.length);
 }

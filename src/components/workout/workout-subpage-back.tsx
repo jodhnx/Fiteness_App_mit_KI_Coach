@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { useLocaleUnits } from "@/components/providers/locale-units-provider";
 
 function fallbackHref(pathname: string): string {
   if (pathname.startsWith("/workouts/plans/") && pathname.includes("/days/")) {
@@ -28,6 +29,7 @@ function fallbackHref(pathname: string): string {
 export function WorkoutSubpageBack() {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useLocaleUnits();
 
   if (
     !pathname ||
@@ -59,10 +61,11 @@ export function WorkoutSubpageBack() {
     <button
       type="button"
       onClick={goBack}
-      aria-label="Zurück"
-      className="sticky top-0 z-20 mt-[max(0.1rem,env(safe-area-inset-top))] flex h-11 w-11 shrink-0 items-center justify-center text-zinc-800 active:opacity-70 dark:text-zinc-100"
+      aria-label={t("common.back")}
+      className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-zinc-700 active:opacity-70 dark:text-zinc-200"
     >
-      <ArrowLeft className="h-[21px] w-[21px]" />
+      <ArrowLeft className="h-[17px] w-[17px]" />
+      {t("common.back")}
     </button>
   );
 }

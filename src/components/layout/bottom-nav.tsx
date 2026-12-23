@@ -12,6 +12,7 @@ import {
 } from "@/lib/nav-cache-warmer";
 import { warmActiveNutritionPlanCaches } from "@/lib/nutrition-plan-cache";
 import { hapticSelect } from "@/lib/haptic";
+import { useLocaleUnits } from "@/components/providers/locale-units-provider";
 import {
   useMainTabNav,
   type MainTab,
@@ -48,6 +49,15 @@ export const BottomNav = memo(function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
   const tabNav = useMainTabNav();
+  const { t } = useLocaleUnits();
+  const navLabel = (href: string, fallback: string) => {
+    if (href === "/home") return t("nav.home");
+    if (href === "/workouts") return t("nav.training");
+    if (href === "/nutrition") return t("nav.nutrition");
+    if (href === "/progress") return t("nav.progress");
+    if (href === "/more") return t("nav.more");
+    return fallback;
+  };
   const barRef = useRef<HTMLDivElement>(null);
   const [optimisticTab, setOptimisticTab] = useState<MainTab | null>(null);
   const [scrubPos, setScrubPos] = useState<number | null>(null);
@@ -283,6 +293,7 @@ export const BottomNav = memo(function BottomNav() {
           />
           {ITEMS.map(({ href, label, icon: Icon }, index) => {
             const active = Math.round(displayIndex) === index;
+            const shownLabel = navLabel(href, label);
             return (
               <button
                 key={href}
@@ -304,7 +315,7 @@ export const BottomNav = memo(function BottomNav() {
                   active ? "bottom-nav-ios-tab--active" : "bottom-nav-ios-tab--idle"
                 )}
                 aria-current={active ? "page" : undefined}
-                aria-label={label}
+                aria-label={shownLabel}
               >
                 <Icon
                   className={cn(
@@ -330,7 +341,7 @@ export const BottomNav = memo(function BottomNav() {
                     transition: reduced ? "none" : "color 160ms ease, opacity 160ms ease",
                   }}
                 >
-                  {label}
+                  {shownLabel}
                 </span>
               </button>
             );

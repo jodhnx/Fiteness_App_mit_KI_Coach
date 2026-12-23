@@ -176,7 +176,14 @@ export default function ProgressPage() {
     () => displayData?.entries ?? [],
     [displayData?.entries]
   );
-  const photos = useMemo(() => displayData?.photos ?? [], [displayData?.photos]);
+  const photos = useMemo(() => {
+    const seen = new Set<string>();
+    return (displayData?.photos ?? []).filter((photo) => {
+      if (seen.has(photo.id)) return false;
+      seen.add(photo.id);
+      return true;
+    });
+  }, [displayData?.photos]);
   const profile = displayData?.profile ?? null;
   const startWeightKg = displayData?.startWeightKg ?? null;
   const dashboard = displayData?.dashboard ?? null;

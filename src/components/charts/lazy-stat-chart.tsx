@@ -14,9 +14,12 @@ const StatChartInner = dynamic(
 );
 
 export const LazyStatChart = memo(function LazyStatChart(props: {
-  data: { label: string; value: number }[];
+  data: { label: string; value: number; date?: string }[];
   color?: string;
   type?: "area" | "bar";
+  unit?: string;
+  target?: number;
+  integers?: boolean;
 }) {
   return <StatChartInner {...props} />;
 });

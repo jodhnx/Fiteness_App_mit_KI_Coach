@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { subDays, startOfDay, format } from "date-fns";
 import { de } from "date-fns/locale";
-import { setVolume } from "@/lib/workout-metrics";
+import { sessionCompletedVolume } from "@/lib/workout-metrics";
 
 export async function loadProgressDashboardExtras(userId: string) {
   const today = startOfDay(new Date());
-  const since90 = subDays(today, 89);
+  const sinceAll = subDays(today, 365 * 5);
 
   const [
     meals90,
@@ -20,7 +20,7 @@ export async function loadProgressDashboardExtras(userId: string) {
     unlockedCount,
   ] = await Promise.all([
     prisma.meal.findMany({
-      where: { userId, date: { gte: since90 } },
+      where: { userId, date: { gte: sinceAll } },
       select: {
         date: true,
         items: {
@@ -43,9 +43,9 @@ export async function loadProgressDashboardExtras(userId: string) {
       select: { calorieTarget: true, proteinTargetG: true },
     }),
     prisma.workoutSession.findMany({
-      where: { userId, status: "COMPLETED", completedAt: { gte: since90 } },
+      where: { userId, status: "COMPLETED", completedAt: { gte: sinceAll } },
       orderBy: { completedAt: "asc" },
-      take: 60,
+      take: 500,
       select: {
         id: true,
         name: true,
@@ -53,7 +53,7 @@ export async function loadProgressDashboardExtras(userId: string) {
         durationSec: true,
         caloriesBurned: true,
         day: { select: { name: true } },
-        sets: { select: { reps: true, weightKg: true } },
+        sets: { select: { reps: true, weightKg: true, completed: true, setKind: true } },
       },
     }),
     prisma.workoutSession.findMany({
@@ -121,18 +121,16 @@ export async function loadProgressDashboardExtras(userId: string) {
     }));
 
   const trainingVolumeTrend = sessionsForCharts.map((s) => {
-    const date = s.completedAt!.toISOString().slice(0, 10);
-    let vol = 0;
-    for (const set of s.sets) vol += setVolume(set.reps, set.weightKg);
+    const date = format(s.completedAt!, "yyyy-MM-dd");
     return {
       date,
       label: format(s.completedAt!, "dd.MM", { locale: de }),
-      value: Math.round(vol),
+      value: Math.round(sessionCompletedVolume(s.sets)),
     };
   });
 
   const trainingFrequencyTrend = sessionsForCharts.map((s) => ({
-    date: s.completedAt!.toISOString().slice(0, 10),
+    date: format(s.completedAt!, "yyyy-MM-dd"),
     label: format(s.completedAt!, "dd.MM", { locale: de }),
     value: 1,
   }));

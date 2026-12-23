@@ -34,6 +34,7 @@ import {
 import { SettingsPrivacyPanel } from "@/components/settings/settings-privacy-panel";
 import { SettingsNotificationsPanel } from "@/components/settings/settings-notifications-panel";
 import { SettingsAboutPanel } from "@/components/settings/settings-about-panel";
+import { SettingsLocaleUnitsPanel } from "@/components/settings/settings-locale-units-panel";
 import { SettingsSecurityPanel } from "@/components/settings/settings-security-panel";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
@@ -486,6 +487,7 @@ function SettingsPageInner() {
             onEdit={() => setEditingPersonal(true)}
           />
         )}
+        <SettingsLocaleUnitsPanel />
         <SettingsHubNav
           loggingOut={loggingOut}
           onLogout={async () => {

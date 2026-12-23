@@ -60,6 +60,10 @@ export function ProgressPhotosGallery({
   const [compareB, setCompareB] = useState<string | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const uploadLock = useRef(false);
+  const uploadIdRef = useRef<string | null>(null);
 
   const sorted = useMemo(
     () =>
@@ -86,47 +90,69 @@ export function ProgressPhotosGallery({
   const left = sorted.find((p) => p.id === compareA) ?? sorted[sorted.length - 1];
   const right = sorted.find((p) => p.id === compareB) ?? sorted[0];
 
-  async function uploadFiles(files: FileList | null) {
-    if (!files?.length) return;
-    setUploading(true);
-    let ok = 0;
-    try {
-      for (const raw of Array.from(files)) {
-        const file = await compressImageForUpload(raw);
-        const fd = new FormData();
-        fd.append("file", file);
-        if (takenAt) fd.append("takenAt", takenAt);
-        const w = Number(String(weightKg).replace(",", "."));
-        if (Number.isFinite(w) && w > 0) fd.append("weightKg", String(w));
-        if (note.trim()) fd.append("caption", note.trim());
-        // Privacy: never send photos to AI unless explicitly requested later
-        fd.append("analyze", "0");
+  function resetInputs() {
+    if (cameraRef.current) cameraRef.current.value = "";
+    if (galleryRef.current) galleryRef.current.value = "";
+  }
 
-        const res = await fetch("/api/progress/photos", {
-          method: "POST",
-          body: fd,
-          credentials: "include",
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          toast.error(data.error ?? "Upload fehlgeschlagen");
-          continue;
-        }
-        ok += 1;
+  function clearPreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPendingFile(null);
+    uploadIdRef.current = null;
+    resetInputs();
+  }
+
+  function onFileChosen(files: FileList | null) {
+    const file = files?.[0];
+    resetInputs();
+    if (!file) return;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPendingFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    uploadIdRef.current = crypto.randomUUID();
+  }
+
+  async function savePendingPhoto() {
+    if (!pendingFile || uploadLock.current || uploading) return;
+    uploadLock.current = true;
+    setUploading(true);
+    const controller = new AbortController();
+    try {
+      const file = await compressImageForUpload(pendingFile);
+      const fd = new FormData();
+      fd.append("file", file);
+      if (takenAt) fd.append("takenAt", takenAt);
+      const w = Number(String(weightKg).replace(",", "."));
+      if (Number.isFinite(w) && w > 0) fd.append("weightKg", String(w));
+      if (note.trim()) fd.append("caption", note.trim());
+      fd.append("analyze", "0");
+      fd.append("clientUploadId", uploadIdRef.current ?? crypto.randomUUID());
+
+      const res = await fetch("/api/progress/photos", {
+        method: "POST",
+        body: fd,
+        credentials: "include",
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? "Upload fehlgeschlagen");
+        return;
       }
-      if (ok > 0) {
-        toast.success(
-          ok === 1 ? "Foto gespeichert" : `${ok} Fotos gespeichert`
-        );
-        setNote("");
-        onChanged();
+      toast.success("Foto gespeichert");
+      setNote("");
+      clearPreview();
+      onChanged();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        toast.error("Upload abgebrochen");
+      } else {
+        toast.error("Netzwerkfehler beim Upload");
       }
-    } catch {
-      toast.error("Netzwerkfehler beim Upload");
     } finally {
+      uploadLock.current = false;
       setUploading(false);
-      if (cameraRef.current) cameraRef.current.value = "";
-      if (galleryRef.current) galleryRef.current.value = "";
     }
   }
 
@@ -225,17 +251,46 @@ export function ProgressPhotosGallery({
           accept="image/*"
           capture="environment"
           className="hidden"
-          multiple
-          onChange={(e) => void uploadFiles(e.target.files)}
+          onChange={(e) => onFileChosen(e.target.files)}
         />
         <input
           ref={galleryRef}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/*"
           className="hidden"
-          multiple
-          onChange={(e) => void uploadFiles(e.target.files)}
+          onChange={(e) => onFileChosen(e.target.files)}
         />
+
+        {previewUrl && (
+          <div className="space-y-2">
+            <p className="text-xs text-zinc-500">Vorschau</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewUrl}
+              alt="Vorschau"
+              className="mx-auto max-h-64 w-auto max-w-full rounded-xl object-contain"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-11 rounded-xl"
+                disabled={uploading}
+                onClick={clearPreview}
+              >
+                Abbrechen
+              </Button>
+              <Button
+                type="button"
+                className="h-11 rounded-xl"
+                disabled={uploading}
+                onClick={() => void savePendingPhoto()}
+              >
+                {uploading ? "Speichert…" : "Foto speichern"}
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2">
           <Button

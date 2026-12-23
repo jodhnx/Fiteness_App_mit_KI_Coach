@@ -145,6 +145,8 @@ model Profile {
   waistCm            Float?
   hipsCm             Float?
   colorMode          String         @default("light")
+  locale             String         @default("de")
+  unitPrefs          Json?
   /// ISO country for food DB: AT | DE (default Austria)
   countryCode        String         @default("AT")
   createdAt          DateTime       @default(now())
@@ -690,18 +692,20 @@ model ProgressEntry {
 }
 
 model ProgressPhoto {
-  id         String   @id @default(cuid())
-  userId     String
-  imageUrl   String
-  caption    String?
-  takenAt    DateTime @default(now())
-  aiAnalysis String?
-  aiBodyFat  String?
-  aiMuscle   String?
-  aiProgress String?
-  createdAt  DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String   @id @default(cuid())
+  userId         String
+  imageUrl       String
+  caption        String?
+  takenAt        DateTime @default(now())
+  aiAnalysis     String?
+  aiBodyFat      String?
+  aiMuscle       String?
+  aiProgress     String?
+  clientUploadId String?
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, clientUploadId])
   @@index([userId, takenAt])
 }
 

@@ -38,6 +38,7 @@ import {
 } from "@/lib/live-session-draft";
 import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
 import type { HomeDataPayload } from "@/lib/home-defaults";
+import { useLocaleUnits } from "@/components/providers/locale-units-provider";
 
 const WORKOUT_SEQ_KEY = "workout-save-seq";
 
@@ -218,6 +219,10 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   const [session, setSession] = useState<SessionData | null>(null);
   const [previousByExercise, setPreviousByExercise] = useState<Record<string, SetRow[]>>({});
   const [unit, setUnit] = useState<"kg" | "lb">("kg");
+  const localeUnits = useLocaleUnits();
+  useEffect(() => {
+    setUnit(localeUnits.units.trainingWeight);
+  }, [localeUnits.units.trainingWeight]);
   const [rest, setRest] = useState<LiveRestState>(() => emptyRest());
   const [dialog, setDialog] = useState<"finish" | "leave" | null>(null);
   const [savingFinish, setSavingFinish] = useState(false);
@@ -715,11 +720,12 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
         <div className="flex items-center gap-2 min-h-12">
           <button
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-zinc-800 dark:text-zinc-100"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-zinc-800 dark:text-zinc-100"
             onClick={() => router.push("/workouts")}
             aria-label="Zurück"
           >
-            <ArrowLeft className="h-[21px] w-[21px]" />
+            <ArrowLeft className="h-[17px] w-[17px]" />
+            <span className="text-[14px] font-medium">{localeUnits.t("common.back")}</span>
           </button>
           <div className="min-w-0 flex-1 text-center px-1">
             <h1 className="text-sm sm:text-base font-semibold text-zinc-900 truncate leading-tight dark:text-white">

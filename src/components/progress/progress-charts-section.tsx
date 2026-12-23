@@ -8,9 +8,12 @@ import { cn } from "@/lib/utils";
 import {
   aggregateNutrition,
   aggregateSumByRange,
+  averageOf,
   type ChartRange,
   type NutritionPoint,
 } from "@/lib/progress-chart-utils";
+import { useLocaleUnits } from "@/components/providers/locale-units-provider";
+import { displayEnergy, kgToLb } from "@/lib/units";
 import { getPrefetchedCharts } from "@/lib/progress-chart-prefetch";
 
 type TrendPoint = { date: string; label: string; value: number };
@@ -75,6 +78,7 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
   trainingFrequencyTrend,
   showWeightChart = true,
 }: Props) {
+  const { locale, units, t } = useLocaleUnits();
   const [caloriePeriod, setCaloriePeriod] = useState<ChartRange>("week");
   const [proteinPeriod, setProteinPeriod] = useState<ChartRange>("week");
   const [volumePeriod, setVolumePeriod] = useState<ChartRange>("week");
@@ -112,15 +116,26 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
         <div className="flex items-center gap-2">
           <Flame className="h-4 w-4 shrink-0 text-orange-400" />
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Kalorienverlauf
+            {t("progress.calories")}
           </h2>
         </div>
         <ChartPeriodBar value={caloriePeriod} onChange={setCaloriePeriod} />
         {calorieTarget > 0 && (
-          <p className="text-xs text-zinc-500">Ziel: {calorieTarget} kcal / Tag</p>
+          <p className="text-xs text-zinc-500">
+            {t("progress.target")}: {displayEnergy(calorieTarget, units.energy, locale)} / Tag
+            {averageOf(calorieData) != null
+              ? ` · ${t("progress.average")}: ${displayEnergy(averageOf(calorieData) ?? 0, units.energy, locale)}`
+              : ""}
+          </p>
         )}
         {calorieData.length > 0 ? (
-          <LazyStatChart data={calorieData} type="area" color="#f97316" />
+          <LazyStatChart
+            data={calorieData}
+            type="area"
+            color="#f97316"
+            unit={units.energy === "kj" ? "kJ" : "kcal"}
+            target={calorieTarget}
+          />
         ) : (
           <p className="py-6 text-center text-sm text-zinc-500">
             Noch keine Kaloriendaten.
@@ -132,15 +147,20 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
         <div className="flex items-center gap-2">
           <Beef className="h-4 w-4 shrink-0 text-rose-400" />
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Proteinverlauf
+            {t("progress.protein")}
           </h2>
         </div>
         <ChartPeriodBar value={proteinPeriod} onChange={setProteinPeriod} />
         {proteinTargetG > 0 && (
-          <p className="text-xs text-zinc-500">Ziel: {proteinTargetG} g / Tag</p>
+          <p className="text-xs text-zinc-500">
+            {t("progress.target")}: {proteinTargetG} g / Tag
+            {averageOf(proteinData) != null
+              ? ` · ${t("progress.average")}: ${averageOf(proteinData)} g`
+              : ""}
+          </p>
         )}
         {proteinData.length > 0 ? (
-          <LazyStatChart data={proteinData} type="bar" color="#fb7185" />
+          <LazyStatChart data={proteinData} type="bar" color="#fb7185" unit="g" target={proteinTargetG} />
         ) : (
           <p className="py-6 text-center text-sm text-zinc-500">
             Noch keine Proteindaten.
@@ -161,12 +181,23 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
         <div className="flex items-center gap-2">
           <Dumbbell className="h-4 w-4 shrink-0 text-cyan-400" />
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Trainingsvolumen
+            {t("progress.volume")}
           </h2>
         </div>
         <ChartPeriodBar value={volumePeriod} onChange={setVolumePeriod} />
         {volumeData.length > 0 ? (
-          <LazyStatChart data={volumeData} type="bar" color="#22d3ee" />
+          <LazyStatChart
+            data={volumeData.map((point) => ({
+              ...point,
+              value:
+                units.trainingWeight === "lb"
+                  ? Math.round(kgToLb(point.value))
+                  : point.value,
+            }))}
+            type="bar"
+            color="#22d3ee"
+            unit={units.trainingWeight}
+          />
         ) : (
           <p className="py-4 text-center text-sm text-zinc-500">
             Noch kein Volumen erfasst.
@@ -178,12 +209,18 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
         <div className="flex items-center gap-2">
           <Calendar className="h-4 w-4 shrink-0 text-violet-400" />
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Trainingshäufigkeit
+            {t("progress.frequency")}
           </h2>
         </div>
         <ChartPeriodBar value={frequencyPeriod} onChange={setFrequencyPeriod} />
         {frequencyData.length > 0 ? (
-          <LazyStatChart data={frequencyData} type="area" color="#a78bfa" />
+          <LazyStatChart
+            data={frequencyData}
+            type="bar"
+            color="#a78bfa"
+            unit=""
+            integers
+          />
         ) : (
           <p className="py-4 text-center text-sm text-zinc-500">
             Noch keine Workouts.
