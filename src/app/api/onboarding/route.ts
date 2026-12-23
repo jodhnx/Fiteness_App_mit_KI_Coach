@@ -81,6 +81,9 @@ export async function POST(req: NextRequest) {
     const synced = await syncProfileTargetsToDb(userId, profile, calorieContext);
     const finalProfile = synced?.profile ?? profile;
     const calc = synced?.calculations;
+    if (!calc?.calorieTarget || !finalProfile.calorieTarget) {
+      return jsonError("Kalorienziel konnte nicht berechnet werden", 400);
+    }
 
     await prisma.user.update({
       where: { id: userId },

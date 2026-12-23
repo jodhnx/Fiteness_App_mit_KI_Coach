@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ACTIVITY_DESCRIPTIONS, ACTIVITY_LABELS } from "@/lib/profile-calculations";
-import type { ActivityLevel } from "@prisma/client";
+import type { ActivityLevel, NutritionGoal } from "@prisma/client";
+import { calculateNutritionTargets } from "@/lib/calorie-target";
+import { NUTRITION_GOAL_LABELS } from "@/lib/nutrition";
+import { applyCalculatedTargetsToCaches } from "@/lib/target-cache-sync";
 
 type ProfilePayload = {
   profile?: {
@@ -22,6 +25,8 @@ type ProfilePayload = {
     heightCm?: number | null;
     age?: number | null;
     gender?: string | null;
+    workoutDaysPerWeek?: number | null;
+    trainingGoal?: string | null;
   };
   calculations?: {
     bmr?: number;
@@ -36,6 +41,9 @@ type ProfilePayload = {
 
 export function SettingsNutritionGoalsPanel() {
   const [data, setData] = useState<ProfilePayload | null>(null);
+  const [draftGoal, setDraftGoal] = useState<NutritionGoal | null>(null);
+  const [savingGoal, setSavingGoal] = useState(false);
+  const [savedGoal, setSavedGoal] = useState(false);
   const [suggestion, setSuggestion] = useState<{
     ready?: boolean;
     reason?: string;
@@ -64,6 +72,23 @@ export function SettingsNutritionGoalsPanel() {
   const bmr = calc?.bmr ?? null;
   const adjustment = target != null && tdee != null ? target - tdee : null;
   const activity = profile?.activityLevel ?? null;
+  const preview =
+    draftGoal &&
+    profile?.age &&
+    profile.weightKg &&
+    profile.heightCm &&
+    profile.gender &&
+    profile.activityLevel
+      ? calculateNutritionTargets({
+          age: profile.age,
+          weightKg: profile.weightKg,
+          heightCm: profile.heightCm,
+          gender: profile.gender as "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY",
+          activityLevel: profile.activityLevel,
+          nutritionGoal: draftGoal,
+          workoutDaysPerWeek: profile.workoutDaysPerWeek,
+        })
+      : null;
 
   async function patch(body: Record<string, unknown>) {
     const res = await fetch("/api/profile", {
@@ -113,7 +138,7 @@ export function SettingsNutritionGoalsPanel() {
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/settings?view=konto"><Button className="h-11 w-full rounded-xl">Ziel ändern</Button></Link>
+        <Button className="h-11 rounded-xl" onClick={() => setDraftGoal((profile?.nutritionGoal as NutritionGoal) ?? "MAINTENANCE")}>Ziel ändern</Button>
         <Link href="/settings?view=konto"><Button variant="secondary" className="h-11 w-full rounded-xl">Aktivität bearbeiten</Button></Link>
         <Link href="/settings?view=konto"><Button variant="secondary" className="h-11 w-full rounded-xl">Makronährstoffe anpassen</Button></Link>
         <Link href="/settings?view=konto"><Button variant="secondary" className="h-11 w-full rounded-xl">Kalorien manuell festlegen</Button></Link>
@@ -137,6 +162,64 @@ export function SettingsNutritionGoalsPanel() {
           Dynamisches Ziel
         </Button>
       </div>
+
+      {draftGoal && (
+        <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+          <p className="text-sm font-semibold">Dein neues Kalorienziel</p>
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(NUTRITION_GOAL_LABELS) as NutritionGoal[]).map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                className={`h-11 rounded-xl text-xs font-semibold ${draftGoal === goal ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900" : "bg-zinc-100 dark:bg-white/10"}`}
+                onClick={() => setDraftGoal(goal)}
+              >
+                {NUTRITION_GOAL_LABELS[goal]}
+              </button>
+            ))}
+          </div>
+          {preview && target != null && (
+            <div className="space-y-1 text-sm">
+              <p>{target.toLocaleString("de-DE")} kcal → {preview.calories.toLocaleString("de-DE")} kcal</p>
+              <p>Protein {profile?.proteinTargetG ?? "—"} g → {preview.protein} g</p>
+              <p>Kohlenhydrate {profile?.carbsTargetG ?? "—"} g → {preview.carbs} g</p>
+              <p>Fett {profile?.fatTargetG ?? "—"} g → {preview.fat} g</p>
+            </div>
+          )}
+          <Button
+            className="h-11 w-full rounded-xl"
+            disabled={savingGoal || !preview}
+            onClick={() => {
+              if (!draftGoal || savingGoal) return;
+              setSavingGoal(true);
+              setSavedGoal(false);
+              void fetch("/api/profile", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nutritionGoal: draftGoal, manualCalorieTarget: false }),
+              })
+                .then(async (res) => {
+                  const body = await res.json();
+                  if (!res.ok || !body.calculations?.calorieTarget) {
+                    toast.error(body.error ?? "Ziel konnte nicht gespeichert werden");
+                    return;
+                  }
+                  applyCalculatedTargetsToCaches(body.calculations);
+                  setSavedGoal(true);
+                  toast.success("Dein Kalorienziel wurde aktualisiert.");
+                  await reload();
+                })
+                .catch(() => toast.error("Netzwerkfehler"))
+                .finally(() => setSavingGoal(false));
+            }}
+          >
+            {savingGoal ? "Dein Kalorienziel wird aktualisiert …" : savedGoal ? "Gespeichert" : "Neues Ziel übernehmen"}
+          </Button>
+          {savedGoal && preview && (
+            <p className="text-sm text-emerald-600">Dein tägliches Kalorienziel: {preview.calories.toLocaleString("de-DE")} kcal</p>
+          )}
+        </div>
+      )}
 
       {suggestion && (
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm dark:border-white/10 dark:bg-zinc-900">

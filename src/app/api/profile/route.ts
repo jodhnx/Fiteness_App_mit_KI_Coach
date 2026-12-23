@@ -200,9 +200,17 @@ export async function PATCH(req: NextRequest) {
       console.warn("[api/profile] revalidateTag failed", revalidateErr);
     }
 
-    const calculations =
-      readStoredProfileTargets(profile) ??
-      computeProfileTargets(profile, calorieContext);
+    const computedAfterPatch = computeProfileTargets(profile, calorieContext);
+    const storedAfterPatch = readStoredProfileTargets(profile);
+    const calculations = computedAfterPatch
+      ? {
+          ...computedAfterPatch,
+          calorieTarget: storedAfterPatch?.calorieTarget ?? computedAfterPatch.calorieTarget,
+          proteinTargetG: storedAfterPatch?.proteinTargetG ?? computedAfterPatch.proteinTargetG,
+          carbsTargetG: storedAfterPatch?.carbsTargetG ?? computedAfterPatch.carbsTargetG,
+          fatTargetG: storedAfterPatch?.fatTargetG ?? computedAfterPatch.fatTargetG,
+        }
+      : storedAfterPatch;
 
     logProfile("PATCH success", { ms: Date.now() - started });
 

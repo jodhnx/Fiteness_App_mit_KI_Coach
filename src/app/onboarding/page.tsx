@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
@@ -25,13 +25,19 @@ import {
   ChevronRight,
   Dumbbell,
   LineChart,
-  Sparkles,
   Trophy,
   Utensils,
 } from "lucide-react";
 import { useOnboardingDarkTheme } from "@/hooks/use-onboarding-dark-theme";
+import {
+  PlanCalculationScreen,
+  PLAN_CALC_STEPS,
+} from "@/components/onboarding/plan-calculation-screen";
+import { applyCalculatedTargetsToCaches } from "@/lib/target-cache-sync";
+import { ACTIVITY_LABELS } from "@/lib/profile-calculations";
+import { ONBOARDING_TRAINING_DAYS } from "@/lib/onboarding-options";
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 const FEATURE_ICONS = {
   brain: Brain,
@@ -92,6 +98,10 @@ export default function OnboardingPage() {
   const [activityLevel, setActivityLevel] = useState<ActivityLevel | null>(null);
   const [mainGoalKey, setMainGoalKey] = useState<MainGoalKey | null>(null);
   const [countryCode, setCountryCode] = useState<"AT" | "DE">("AT");
+  const [workoutDaysPerWeek, setWorkoutDaysPerWeek] = useState(3);
+  const [calcSteps, setCalcSteps] = useState(0);
+  const [calcError, setCalcError] = useState<string | null>(null);
+  const finishing = useRef(false);
 
   useEffect(() => {
     fetch("/api/onboarding")
@@ -103,7 +113,7 @@ export default function OnboardingPage() {
   }, [router]);
 
   function next() {
-    if (step === 4) {
+    if (step === 5) {
       void finish();
       return;
     }
@@ -134,6 +144,8 @@ export default function OnboardingPage() {
         return mainGoalKey != null;
       case 4:
         return activityLevel != null;
+      case 5:
+        return activityLevel != null && mainGoalKey != null;
       default:
         return false;
     }
@@ -144,9 +156,15 @@ export default function OnboardingPage() {
       toast.error("Bitte alle Felder ausfüllen");
       return;
     }
+    if (finishing.current) return;
+    finishing.current = true;
     const nutritionGoal = defaultNutritionGoalForMainGoal(mainGoalKey);
     setLoading(true);
+    setCalcError(null);
+    setCalcSteps(0);
+    setStep(6);
     try {
+      setCalcSteps(1);
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -160,115 +178,59 @@ export default function OnboardingPage() {
           mainGoalKey,
           experienceLevel: "BEGINNER",
           nutritionGoal,
+          workoutDaysPerWeek,
           countryCode,
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error ?? "Speichern fehlgeschlagen");
+      if (!res.ok || !data.calculations?.calorieTarget) {
+        setCalcError(data.error ?? "Speichern fehlgeschlagen");
         return;
       }
+      setCalcSteps(5);
       setResult(data.calculations);
       await update({ onboardingComplete: true });
-      try {
-        sessionStorage.setItem("nexform:first-setup", "1");
-      } catch {
-        /* ignore */
-      }
       const { getSession } = await import("next-auth/react");
       const sessionAfter = await getSession();
       const { warmPostLoginCachesAsync } = await import(
         "@/lib/post-login-cache"
       );
-      await warmPostLoginCachesAsync(sessionAfter?.user?.id ?? null);
-      toast.success("Dein Plan ist bereit!");
-      setStep(5);
+      const warmed = await warmPostLoginCachesAsync(sessionAfter?.user?.id ?? null);
+      applyCalculatedTargetsToCaches(data.calculations);
+      if (!warmed) {
+        setCalcError("Dashboard konnte nicht vorbereitet werden");
+        return;
+      }
+      setCalcSteps(PLAN_CALC_STEPS.length);
+      window.setTimeout(() => {
+        router.replace("/home");
+      }, 700);
     } catch {
-      toast.error("Netzwerkfehler");
+      setCalcError("Netzwerkfehler");
     } finally {
+      finishing.current = false;
       setLoading(false);
     }
   }
 
-  if (step === 5 && result) {
-    const months = Math.max(1, Math.round(result.estimatedGoalWeeks / 4));
+  if (step === 6) {
     return (
-      <div className="gradient-mesh fixed inset-0 flex flex-col overflow-hidden p-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full">
-          <div className="text-center mb-6">
-            <Sparkles className="h-12 w-12 text-cyan-400 mx-auto mb-3" />
-            <h1 className="text-2xl font-bold text-white">Dein Tagesziel</h1>
-            <p className="text-zinc-300 mt-2 text-sm nexform-onboarding-muted">
-              Die Ziele basieren auf deinen Körperdaten, deiner Aktivität und
-              deinem ausgewählten Ziel.
-            </p>
-          </div>
-
-          <div className="nexform-onboarding-card rounded-3xl p-5 space-y-4">
-            <div className="text-center py-2">
-              <p className="text-xs uppercase tracking-widest text-zinc-300">
-                🔥 Kalorien
-              </p>
-              <p className="text-4xl font-bold text-cyan-400 tabular-nums mt-1">
-                {result.calorieTarget.toLocaleString("de-DE")}
-              </p>
-              <p className="text-sm text-zinc-300">kcal / Tag</p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-black/35 border border-white/10 p-3 text-center">
-                <p className="text-[10px] uppercase text-zinc-300">Protein</p>
-                <p className="text-lg font-bold text-white tabular-nums">
-                  {result.proteinTargetG} g
-                </p>
-              </div>
-              <div className="rounded-2xl bg-black/35 border border-white/10 p-3 text-center">
-                <p className="text-[10px] uppercase text-zinc-300">Kohlenhydrate</p>
-                <p className="text-lg font-bold text-white tabular-nums">
-                  {result.carbsTargetG} g
-                </p>
-              </div>
-              <div className="rounded-2xl bg-black/35 border border-white/10 p-3 text-center">
-                <p className="text-[10px] uppercase text-zinc-300">Fett</p>
-                <p className="text-lg font-bold text-white tabular-nums">
-                  {result.fatTargetG} g
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/12 bg-black/30 p-4 text-center">
-              <p className="text-sm text-zinc-300">Geschätzte Dauer bis zum Ziel</p>
-              <p className="text-xl font-semibold text-white mt-1">
-                ca. {result.estimatedGoalWeeks} Wochen ({months} Monate)
-              </p>
-              <p className="text-xs text-zinc-400 mt-1">
-                Empfohlen: {result.recommendedTrainingDays}× Training pro Woche
-              </p>
-            </div>
-          </div>
-
-          <Button
-            className="w-full h-14 text-base font-semibold mt-6 rounded-2xl btn-accent"
-            onClick={() => {
-              try {
-                sessionStorage.setItem("nexform:first-setup", "1");
-              } catch {
-                /* ignore */
-              }
-              router.push("/home");
-            }}
-          >
-            Los geht&apos;s
-          </Button>
-        </div>
-      </div>
+      <PlanCalculationScreen
+        completedSteps={calcSteps}
+        result={result}
+        error={calcError}
+        onRetry={() => {
+          setCalcError(null);
+          void finish();
+        }}
+      />
     );
   }
 
   return (
     <div className="gradient-mesh fixed inset-0 flex flex-col overflow-hidden px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto overscroll-contain min-h-0">
-        {step > 1 && step < 5 && (
+        {step > 1 && step < 6 && (
           <StepIndicator step={step - 1} total={TOTAL_STEPS - 1} />
         )}
 
@@ -420,6 +382,47 @@ export default function OnboardingPage() {
             </div>
           )}
 
+          {step === 5 && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Bereit für deinen persönlichen Plan?</h2>
+                <p className="text-zinc-300 text-sm mt-1 nexform-onboarding-muted">
+                  Wir berechnen deine individuellen Kalorien- und Nährstoffziele basierend auf deinen Angaben.
+                </p>
+              </div>
+              <div className="nexform-onboarding-card rounded-3xl p-4 space-y-2 text-sm text-zinc-200">
+                <p>Körpergröße: {heightCm} cm</p>
+                <p>Körpergewicht: {weightKg} kg</p>
+                <p>Alter: {age}</p>
+                <p>Aktivitätsniveau: {activityLevel ? ACTIVITY_LABELS[activityLevel] : "—"}</p>
+                <p>Persönliches Ziel: {ONBOARDING_GOAL_SIMPLE.find((goal) => goal.key === mainGoalKey)?.label ?? "—"}</p>
+                <p>Trainingshäufigkeit: {workoutDaysPerWeek}× pro Woche</p>
+              </div>
+              <div className="grid grid-cols-5 gap-2">
+                {ONBOARDING_TRAINING_DAYS.map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    className={cn(
+                      "h-11 rounded-xl text-sm font-semibold",
+                      workoutDaysPerWeek === days ? "bg-cyan-500 text-white" : "bg-white/10 text-zinc-200"
+                    )}
+                    onClick={() => setWorkoutDaysPerWeek(days)}
+                  >
+                    {days}×
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="text-sm text-zinc-300 underline"
+                onClick={() => setStep(2)}
+              >
+                Angaben bearbeiten
+              </button>
+            </div>
+          )}
+
           {step === 4 && (
             <div className="space-y-4">
               <div>
@@ -442,7 +445,7 @@ export default function OnboardingPage() {
         </div>
 
         <div className="flex gap-3 pt-6 mt-auto">
-          {step > 1 && step < 5 && (
+          {step > 1 && step < 6 && (
             <Button type="button" variant="outline" className="h-12 flex-1 rounded-2xl" onClick={back}>
               <ChevronLeft className="h-4 w-4 mr-1" />
               Zurück
@@ -451,11 +454,11 @@ export default function OnboardingPage() {
           <Button
             type="button"
             className={cn("h-12 rounded-2xl btn-accent font-semibold", step === 1 ? "w-full" : "flex-1")}
-            disabled={step > 1 && step < 5 && (!canContinue() || loading)}
+            disabled={step > 1 && step < 6 && (!canContinue() || loading)}
             onClick={next}
           >
-            {loading ? "Berechne…" : step === 1 ? "Loslegen" : step === 4 ? "Plan erstellen" : "Weiter"}
-            {!loading && step !== 4 && step !== 1 && <ChevronRight className="h-4 w-4 ml-1" />}
+            {loading ? "Berechne…" : step === 1 ? "Loslegen" : step === 5 ? "Mein Kalorienziel berechnen" : "Weiter"}
+            {!loading && step !== 5 && step !== 1 && <ChevronRight className="h-4 w-4 ml-1" />}
           </Button>
         </div>
       </div>
