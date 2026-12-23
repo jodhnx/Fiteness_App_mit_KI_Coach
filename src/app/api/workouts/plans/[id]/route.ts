@@ -159,6 +159,20 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       return jsonOk({ updated: 0 });
     }
 
+    if (updateData.isActive === true) {
+      await prisma.$transaction([
+        prisma.workoutPlan.updateMany({
+          where: { userId: session.user.id, isActive: true, id: { not: id } },
+          data: { isActive: false },
+        }),
+        prisma.workoutPlan.updateMany({
+          where: { id, userId: session.user.id },
+          data: updateData,
+        }),
+      ]);
+      return jsonOk({ updated: 1 });
+    }
+
     const plan = await prisma.workoutPlan.updateMany({
       where: { id, userId: session.user.id },
       data: updateData,

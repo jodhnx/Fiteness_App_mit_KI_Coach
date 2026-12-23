@@ -18,11 +18,15 @@ export async function GET(req: NextRequest, { params }: Params) {
 
     const range = req.nextUrl.searchParams.get("range");
     const since =
-      range === "week"
-        ? subDays(new Date(), 7)
-        : range === "all"
-          ? new Date(0)
-          : subDays(new Date(), 30);
+      range === "day"
+        ? subDays(new Date(), 1)
+        : range === "week"
+          ? subDays(new Date(), 7)
+          : range === "year"
+            ? subDays(new Date(), 365)
+            : range === "all"
+              ? new Date(0)
+              : subDays(new Date(), 30);
     const sets = await prisma.workoutSet.findMany({
       where: {
         exerciseLibraryId: id,

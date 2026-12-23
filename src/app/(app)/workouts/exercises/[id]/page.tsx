@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { WorkoutNav } from "@/components/workout/workout-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LazyStatChart } from "@/components/charts/lazy-stat-chart";
-import { ArrowLeft } from "lucide-react";
 import { ExerciseVisual } from "@/components/workout/exercise-visual";
 import { wCard, wMuted, wTitle } from "@/lib/workout-ui";
 import { cn } from "@/lib/utils";
@@ -14,7 +12,7 @@ import { cn } from "@/lib/utils";
 export default function ExerciseStatsPage() {
   const params = useParams();
   const id = params.id as string;
-  const [range, setRange] = useState<"week" | "month" | "all">("month");
+  const [range, setRange] = useState<"day" | "week" | "month" | "year" | "all">("month");
   const [data, setData] = useState<{
     exercise: {
       name: string;
@@ -54,9 +52,6 @@ export default function ExerciseStatsPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/workouts/exercises" className="text-cyan-400 text-sm flex items-center gap-1">
-        <ArrowLeft className="h-4 w-4" /> Übungen
-      </Link>
       <WorkoutNav />
       <ExerciseVisual
         name={data.exercise.name}
@@ -64,11 +59,13 @@ export default function ExerciseStatsPage() {
         imageUrl={data.exercise.imageUrl}
         equipment={data.exercise.equipment}
       />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(
           [
+            ["day", "Tag"],
             ["week", "Woche"],
             ["month", "Monat"],
+            ["year", "Jahr"],
             ["all", "Gesamt"],
           ] as const
         ).map(([id, label]) => (

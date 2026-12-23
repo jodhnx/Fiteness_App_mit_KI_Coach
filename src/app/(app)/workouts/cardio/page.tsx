@@ -15,14 +15,13 @@ import {
 import {
   wCard,
   wCardTight,
-  wIconBtn,
   wInput,
   wMuted,
   wTitle,
 } from "@/lib/workout-ui";
 import { formatCardioPace } from "@/lib/cardio-pace";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, Flame, Search } from "lucide-react";
+import { ChevronRight, Flame, Search } from "lucide-react";
 
 type ActivityRow = {
   id: string;
@@ -70,26 +69,7 @@ export default function CardioHubPage() {
       title="Cardio"
       className="space-y-5 pb-24"
       bottomNav={false}
-      action={
-        <button
-          type="button"
-          onClick={() => router.push("/workouts")}
-          className={cn(wIconBtn, "h-10 w-10 flex items-center justify-center active:scale-95")}
-          aria-label="Zurück zum Training"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-      }
     >
-      <button
-        type="button"
-        onClick={() => router.push("/workouts")}
-        className="inline-flex items-center gap-1 text-sm font-medium text-accent -mt-2"
-      >
-        <ChevronLeft className="h-4 w-4" />
-        Training
-      </button>
-
       <div className="rounded-2xl border border-orange-500/20 bg-orange-500/10 px-4 py-3 flex items-center justify-between">
         <div>
           <p className="text-[11px] uppercase tracking-widest text-orange-600/80 dark:text-orange-300/80 font-semibold">

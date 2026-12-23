@@ -117,10 +117,19 @@ export default function QuickWorkoutPage() {
 
       <ExercisePickerSheet
         open={pickerOpen}
+        multiple
         onClose={() => setPickerOpen(false)}
         onPick={(ex) => {
           setPicked((prev) => (prev.some((p) => p.id === ex.id) ? prev : [...prev, ex]));
-          setPickerOpen(false);
+        }}
+        onPickBatch={(exercises) => {
+          setPicked((prev) => {
+            const next = [...prev];
+            for (const exercise of exercises) {
+              if (!next.some((item) => item.id === exercise.id)) next.push(exercise);
+            }
+            return next;
+          });
         }}
         excludeIds={picked.map((p) => p.id)}
       />

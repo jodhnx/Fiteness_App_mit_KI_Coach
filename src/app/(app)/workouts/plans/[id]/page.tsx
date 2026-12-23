@@ -560,6 +560,25 @@ export default function PlanEditorPage() {
     void addExercise(exercise);
   }
 
+  async function handlePickerBatch(exercises: LibraryExercise[]) {
+    for (const exercise of exercises) {
+      await addExercise(exercise);
+    }
+  }
+
+  async function activatePlan() {
+    const res = await fetch(`/api/workouts/plans/${planId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: true }),
+    });
+    if (!res.ok) {
+      toast.error("Plan konnte nicht aktiviert werden");
+      return;
+    }
+    toast.success("Plan aktiviert");
+  }
+
   if (planLoading && !plan) {
     return (
       <div className="space-y-4 animate-pulse max-w-xl">
@@ -613,6 +632,7 @@ export default function PlanEditorPage() {
         <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void duplicateDay()}>Tag duplizieren</Button>
         <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void moveDay(-1)}>Tag nach oben</Button>
         <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void moveDay(1)}>Tag nach unten</Button>
+        <Button type="button" variant="secondary" className="rounded-xl" onClick={() => void activatePlan()}>Plan aktivieren</Button>
       </div>
 
       {plan.days.length > 1 && (
@@ -731,12 +751,14 @@ export default function PlanEditorPage() {
       {(pickerOpen || replaceTargetId) && (
         <ExercisePickerSheet
           open={pickerOpen}
+          multiple={!replaceTargetId}
           onClose={() => {
             setPickerOpen(false);
             setReplaceTargetId(null);
             setAlternatives([]);
           }}
           onPick={handlePickerPick}
+          onPickBatch={(exercises) => void handlePickerBatch(exercises)}
           excludeIds={replaceTargetId ? [] : excludeExerciseIds}
         />
       )}

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { WorkoutNav } from "@/components/workout/workout-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +9,25 @@ import { toast } from "sonner";
 import { Sparkles } from "lucide-react";
 import { wInput, wMuted, wTitle } from "@/lib/workout-ui";
 import { cn } from "@/lib/utils";
+import { startWorkoutAndNavigate } from "@/lib/workout-start";
+
+const FOCUS_OPTIONS = [
+  { id: "CHEST", label: "Brust" },
+  { id: "BACK", label: "Rücken" },
+  { id: "SHOULDERS", label: "Schultern" },
+  { id: "LEGS", label: "Beine" },
+  { id: "ABS", label: "Bauch" },
+] as const;
+
+function mapGoal(goal: string | null | undefined): string {
+  if (goal === "STRENGTH") return "STRENGTH_GAIN";
+  if (goal === "LOSE_WEIGHT") return "FAT_LOSS";
+  if (goal === "GAIN_MUSCLE") return "MUSCLE_GAIN";
+  if (goal === "GENERAL_FITNESS" || goal === "ENDURANCE" || goal === "MAINTAIN") {
+    return "GENERAL_FITNESS";
+  }
+  return "MUSCLE_GAIN";
+}
 
 type Proposal = {
   ok: boolean;
@@ -41,22 +59,46 @@ export default function PlanGeneratorPage() {
     lowerDays: 1,
     runDays: 2,
     excluded: "",
+    focusMuscles: [] as string[],
   });
 
+  useEffect(() => {
+    fetch("/api/profile", { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        const profile = data.profile as {
+          trainingGoal?: string | null;
+          experienceLevel?: string | null;
+          workoutDaysPerWeek?: number | null;
+        } | null;
+        if (!profile) return;
+        setForm((current) => ({
+          ...current,
+          goal: mapGoal(profile.trainingGoal),
+          experience: profile.experienceLevel ?? current.experience,
+          strengthDays: profile.workoutDaysPerWeek
+            ? Math.min(6, Math.max(1, profile.workoutDaysPerWeek))
+            : current.strengthDays,
+        }));
+      })
+      .catch(() => undefined);
+  }, []);
+
   function payload(confirm: boolean) {
+    const strengthDays = form.strengthDays;
     return {
       goal: form.goal,
       experience: form.experience,
-      strengthDays: form.strengthDays,
+      strengthDays,
       durationMinutes: form.durationMinutes,
       equipment: form.equipment,
-      location: form.location,
-      upperDays: form.upperDays,
-      lowerDays: form.lowerDays,
-      runDays: form.runDays,
+      location: form.equipment === "GYM" ? "GYM" : "HOME",
+      upperDays: Math.max(1, Math.ceil(strengthDays / 2)),
+      lowerDays: Math.max(0, Math.floor(strengthDays / 2)),
+      runDays: 0,
       excluded: form.excluded.split(",").map((item) => item.trim()).filter(Boolean),
       preferredSlugs: [],
-      focusMuscles: [],
+      focusMuscles: form.focusMuscles,
       confirm,
       activate: confirm ? !keepExisting : false,
     };
@@ -95,20 +137,48 @@ export default function PlanGeneratorPage() {
     router.push(`/workouts/plans/${data.plan.id}`);
   }
 
+  async function confirmAndStart() {
+    setLoading(true);
+    const res = await fetch("/api/workouts/plan-preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload(true)),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setLoading(false);
+      toast.error(data.error ?? "Speichern fehlgeschlagen");
+      return;
+    }
+    const planRes = await fetch(`/api/workouts/plans/${data.plan.id}`);
+    const planData = await planRes.json();
+    const firstDay = (planData.plan?.days as { id: string; name: string; exercises?: unknown[] }[] | undefined)?.find(
+      (day) => (day.exercises?.length ?? 0) > 0
+    );
+    setLoading(false);
+    if (!firstDay) {
+      router.push(`/workouts/plans/${data.plan.id}`);
+      return;
+    }
+    const result = await startWorkoutAndNavigate(router, {
+      action: "start",
+      workoutPlanId: data.plan.id,
+      workoutDayId: firstDay.id,
+      name: `${data.plan.name} – ${firstDay.name}`,
+    });
+    if (!result.ok) toast.error(result.error);
+  }
+
   return (
     <div className="space-y-6 max-w-lg">
       <h1 className={cn("text-3xl font-bold flex items-center gap-2", wTitle)}>
-        <Sparkles className="text-cyan-400" /> Plan erstellen lassen
+        <Sparkles className="text-cyan-400" /> KI-Plan
       </h1>
-      <WorkoutNav />
       <Card>
         <CardHeader>
           <CardTitle>Deine Vorgaben</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className={cn("text-sm", wMuted)}>
-            Der Vorschlag kommt aus lokalen Regeln und dem Übungskatalog. Es wird kein Modell aufgerufen.
-          </p>
           <label className={cn("text-sm", wMuted)}>Ziel</label>
           <select className={cn("w-full rounded-lg border px-3 py-2", wInput)} value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })}>
             <option value="MUSCLE_GAIN">Muskelaufbau</option>
@@ -126,24 +196,12 @@ export default function PlanGeneratorPage() {
           </select>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">
-              Krafttage
+              Trainingstage
               <Input type="number" min={1} max={6} value={form.strengthDays} onChange={(e) => setForm({ ...form, strengthDays: Number(e.target.value) })} />
             </label>
             <label className="text-sm">
-              Minuten
+              Dauer
               <Input type="number" min={20} max={120} value={form.durationMinutes} onChange={(e) => setForm({ ...form, durationMinutes: Number(e.target.value) })} />
-            </label>
-            <label className="text-sm">
-              Oberkörper
-              <Input type="number" min={0} max={6} value={form.upperDays} onChange={(e) => setForm({ ...form, upperDays: Number(e.target.value) })} />
-            </label>
-            <label className="text-sm">
-              Unterkörper
-              <Input type="number" min={0} max={6} value={form.lowerDays} onChange={(e) => setForm({ ...form, lowerDays: Number(e.target.value) })} />
-            </label>
-            <label className="text-sm">
-              Läufe
-              <Input type="number" min={0} max={4} value={form.runDays} onChange={(e) => setForm({ ...form, runDays: Number(e.target.value) })} />
             </label>
           </div>
           <select className={cn("w-full rounded-lg border px-3 py-2", wInput)} value={form.equipment} onChange={(e) => setForm({ ...form, equipment: e.target.value })}>
@@ -152,10 +210,31 @@ export default function PlanGeneratorPage() {
             <option value="DUMBBELLS_ONLY">Nur Kurzhanteln</option>
             <option value="CALISTHENICS">Ohne Geräte</option>
           </select>
-          <select className={cn("w-full rounded-lg border px-3 py-2", wInput)} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>
-            <option value="GYM">Ort: Studio</option>
-            <option value="HOME">Ort: Zuhause</option>
-          </select>
+          <div className="flex flex-wrap gap-2">
+            {FOCUS_OPTIONS.map((item) => {
+              const active = form.focusMuscles.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={cn(
+                    "h-10 rounded-full px-3 text-xs font-medium",
+                    active ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900" : "bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200"
+                  )}
+                  onClick={() =>
+                    setForm((current) => ({
+                      ...current,
+                      focusMuscles: active
+                        ? current.focusMuscles.filter((id) => id !== item.id)
+                        : [...current.focusMuscles, item.id],
+                    }))
+                  }
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
           <Input
             placeholder="Ausschlüsse, z. B. burpee, machine"
             value={form.excluded}
@@ -203,6 +282,9 @@ export default function PlanGeneratorPage() {
             <p className="text-sm">{proposal.progression}</p>
             <Button className="w-full" disabled={loading || !proposal.ok} onClick={() => void confirm()}>
               Vorschlag speichern
+            </Button>
+            <Button className="w-full" variant="secondary" disabled={loading || !proposal.ok} onClick={() => void confirmAndStart()}>
+              Speichern und starten
             </Button>
           </CardContent>
         </Card>

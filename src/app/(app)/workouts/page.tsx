@@ -205,106 +205,90 @@ export default function WorkoutsHubPage() {
         )}
       </section>
 
-      <section className="space-y-2" aria-label="Schnellzugriff">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-500">
-          Quick Access
-        </h2>
-        <div className="grid grid-cols-3 gap-2">
-          <TrainingChoiceCard
-            href="/workouts/my-plans"
-            title="Pläne"
-            description="Trainingspläne"
-            icon={FolderOpen}
-            iconClassName={iconTone}
-            compact
-          />
-          <TrainingChoiceCard
-            href="/workouts/exercises"
-            title="Übungen"
-            description="Bibliothek"
-            icon={Dumbbell}
-            iconClassName={iconTone}
-            compact
-          />
-          <TrainingChoiceCard
-            href="/workouts/journey"
-            title="Stats"
-            description="Übersicht"
-            icon={Map}
-            iconClassName={iconTone}
-            compact
-          />
-        </div>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-500">
-          Start & Bibliothek
-        </h2>
+      <section className="grid grid-cols-2 gap-2" aria-label="Start">
+        <TrainingChoiceCard
+          href="/workouts/quick"
+          title="Training starten"
+          description="Quick Workout"
+          icon={Zap}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/my-plans"
+          title="Meine Pläne"
+          description="Öffnen und starten"
+          icon={FolderOpen}
+          iconClassName={iconTone}
+          compact
+        />
         <TrainingChoiceCard
           href="/workouts/create"
           title="Eigener Plan"
-          description="Leer starten und selbst füllen"
+          description="Selbst zusammenstellen"
           icon={Plus}
           iconClassName={iconTone}
+          compact
         />
         <TrainingChoiceCard
           href="/workouts/generator"
-          title="Plan erstellen lassen"
-          description="Lokaler Vorschlag aus deinen Vorgaben"
+          title="KI-Plan"
+          description="Persönlicher Vorschlag"
           icon={Sparkles}
           iconClassName={iconTone}
-        />
-        <TrainingChoiceCard
-          href="/workouts/quick"
-          title="Quick Workout"
-          description="Übungen wählen · Sofort starten"
-          icon={Zap}
-          iconClassName={iconTone}
-        />
-        <TrainingChoiceCard
-          href="/workouts/catalog"
-          title="Plan-Bibliothek"
-          description="Push/Pull · Ganzkörper · Muskelaufbau"
-          icon={BookOpen}
-          iconClassName={iconTone}
+          compact
         />
       </section>
 
-      <section className="space-y-2.5">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-500">
-          Weitere Funktionen
-        </h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <TrainingChoiceCard
-            href="/workouts/history"
-            title="History"
-            description="Kraft & Cardio"
-            icon={History}
-            iconClassName={iconTone}
-          />
-          <TrainingChoiceCard
-            href="/workouts/records"
-            title="Records"
-            description="Persönliche Bests"
-            icon={Trophy}
-            iconClassName={iconTone}
-          />
-          <TrainingChoiceCard
-            href="/workouts/cardio"
-            title="Cardio"
-            description="Laufen, Rad, HIIT"
-            icon={Flame}
-            iconClassName={iconTone}
-          />
-          <TrainingChoiceCard
-            href="/workouts/generator"
-            title="KI Plan"
-            description="Ziel → persönlicher Plan"
-            icon={Sparkles}
-            iconClassName={iconTone}
-          />
-        </div>
+      <section className="grid grid-cols-2 gap-2" aria-label="Bibliothek und Verlauf">
+        <TrainingChoiceCard
+          href="/workouts/exercises"
+          title="Übungen"
+          description="Bibliothek"
+          icon={Dumbbell}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/cardio"
+          title="Cardio"
+          description="Laufen, Rad, HIIT"
+          icon={Flame}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/journey"
+          title="Statistiken"
+          description="Werte und Verlauf"
+          icon={Map}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/records"
+          title="Rekorde"
+          description="Persönliche Bests"
+          icon={Trophy}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/history"
+          title="Historie"
+          description="Abgeschlossene Einheiten"
+          icon={History}
+          iconClassName={iconTone}
+          compact
+        />
+        <TrainingChoiceCard
+          href="/workouts/catalog"
+          title="Vorlagen"
+          description="Fertige Pläne"
+          icon={BookOpen}
+          iconClassName={iconTone}
+          compact
+        />
       </section>
 
       <MuscleRecoveryPanel

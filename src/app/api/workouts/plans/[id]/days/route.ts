@@ -28,7 +28,7 @@ const bulkSchema = z.object({
       })
     )
     .min(1)
-    .max(7),
+    .max(14),
 });
 
 export async function POST(req: NextRequest, { params }: Params) {
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 
     if (body.action === "setup") {
       const parsed = bulkSchema.safeParse(body);
-      if (!parsed.success) return jsonError("1–7 Trainingstage erforderlich");
+      if (!parsed.success) return jsonError("1–14 Trainingstage erforderlich");
 
       await prisma.workoutDay.deleteMany({ where: { workoutPlanId: planId } });
       const created = await prisma.$transaction(
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
 
     if (body.action === "duplicate" && typeof body.dayId === "string") {
-      if (plan.days.length >= 7) return jsonError("Maximal 7 Trainingstage pro Plan", 400);
+      if (plan.days.length >= 14) return jsonError("Maximal 14 Trainingstage pro Plan", 400);
       const source = await prisma.workoutDay.findFirst({
         where: { id: body.dayId, workoutPlanId: planId },
         include: { exercises: { orderBy: { orderIndex: "asc" } } },
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       return jsonOk({ day: copy }, 201);
     }
 
-    if (plan.days.length >= 7) return jsonError("Maximal 7 Trainingstage pro Plan", 400);
+    if (plan.days.length >= 14) return jsonError("Maximal 14 Trainingstage pro Plan", 400);
 
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) return jsonError("Ungültige Eingabe");

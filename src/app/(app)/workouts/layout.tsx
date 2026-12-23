@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { workoutsMetadata } from "@/lib/page-metadata";
+import { WorkoutSubpageBack } from "@/components/workout/workout-subpage-back";
 
 export const metadata: Metadata = workoutsMetadata;
 
 export default function WorkoutsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <WorkoutSubpageBack />
+      {children}
+    </>
+  );
 }

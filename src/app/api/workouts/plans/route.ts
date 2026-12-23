@@ -5,9 +5,30 @@ import { z } from "zod";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { createPlanFromTemplate, createPlanFromCatalog } from "@/lib/workout-plans";
 import { PLAN_CATALOG } from "@/lib/plan-catalog";
-import type { PlanTemplateType } from "@prisma/client";
+import type { PlanTemplateType, Prisma } from "@prisma/client";
 import { subDays } from "date-fns";
 import { resolveDayStatus, type DayStatus } from "@/lib/plan-day-status";
+import {
+  defaultPlanSets,
+  repsSummaryFromSets,
+  serializePlanSetTargets,
+  type PlanSetTarget,
+} from "@/lib/plan-exercise-sets";
+import { MAX_CUSTOM_PLAN_DAYS } from "@/lib/custom-plan-draft";
+
+const setTargetSchema = z.object({
+  weightKg: z.number().nullable().optional(),
+  reps: z.number().int().positive().nullable().optional(),
+});
+
+const createExerciseSchema = z.object({
+  exerciseLibraryId: z.string().min(1),
+  targetSets: z.number().int().positive().max(20).optional(),
+  targetReps: z.string().max(20).optional(),
+  restSeconds: z.number().int().positive().max(600).optional(),
+  notes: z.string().max(500).optional(),
+  setTargets: z.array(setTargetSchema).max(20).optional(),
+});
 
 const createSchema = z.object({
   name: z.string().min(1).max(200).optional(),
@@ -35,10 +56,11 @@ const createSchema = z.object({
       z.object({
         name: z.string().min(1).max(100),
         description: z.string().max(500).optional(),
+        exercises: z.array(createExerciseSchema).max(40).optional(),
       })
     )
     .min(1)
-    .max(7)
+    .max(MAX_CUSTOM_PLAN_DAYS)
     .optional(),
 });
 
@@ -46,6 +68,7 @@ const planListSelect = {
   id: true,
   name: true,
   description: true,
+  template: true,
   isActive: true,
   archivedAt: true,
   updatedAt: true,
@@ -55,7 +78,12 @@ const planListSelect = {
       id: true,
       name: true,
       dayOrder: true,
-      exercises: { select: { id: true } },
+      exercises: {
+        select: {
+          id: true,
+          exercise: { select: { equipment: true, difficulty: true, muscleGroup: true } },
+        },
+      },
     },
   },
 };
@@ -128,8 +156,32 @@ export async function GET(req: NextRequest) {
           name: d.name,
           status: resolveDayStatus(d.exercises.length, completedIds, d.id) as DayStatus,
         }));
+      const equipment = [
+        ...new Set(
+          p.days.flatMap((d) => d.exercises.map((ex) => ex.exercise.equipment).filter(Boolean))
+        ),
+      ];
+      const difficulties = p.days.flatMap((d) =>
+        d.exercises.map((ex) => ex.exercise.difficulty).filter(Boolean)
+      );
+      const level =
+        difficulties.length === 0
+          ? null
+          : difficulties.sort(
+              (a, b) =>
+                difficulties.filter((item) => item === b).length -
+                difficulties.filter((item) => item === a).length
+            )[0] ?? null;
       return {
         ...p,
+        days: p.days.map((d) => ({
+          id: d.id,
+          name: d.name,
+          dayOrder: d.dayOrder,
+          exercises: d.exercises.map((ex) => ({ id: ex.id })),
+        })),
+        equipment,
+        level,
         lastSessionAt: lastByPlan.get(p.id) ?? null,
         dayStatuses,
       };
@@ -173,22 +225,76 @@ export async function POST(req: NextRequest) {
       parsed.data.days ??
       [{ name: "Tag 1", description: "Erster Trainingstag – Übungen hinzufügen." }];
 
-    const plan = await prisma.workoutPlan.create({
-      data: {
-        userId: session.user.id,
-        name: parsed.data.name ?? "Mein Plan",
-        template: "CUSTOM",
-        description: parsed.data.description,
-        days: {
-          create: dayTemplates.map((d, i) => ({
-            name: d.name,
-            description: d.description ?? null,
-            dayOrder: i,
-          })),
+    const exerciseIds = [
+      ...new Set(
+        dayTemplates.flatMap((day) =>
+          (day.exercises ?? []).map((exercise) => exercise.exerciseLibraryId)
+        )
+      ),
+    ];
+    if (exerciseIds.length > 0) {
+      const known = await prisma.exerciseLibrary.findMany({
+        where: { id: { in: exerciseIds } },
+        select: { id: true },
+      });
+      if (known.length !== exerciseIds.length) {
+        return jsonError("Unbekannte Übung", 400);
+      }
+    }
+
+    for (const day of dayTemplates) {
+      const ids = (day.exercises ?? []).map((exercise) => exercise.exerciseLibraryId);
+      if (new Set(ids).size !== ids.length) {
+        return jsonError("Doppelte Übung in einem Trainingstag", 400);
+      }
+    }
+
+    const plan = await prisma.$transaction(async (tx) =>
+      tx.workoutPlan.create({
+        data: {
+          userId: session.user.id,
+          name: parsed.data.name ?? "Mein Plan",
+          template: "CUSTOM",
+          description: parsed.data.description,
+          days: {
+            create: dayTemplates.map((day, index) => ({
+              name: day.name,
+              description: day.description ?? null,
+              dayOrder: index,
+              exercises: day.exercises?.length
+                ? {
+                    create: day.exercises.map((exercise, exerciseIndex) => {
+                      const setTargets = serializePlanSetTargets(
+                        (exercise.setTargets?.length
+                          ? exercise.setTargets
+                          : defaultPlanSets(exercise.targetSets ?? 3)) as PlanSetTarget[]
+                      );
+                      return {
+                        exerciseLibraryId: exercise.exerciseLibraryId,
+                        orderIndex: exerciseIndex,
+                        targetSets: exercise.targetSets ?? setTargets.length,
+                        targetReps:
+                          exercise.targetReps ?? repsSummaryFromSets(setTargets),
+                        restSeconds: exercise.restSeconds ?? 90,
+                        notes: exercise.notes ?? null,
+                        setTargets: setTargets as Prisma.InputJsonValue,
+                      };
+                    }),
+                  }
+                : undefined,
+            })),
+          },
         },
-      },
-      select: { id: true, name: true },
-    });
+        select: {
+          id: true,
+          name: true,
+          days: {
+            orderBy: { dayOrder: "asc" },
+            select: { id: true, name: true, dayOrder: true },
+          },
+        },
+      })
+    );
 
     return jsonOk({ plan }, 201);
   } catch (e) {

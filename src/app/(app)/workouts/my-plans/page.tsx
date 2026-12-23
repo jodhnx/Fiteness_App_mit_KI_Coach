@@ -41,7 +41,11 @@ type PlanDay = {
 type Plan = {
   id: string;
   name: string;
+  description?: string | null;
+  template?: string | null;
   days: PlanDay[];
+  equipment?: string[];
+  level?: string | null;
   lastSessionAt?: string | null;
   dayStatuses?: DayStatusRow[];
 };
@@ -311,13 +315,23 @@ export default function MyPlansPage() {
   }, [reload]);
 
   const [dayFilter, setDayFilter] = useState<"all" | "short" | "long">("all");
+  const [goalFilter, setGoalFilter] = useState("all");
+  const [equipmentFilter, setEquipmentFilter] = useState("all");
+  const [levelFilter, setLevelFilter] = useState("all");
   const plans = (data?.plans ?? [])
     .filter((p) => !removedIds.has(p.id))
     .filter((p) => {
       if (dayFilter === "short") return p.days.length <= 3;
       if (dayFilter === "long") return p.days.length >= 4;
       return true;
-    });
+    })
+    .filter((p) => {
+      if (goalFilter === "all") return true;
+      const haystack = `${p.name} ${p.description ?? ""} ${p.template ?? ""}`.toLowerCase();
+      return haystack.includes(goalFilter);
+    })
+    .filter((p) => equipmentFilter === "all" || (p.equipment ?? []).includes(equipmentFilter))
+    .filter((p) => levelFilter === "all" || p.level === levelFilter);
   const showSkeleton = loading && !data && !hadCache;
 
   return (
@@ -339,7 +353,7 @@ export default function MyPlansPage() {
         </Link>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-1">
         {(
           [
             ["all", "Alle"],
@@ -351,7 +365,7 @@ export default function MyPlansPage() {
             key={id}
             type="button"
             className={cn(
-              "h-11 rounded-xl px-3 text-xs font-semibold",
+              "h-11 shrink-0 rounded-xl px-3 text-xs font-semibold",
               dayFilter === id
                 ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                 : "bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200"
@@ -361,6 +375,44 @@ export default function MyPlansPage() {
             {label}
           </button>
         ))}
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <select
+          className="h-11 rounded-xl border border-zinc-200 bg-white px-2 text-xs dark:border-white/10 dark:bg-zinc-900"
+          value={goalFilter}
+          onChange={(e) => setGoalFilter(e.target.value)}
+          aria-label="Trainingsziel"
+        >
+          <option value="all">Ziel</option>
+          <option value="muscle">Muskelaufbau</option>
+          <option value="strength">Kraft</option>
+          <option value="fat">Fettabbau</option>
+          <option value="custom">Eigener Plan</option>
+        </select>
+        <select
+          className="h-11 rounded-xl border border-zinc-200 bg-white px-2 text-xs dark:border-white/10 dark:bg-zinc-900"
+          value={equipmentFilter}
+          onChange={(e) => setEquipmentFilter(e.target.value)}
+          aria-label="Equipment"
+        >
+          <option value="all">Equipment</option>
+          <option value="BARBELL">Langhantel</option>
+          <option value="DUMBBELL">Kurzhantel</option>
+          <option value="MACHINE">Maschine</option>
+          <option value="BODYWEIGHT">Körpergewicht</option>
+          <option value="CABLE">Kabel</option>
+        </select>
+        <select
+          className="h-11 rounded-xl border border-zinc-200 bg-white px-2 text-xs dark:border-white/10 dark:bg-zinc-900"
+          value={levelFilter}
+          onChange={(e) => setLevelFilter(e.target.value)}
+          aria-label="Trainingsniveau"
+        >
+          <option value="all">Niveau</option>
+          <option value="BEGINNER">Anfänger</option>
+          <option value="INTERMEDIATE">Mittel</option>
+          <option value="ADVANCED">Advanced</option>
+        </select>
       </div>
 
       {showSkeleton && (

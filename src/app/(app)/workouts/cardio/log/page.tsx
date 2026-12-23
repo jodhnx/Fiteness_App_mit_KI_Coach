@@ -26,12 +26,10 @@ import { cn } from "@/lib/utils";
 import {
   wChipOff,
   wChipOn,
-  wIconBtn,
   wInput,
   wMuted,
   wTitle,
 } from "@/lib/workout-ui";
-import { ChevronLeft } from "lucide-react";
 
 function CardioLogInner() {
   const router = useRouter();
@@ -135,26 +133,7 @@ function CardioLogInner() {
       title={`${item.emoji} ${item.label}`}
       className="space-y-5 pb-28"
       bottomNav={false}
-      action={
-        <button
-          type="button"
-          onClick={() => router.push("/workouts/cardio")}
-          className={cn(wIconBtn, "h-10 w-10 flex items-center justify-center")}
-          aria-label="Zurück zu Cardio"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-      }
     >
-      <button
-        type="button"
-        onClick={() => router.push("/workouts/cardio")}
-        className="inline-flex items-center gap-1 text-sm font-medium text-accent -mt-2"
-      >
-        <ChevronLeft className="h-4 w-4" />
-        Cardio
-      </button>
-
       {item.id === "custom" && (
         <div>
           <Label>Bezeichnung</Label>

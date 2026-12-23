@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Pause, Play, Plus, Timer, Trophy, Dumbbell, ChevronLeft } from "lucide-react";
+import { Pause, Play, Plus, Timer, Trophy, Dumbbell, ArrowLeft } from "lucide-react";
 import { EndWorkoutDialog } from "@/components/workout/end-workout-dialog";
 import { LiveSetRow } from "@/components/workout/live-set-row";
 import { ExercisePickerSheet } from "@/components/workout/exercise-picker-sheet";
@@ -610,7 +610,7 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
       return;
     }
     setPickerOpen(false);
-    void addSet(ex.name, ex.id);
+    await addSet(ex.name, ex.id);
   }
 
   async function saveCompletedWorkout(name: string) {
@@ -713,15 +713,14 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
         }}
       >
         <div className="flex items-center gap-2 min-h-12">
-          <Button
-            variant="ghost"
-            className="h-11 min-w-[4.75rem] rounded-xl shrink-0 px-2 gap-0.5 text-sm font-semibold text-zinc-700 dark:text-zinc-200"
-            onClick={() => setDialog("leave")}
-            aria-label="Zurück zum Training"
+          <button
+            type="button"
+            className="h-11 min-w-[3.25rem] rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200"
+            onClick={() => setUnit((current) => (current === "kg" ? "lb" : "kg"))}
+            aria-label="Einheit wechseln"
           >
-            <ChevronLeft className="h-5 w-5 shrink-0" />
-            Zurück
-          </Button>
+            {unit}
+          </button>
           <div className="min-w-0 flex-1 text-center px-1">
             <h1 className="text-sm sm:text-base font-semibold text-zinc-900 truncate leading-tight dark:text-white">
               {session.name}
@@ -730,11 +729,11 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
           </div>
           <button
             type="button"
-            className="h-11 min-w-[4.75rem] rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200"
-            onClick={() => setUnit((current) => (current === "kg" ? "lb" : "kg"))}
-            aria-label="Einheit wechseln"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-zinc-800 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
+            onClick={() => router.push("/workouts")}
+            aria-label="Zurück"
           >
-            {unit}
+            <ArrowLeft className="h-5 w-5" />
           </button>
         </div>
         <div className="mt-1.5 px-1">
@@ -958,11 +957,19 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
 
       <ExercisePickerSheet
         open={pickerOpen}
+        multiple={!replaceFrom}
         onClose={() => {
           setPickerOpen(false);
           setReplaceFrom(null);
         }}
         onPick={addExerciseFromPicker}
+        onPickBatch={(exercises) => {
+          void (async () => {
+            for (const exercise of exercises) {
+              await addExerciseFromPicker(exercise);
+            }
+          })();
+        }}
         excludeIds={
           grouped
             .map((g) => g.exerciseLibraryId)

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { WorkoutNav } from "@/components/workout/workout-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ArrowLeft, Clock, Target, TrendingUp } from "lucide-react";
+import { Clock, Target, TrendingUp } from "lucide-react";
 import { GOAL_LABELS, LEVEL_LABELS, EFFICIENCY_LABELS } from "@/lib/plan-catalog";
 import { PlanScoreCard } from "@/components/workout/plan-score-card";
 import type { PlanScores } from "@/lib/plan-science-engine";
@@ -71,12 +70,6 @@ export default function PlanPreviewPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/workouts"
-        className={cn("flex items-center gap-1 text-sm hover:text-zinc-900 dark:hover:text-white", wMuted)}
-      >
-        <ArrowLeft className="h-4 w-4" /> Training
-      </Link>
       <WorkoutNav />
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
