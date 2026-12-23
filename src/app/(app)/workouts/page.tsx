@@ -205,14 +205,6 @@ export default function WorkoutsHubPage() {
         )}
       </section>
 
-      <MuscleRecoveryPanel
-        muscles={recoveryMuscles}
-        variant="section"
-        title="Regeneration"
-      />
-
-      <TrainingWeekStrip />
-
       <section className="space-y-2" aria-label="Schnellzugriff">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.15em] text-zinc-500">
           Quick Access
@@ -314,6 +306,14 @@ export default function WorkoutsHubPage() {
           />
         </div>
       </section>
+
+      <MuscleRecoveryPanel
+        muscles={recoveryMuscles}
+        variant="section"
+        title="Regeneration"
+      />
+
+      <TrainingWeekStrip />
     </PageShell>
   );
 }

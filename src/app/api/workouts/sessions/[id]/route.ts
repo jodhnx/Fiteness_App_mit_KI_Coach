@@ -12,7 +12,10 @@ import {
   shouldApplyCompletionRewards,
 } from "@/lib/workout-metrics";
 import { analyzeWorkoutSession } from "@/lib/workout-session-analysis";
-import { upsertMissingPersonalRecords } from "@/lib/pr-recalculate";
+import {
+  recalculateExerciseRecords,
+  upsertMissingPersonalRecords,
+} from "@/lib/pr-recalculate";
 import { subDays } from "date-fns";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import type { Prisma } from "@prisma/client";
@@ -31,13 +34,14 @@ const setPatchSchema = z.object({
   restSeconds: z.number().optional(),
   completed: z.boolean().optional(),
   notes: z.string().max(200).nullable().optional(),
+  setKind: z.enum(["WARMUP", "WORKING", "DROP"]).optional(),
   name: z.string().optional(),
 });
 
 const sessionSetsInclude = {
   sets: {
     orderBy: [{ exerciseName: "asc" as const }, { setNumber: "asc" as const }],
-    include: { exercise: { select: { muscleGroup: true } } },
+    include: { exercise: { select: { muscleGroup: true, equipment: true } } },
   },
 };
 
@@ -100,6 +104,7 @@ async function previousSetsByExercise(
       restSeconds: true,
       rpe: true,
       notes: true,
+      setKind: true,
       workoutSessionId: true,
     },
   });
@@ -269,6 +274,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           reps: s.reps,
           weightKg: s.weightKg,
           completed: s.completed,
+          setKind: s.setKind,
         })),
         existingPRs
       );
@@ -357,8 +363,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       });
     }
 
-    if (ws.status !== "IN_PROGRESS") {
-      return jsonError("Nur laufende Trainings können bearbeitet werden", 409);
+    if (ws.status !== "IN_PROGRESS" && ws.status !== "COMPLETED") {
+      return jsonError("Nur laufende oder abgeschlossene Trainings können bearbeitet werden", 409);
+    }
+    if (ws.status === "COMPLETED" && body.action !== "updateSet") {
+      return jsonError("Am abgeschlossenen Training lassen sich nur Sätze korrigieren", 409);
     }
 
     const parsed = setPatchSchema.safeParse(body);
@@ -375,6 +384,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           weightKg: parsed.data.weightKg,
           rpe: parsed.data.rpe,
           restSeconds: parsed.data.restSeconds ?? 90,
+          setKind: parsed.data.setKind ?? "WORKING",
           completed: false,
         },
       });
@@ -411,6 +421,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           restSeconds: parsed.data.restSeconds,
           completed: parsed.data.completed,
           notes: parsed.data.notes,
+          setKind: parsed.data.setKind,
         },
       });
       if (result.count === 0) return jsonError("Satz nicht gefunden", 404);
@@ -418,6 +429,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       const updated = await prisma.workoutSet.findFirst({
         where: { id: setId, workoutSessionId: id },
       });
+      if (ws.status === "COMPLETED" && updated?.exerciseLibraryId) {
+        await recalculateExerciseRecords(session.user.id, updated.exerciseLibraryId);
+      }
       return jsonOk({ set: updated });
     }
 

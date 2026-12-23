@@ -103,9 +103,22 @@ export function isNewWeightPr(
   return sessionMax > prevMax;
 }
 
+export const KG_PER_LB = 0.45359237;
+
+export function kgToUnit(kg: number, unit: "kg" | "lb"): number {
+  if (unit === "kg") return Math.round(kg * 10) / 10;
+  return Math.round((kg / KG_PER_LB) * 10) / 10;
+}
+
+export function unitToKg(value: number, unit: "kg" | "lb"): number {
+  if (unit === "kg") return Math.round(value * 10) / 10;
+  return Math.round(value * KG_PER_LB * 10) / 10;
+}
+
 export function validateCompleteSet(
   weightRaw: string,
-  repsRaw: string
+  repsRaw: string,
+  opts?: { allowZeroWeight?: boolean }
 ):
   | { ok: true; weightKg: number; reps: number }
   | { ok: false; error: string } {
@@ -115,6 +128,9 @@ export function validateCompleteSet(
     return { ok: false, error: "Wiederholungen eingeben (1–100)" };
   }
   if (weight == null) {
+    if (opts?.allowZeroWeight && weightRaw.trim() === "") {
+      return { ok: true, weightKg: 0, reps };
+    }
     return { ok: false, error: "Gewicht eingeben" };
   }
   return { ok: true, weightKg: weight, reps };

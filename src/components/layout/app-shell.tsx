@@ -17,6 +17,7 @@ import { SessionCacheGuard } from "@/components/providers/session-cache-guard";
 import { PhoneSensorWarmup } from "@/components/health/phone-sensor-warmup";
 import { MealReminderWarmup } from "@/components/nutrition/meal-reminder-warmup";
 import { FeatureTour } from "@/components/guide/feature-tour";
+import { LiveWorkoutDock } from "@/components/workout/live-workout-dock";
 import { PersistentTabProvider, TabKeepAliveOutlet } from "@/components/layout/persistent-tab-provider";
 import { TabSwipeLayer } from "@/components/layout/tab-swipe-layer";
 import { PathScrollRestore } from "@/components/layout/path-scroll-restore";
@@ -90,6 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <AppErrorBoundary label="overlays">
               <NotificationCenter />
               <GamificationUnlockToast />
+              <LiveWorkoutDock />
               <FeatureTour />
             </AppErrorBoundary>
             </div>

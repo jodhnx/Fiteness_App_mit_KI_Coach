@@ -9,6 +9,7 @@ export type LiveDraftSet = {
   restSeconds: number | null;
   completed: boolean;
   notes: string | null;
+  setKind?: string | null;
   saveState?: "ok" | "pending" | "error";
 };
 
@@ -62,7 +63,15 @@ export function mergeLiveSession(
     (s) => s.id.startsWith("temp-set-") && !remoteIds.has(s.id)
   );
 
-  return { ...remote, sets: [...merged, ...temps] };
+  const order = new Map(local.sets.map((set, index) => [set.id, index]));
+  const ordered = [...merged, ...temps].sort((a, b) => {
+    const left = order.get(a.id);
+    const right = order.get(b.id);
+    if (left == null || right == null) return 0;
+    return left - right;
+  });
+
+  return { ...remote, sets: ordered };
 }
 
 export function nextSetNumber(sets: { setNumber: number }[]): number {

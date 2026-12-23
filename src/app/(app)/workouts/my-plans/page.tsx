@@ -310,7 +310,14 @@ export default function MyPlansPage() {
     void reload();
   }, [reload]);
 
-  const plans = (data?.plans ?? []).filter((p) => !removedIds.has(p.id));
+  const [dayFilter, setDayFilter] = useState<"all" | "short" | "long">("all");
+  const plans = (data?.plans ?? [])
+    .filter((p) => !removedIds.has(p.id))
+    .filter((p) => {
+      if (dayFilter === "short") return p.days.length <= 3;
+      if (dayFilter === "long") return p.days.length >= 4;
+      return true;
+    });
   const showSkeleton = loading && !data && !hadCache;
 
   return (
@@ -330,6 +337,30 @@ export default function MyPlansPage() {
             Neuer Plan
           </Button>
         </Link>
+      </div>
+
+      <div className="flex gap-2">
+        {(
+          [
+            ["all", "Alle"],
+            ["short", "1–3 Tage"],
+            ["long", "4+ Tage"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={cn(
+              "h-11 rounded-xl px-3 text-xs font-semibold",
+              dayFilter === id
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                : "bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200"
+            )}
+            onClick={() => setDayFilter(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {showSkeleton && (

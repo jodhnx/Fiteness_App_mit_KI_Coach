@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 export default function ExerciseStatsPage() {
   const params = useParams();
   const id = params.id as string;
+  const [range, setRange] = useState<"week" | "month" | "all">("month");
   const [data, setData] = useState<{
     exercise: {
       name: string;
@@ -39,8 +40,8 @@ export default function ExerciseStatsPage() {
   } | null>(null);
 
   useEffect(() => {
-    fetch(`/api/exercises/${id}/stats`).then((r) => r.json()).then(setData);
-  }, [id]);
+    fetch(`/api/exercises/${id}/stats?range=${range}`).then((r) => r.json()).then(setData);
+  }, [id, range]);
 
   if (!data?.exercise) {
     return <p className="text-zinc-500 animate-pulse">Lädt...</p>;
@@ -63,6 +64,27 @@ export default function ExerciseStatsPage() {
         imageUrl={data.exercise.imageUrl}
         equipment={data.exercise.equipment}
       />
+      <div className="flex gap-2">
+        {(
+          [
+            ["week", "Woche"],
+            ["month", "Monat"],
+            ["all", "Gesamt"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={cn(
+              "h-11 rounded-xl px-3 text-xs font-semibold",
+              range === id ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-700"
+            )}
+            onClick={() => setRange(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <h1 className={cn("text-2xl font-bold", wTitle)}>{data.exercise.name}</h1>
       <p className={cn("text-sm", wMuted)}>
         {data.exercise.muscleGroup} · {data.exercise.equipment}
@@ -78,7 +100,7 @@ export default function ExerciseStatsPage() {
           )}
           {data.estimated1RM != null && (
             <p className={cn("text-sm tabular-nums", wMuted)}>
-              Geschätztes 1RM: {Math.round(data.estimated1RM)} kg
+              Geschätztes 1RM: {Math.round(data.estimated1RM)} kg (Schätzung)
             </p>
           )}
         </div>
@@ -99,7 +121,7 @@ export default function ExerciseStatsPage() {
         </Card>
         <Card>
           <CardContent className="pt-4">
-            <p className="text-xs text-zinc-500">Häufigkeit (90T)</p>
+            <p className="text-xs text-zinc-500">Häufigkeit</p>
             <p className="text-xl font-bold">{data.frequency}×</p>
           </CardContent>
         </Card>
@@ -124,7 +146,7 @@ export default function ExerciseStatsPage() {
         </Card>
       )}
 
-      <p className="text-sm text-zinc-500">{data.totalSets} abgeschlossene Sätze in 90 Tagen</p>
+      <p className="text-sm text-zinc-500">{data.totalSets} abgeschlossene Sätze im gewählten Zeitraum</p>
     </div>
   );
 }

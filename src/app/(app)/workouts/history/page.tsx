@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { useCachedFetch } from "@/hooks/use-cached-fetch";
 import { cardioDisplayLabel, cardioEmoji } from "@/lib/cardio/cardio-types";
@@ -37,6 +38,18 @@ type HistoryItem =
   | { kind: "cardio"; at: string; data: ActivityRow };
 
 export default function TrainingHistoryPage() {
+  const router = useRouter();
+  const repeatWorkout = async (sessionId: string) => {
+    const res = await fetch("/api/workouts/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "start", name: "Wiederholung", duplicateSessionId: sessionId }),
+    });
+    const body = await res.json().catch(() => null);
+    const id = body?.session?.id ?? body?.id;
+    if (!res.ok || typeof id !== "string") return;
+    router.push(`/workouts/live/${id}`);
+  };
   const { data: sessionsData } = useCachedFetch<{
     sessions: SessionRow[];
     hasMore?: boolean;
@@ -145,11 +158,8 @@ export default function TrainingHistoryPage() {
               const setCount = s.setCount ?? s._count?.sets;
               const volume = s.volumeKg;
               return (
-                <Link
-                  key={`s-${s.id}`}
-                  href={`/workouts/summary/${s.id}`}
-                  className={cn(wCardTight, "block")}
-                >
+                <div key={`s-${s.id}`} className={cn(wCardTight, "block")}>
+                <Link href={`/workouts/summary/${s.id}`} className="block">
                   <p className="text-[10px] uppercase tracking-widest text-zinc-500 mb-1">
                     Krafttraining
                   </p>
@@ -165,6 +175,14 @@ export default function TrainingHistoryPage() {
                     </p>
                   </div>
                 </Link>
+                <button
+                  type="button"
+                  className="mt-2 h-11 text-xs font-semibold text-cyan-700 dark:text-cyan-300"
+                  onClick={() => void repeatWorkout(s.id)}
+                >
+                  Wiederholen
+                </button>
+                </div>
               );
             }
             const a = item.data;

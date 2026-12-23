@@ -7,7 +7,7 @@ import { subDays, format } from "date-fns";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: Params) {
   try {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
@@ -16,7 +16,13 @@ export async function GET(_req: NextRequest, { params }: Params) {
     const exercise = await prisma.exerciseLibrary.findUnique({ where: { id } });
     if (!exercise) return jsonError("Übung nicht gefunden", 404);
 
-    const since = subDays(new Date(), 90);
+    const range = req.nextUrl.searchParams.get("range");
+    const since =
+      range === "week"
+        ? subDays(new Date(), 7)
+        : range === "all"
+          ? new Date(0)
+          : subDays(new Date(), 30);
     const sets = await prisma.workoutSet.findMany({
       where: {
         exerciseLibraryId: id,

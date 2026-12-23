@@ -4,22 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Pause, Play, Plus, Timer, Trash2, Trophy, Dumbbell, ChevronLeft } from "lucide-react";
+import { Pause, Play, Plus, Timer, Trophy, Dumbbell, ChevronLeft } from "lucide-react";
 import { EndWorkoutDialog } from "@/components/workout/end-workout-dialog";
+import { LiveSetRow } from "@/components/workout/live-set-row";
 import { ExercisePickerSheet } from "@/components/workout/exercise-picker-sheet";
 import { clearActiveWorkoutCaches, PENDING_LIVE_SESSION_KEY } from "@/lib/workout-cache-sync";
 import { hapticSuccess, hapticTap } from "@/lib/haptic";
 import {
-  parseReps,
-  parseWeightKg,
-  sanitizeRepsInput,
-  sanitizeWeightInput,
   formatLastPerformance,
   formatWorkoutClock,
   isNewWeightPr,
-  validateCompleteSet,
 } from "@/lib/workout-input";
 import {
   addRestSeconds,
@@ -43,7 +38,6 @@ import {
 } from "@/lib/live-session-draft";
 import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
 import type { HomeDataPayload } from "@/lib/home-defaults";
-import { cn } from "@/lib/utils";
 
 const WORKOUT_SEQ_KEY = "workout-save-seq";
 
@@ -72,238 +66,11 @@ type SetRow = {
   restSeconds: number | null;
   completed: boolean;
   notes: string | null;
+  setKind?: string | null;
   workoutSessionId?: string;
   saveState?: SaveState;
-  exercise?: { muscleGroup?: string | null } | null;
+  exercise?: { muscleGroup?: string | null; equipment?: string | null } | null;
 };
-
-const LiveSetRow = memo(function LiveSetRow({
-  set,
-  index,
-  canDelete,
-  onPatch,
-  onComplete,
-  onDelete,
-  onRetry,
-}: {
-  set: SetRow;
-  index: number;
-  canDelete: boolean;
-  onPatch: (setId: string, data: Partial<SetRow>) => void;
-  onComplete: (set: SetRow) => void;
-  onDelete: (setId: string) => void;
-  onRetry: (set: SetRow) => void;
-}) {
-  const [weight, setWeight] = useState(
-    set.weightKg == null ? "" : String(set.weightKg)
-  );
-  const [reps, setReps] = useState(set.reps == null ? "" : String(set.reps));
-  const [rpe, setRpe] = useState(set.rpe == null ? "" : String(set.rpe));
-  const [notes, setNotes] = useState(set.notes ?? "");
-  const [localError, setLocalError] = useState<string | null>(null);
-  const focused = useRef(false);
-  const rowRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (focused.current) return;
-    setWeight(set.weightKg == null ? "" : String(set.weightKg));
-    setReps(set.reps == null ? "" : String(set.reps));
-    setRpe(set.rpe == null ? "" : String(set.rpe));
-    setNotes(set.notes ?? "");
-  }, [set.id, set.weightKg, set.reps, set.rpe, set.notes]);
-
-  const keepRowVisible = () => {
-    focused.current = true;
-    rowRef.current?.scrollIntoView({ block: "center", inline: "nearest" });
-  };
-
-  const flushRow = () => {
-    focused.current = false;
-    const parsedReps = parseReps(reps);
-    const parsedWeight = parseWeightKg(weight);
-    const parsedRpeRaw = rpe.trim() === "" ? null : Number(rpe.replace(",", "."));
-    const parsedRpe =
-      parsedRpeRaw != null && Number.isFinite(parsedRpeRaw) && parsedRpeRaw >= 1 && parsedRpeRaw <= 10
-        ? parsedRpeRaw
-        : null;
-    const parsedNotes = notes.trim() ? notes.trim() : null;
-    const valid = validateCompleteSet(weight, reps);
-
-    if (set.completed) {
-      if (!valid.ok) {
-        setLocalError(null);
-        onComplete({ ...set, reps: parsedReps, weightKg: parsedWeight });
-        return;
-      }
-      if (
-        parsedReps !== set.reps ||
-        parsedWeight !== set.weightKg ||
-        parsedRpe !== set.rpe ||
-        parsedNotes !== set.notes
-      ) {
-        onPatch(set.id, {
-          reps: parsedReps,
-          weightKg: parsedWeight,
-          rpe: parsedRpe,
-          notes: parsedNotes,
-        });
-      }
-      return;
-    }
-
-    if (valid.ok) {
-      setLocalError(null);
-      onComplete({
-        ...set,
-        weightKg: valid.weightKg,
-        reps: valid.reps,
-        rpe: parsedRpe,
-        notes: parsedNotes,
-      });
-      return;
-    }
-
-    onPatch(set.id, {
-      reps: parsedReps,
-      weightKg: parsedWeight,
-      rpe: parsedRpe,
-      notes: parsedNotes,
-    });
-    if (reps.trim() !== "" || weight.trim() !== "") {
-      setLocalError(valid.error);
-    } else {
-      setLocalError(null);
-    }
-  };
-
-  const handleRowBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-    const next = e.relatedTarget as Node | null;
-    if (next && rowRef.current?.contains(next)) return;
-    flushRow();
-  };
-
-  return (
-    <div ref={rowRef} className="space-y-0.5 set-row-enter" onBlurCapture={handleRowBlur}>
-      <div
-        className={cn(
-          "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,1.2fr)] gap-1.5 items-center rounded-lg px-1 py-0.5 min-h-10",
-          set.completed
-            ? "bg-emerald-50 border border-emerald-200 set-complete-flash dark:bg-emerald-500/12 dark:border-emerald-500/25"
-            : "bg-zinc-50 border border-zinc-200 dark:bg-zinc-800/40 dark:border-transparent",
-          set.saveState === "error" && "border-amber-400 dark:border-amber-500/40"
-        )}
-      >
-        <button
-          type="button"
-          className={cn(
-            "flex min-h-10 min-w-7 items-center justify-center text-xs font-bold tabular-nums rounded-md",
-            set.completed
-              ? "text-emerald-700 dark:text-emerald-300"
-              : "text-zinc-500 dark:text-zinc-400"
-          )}
-          onClick={() => {
-            if (!set.completed) return;
-            onComplete({ ...set });
-          }}
-          aria-label={set.completed ? "Satz wieder öffnen" : `Satz ${index + 1}`}
-        >
-          {index + 1}
-        </button>
-        <div className="flex items-center min-w-0">
-          <Input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            placeholder="Wdh"
-            aria-label="Wiederholungen"
-            className="h-10 min-w-0 flex-1 text-base text-center rounded-lg tabular-nums keyboard-stable-input appearance-none border-zinc-200 bg-white text-zinc-900 focus-visible:ring-accent/50 dark:border-white/10 dark:bg-black/40 dark:text-white"
-            value={reps}
-            onFocus={keepRowVisible}
-            onChange={(e) => {
-              const next = sanitizeRepsInput(e.target.value);
-              if (next === "" || Number(next) <= 100) setReps(next);
-              setLocalError(null);
-            }}
-          />
-        </div>
-        <div className="flex items-center gap-1 min-w-0">
-          <Input
-            type="text"
-            inputMode="decimal"
-            pattern="[0-9]*[.,]?[0-9]*"
-            placeholder="kg"
-            aria-label="Gewicht in Kilogramm"
-            className="h-10 min-w-0 flex-1 text-base text-center rounded-lg tabular-nums keyboard-stable-input appearance-none border-zinc-200 bg-white text-zinc-900 focus-visible:ring-accent/50 dark:border-white/10 dark:bg-black/40 dark:text-white"
-            value={weight}
-            onFocus={keepRowVisible}
-            onChange={(e) => {
-              setWeight(sanitizeWeightInput(e.target.value));
-              setLocalError(null);
-            }}
-          />
-          <span className="text-[9px] font-bold text-zinc-400 shrink-0 w-5 tracking-wide">
-            KG
-          </span>
-        </div>
-      </div>
-      {(localError || set.saveState === "error" || canDelete) && (
-        <div className="flex items-center justify-between px-1">
-          {localError ? (
-            <span className="text-[11px] font-medium text-amber-300 px-1">{localError}</span>
-          ) : set.saveState === "error" ? (
-            <button
-              type="button"
-              className="text-[11px] font-medium text-amber-300 min-h-11 px-1"
-              onClick={() =>
-                onRetry({
-                  ...set,
-                  weightKg: parseWeightKg(weight) ?? set.weightKg,
-                  reps: parseReps(reps) ?? set.reps,
-                })
-              }
-            >
-              Sync fehlgeschlagen · Erneut versuchen
-            </button>
-          ) : (
-            <span />
-          )}
-          {canDelete && (
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-11 w-11 rounded-xl"
-              onClick={() => onDelete(set.id)}
-              aria-label="Satz entfernen"
-            >
-              <Trash2 className="h-4 w-4 text-zinc-500" />
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 px-1 pt-1">
-        <Input
-          type="text"
-          inputMode="decimal"
-          placeholder="RPE"
-          aria-label="RPE"
-          className="h-10 text-center rounded-lg"
-          value={rpe}
-          onFocus={keepRowVisible}
-          onChange={(e) => setRpe(e.target.value.replace(/[^\d.,]/g, "").slice(0, 4))}
-        />
-        <Input
-          type="text"
-          placeholder="Notiz"
-          aria-label="Satznotiz"
-          className="h-10 rounded-lg"
-          value={notes}
-          onFocus={keepRowVisible}
-          onChange={(e) => setNotes(e.target.value.slice(0, 200))}
-        />
-      </div>
-    </div>
-  );
-});
 
 const LiveElapsedClock = memo(function LiveElapsedClock({
   startedAt,
@@ -450,6 +217,7 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [session, setSession] = useState<SessionData | null>(null);
   const [previousByExercise, setPreviousByExercise] = useState<Record<string, SetRow[]>>({});
+  const [unit, setUnit] = useState<"kg" | "lb">("kg");
   const [rest, setRest] = useState<LiveRestState>(() => emptyRest());
   const [dialog, setDialog] = useState<"finish" | "leave" | null>(null);
   const [savingFinish, setSavingFinish] = useState(false);
@@ -578,9 +346,32 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
       name: sets[0]?.exerciseName ?? key,
       exerciseLibraryId: sets[0]?.exerciseLibraryId ?? null,
       muscleGroup: sets[0]?.exercise?.muscleGroup ?? null,
+      equipment: sets[0]?.exercise?.equipment ?? null,
       sets: sets.sort((a, b) => a.setNumber - b.setNumber),
     }));
   }, [session]);
+
+  const moveExercise = (key: string, direction: -1 | 1) => {
+    setSession((current) => {
+      if (!current) return current;
+      const keys: string[] = [];
+      for (const set of current.sets) {
+        const setKey = set.exerciseLibraryId ?? set.exerciseName;
+        if (!keys.includes(setKey)) keys.push(setKey);
+      }
+      const index = keys.indexOf(key);
+      const swap = index + direction;
+      if (index < 0 || swap < 0 || swap >= keys.length) return current;
+      const nextKeys = [...keys];
+      const currentKey = nextKeys[index]!;
+      nextKeys[index] = nextKeys[swap]!;
+      nextKeys[swap] = currentKey;
+      const sets = nextKeys.flatMap((setKey) =>
+        current.sets.filter((set) => (set.exerciseLibraryId ?? set.exerciseName) === setKey)
+      );
+      return { ...current, sets };
+    });
+  };
 
   const completedSets = session?.sets.filter((s) => s.completed).length ?? 0;
   const totalSets = session?.sets.length ?? 0;
@@ -588,7 +379,10 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   const totalVolume = useMemo(
     () =>
       session?.sets.reduce(
-        (acc, s) => (s.completed ? acc + (s.weightKg ?? 0) * (s.reps ?? 0) : acc),
+        (acc, s) =>
+          s.completed && s.setKind !== "WARMUP"
+            ? acc + (s.weightKg ?? 0) * (s.reps ?? 0)
+            : acc,
         0
       ) ?? 0,
     [session]
@@ -688,7 +482,7 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
   const completeSet = useCallback(
     (row: SetRow) => {
       if (inflight.current.has(row.id)) return;
-      const nextCompleted = !row.completed;
+      const nextCompleted = row.completed;
       void patchSet(
         row.id,
         {
@@ -697,6 +491,7 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
           reps: row.reps,
           rpe: row.rpe,
           notes: row.notes,
+          setKind: row.setKind,
         },
         true
       );
@@ -933,7 +728,14 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
             </h1>
             <LiveElapsedClock startedAt={session.startedAt} />
           </div>
-          <div className="w-[4.75rem] shrink-0" aria-hidden />
+          <button
+            type="button"
+            className="h-11 min-w-[4.75rem] rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200"
+            onClick={() => setUnit((current) => (current === "kg" ? "lb" : "kg"))}
+            aria-label="Einheit wechseln"
+          >
+            {unit}
+          </button>
         </div>
         <div className="mt-1.5 px-1">
           <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 tabular-nums">
@@ -993,10 +795,13 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
       )}
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-4 space-y-4 lg:space-y-0">
-      {grouped.map(({ key, name, exerciseLibraryId, muscleGroup, sets }) => {
+      {grouped.map(({ key, name, exerciseLibraryId, muscleGroup, equipment, sets }, groupIndex) => {
         const history = previousByExercise[key] ?? [];
         const lastLine = formatLastPerformance(history);
-        const newPr = isNewWeightPr(sets, history);
+        const newPr = isNewWeightPr(
+          sets.filter((set) => set.setKind !== "WARMUP"),
+          history.filter((set) => set.setKind !== "WARMUP")
+        );
 
         return (
           <div key={key} className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm dark:border-white/[0.08] dark:bg-zinc-900/60 dark:shadow-none">
@@ -1019,16 +824,36 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
                     <p className="text-xs text-zinc-500 mt-0.5">{muscleGroup}</p>
                   )}
                 </div>
-                <button
-                  type="button"
-                  className="shrink-0 text-xs text-cyan-700 dark:text-cyan-300 min-h-11 px-2"
-                  onClick={() => {
-                    setReplaceFrom({ exerciseLibraryId, exerciseName: name });
-                    setPickerOpen(true);
-                  }}
-                >
-                  Tauschen
-                </button>
+                <div className="flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-xs text-zinc-600 disabled:opacity-30 dark:text-zinc-300"
+                    disabled={groupIndex === 0}
+                    aria-label="Übung nach oben"
+                    onClick={() => moveExercise(key, -1)}
+                  >
+                    Hoch
+                  </button>
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-xs text-zinc-600 disabled:opacity-30 dark:text-zinc-300"
+                    disabled={groupIndex === grouped.length - 1}
+                    aria-label="Übung nach unten"
+                    onClick={() => moveExercise(key, 1)}
+                  >
+                    Runter
+                  </button>
+                  <button
+                    type="button"
+                    className="shrink-0 text-xs text-cyan-700 dark:text-cyan-300 min-h-11 px-2"
+                    onClick={() => {
+                      setReplaceFrom({ exerciseLibraryId, exerciseName: name });
+                      setPickerOpen(true);
+                    }}
+                  >
+                    Tauschen
+                  </button>
+                </div>
                 {newPr && (
                   <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
                     New PR
@@ -1046,35 +871,46 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
               )}
             </div>
             <div className="p-3 space-y-1">
-              <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.1fr)_2.75rem] gap-2 text-[10px] uppercase tracking-wide text-zinc-500 px-1.5">
+              <div className="grid grid-cols-[2rem_minmax(3.2rem,0.8fr)_minmax(0,1fr)_minmax(0,0.8fr)_2.75rem] gap-1 px-1.5 text-[10px] uppercase tracking-wide text-zinc-500">
                 <span>Set</span>
-                <span>Reps</span>
-                <span>KG</span>
+                <span>Letztes</span>
+                <span>{unit}</span>
+                <span>Wdh</span>
                 <span className="text-center">✓</span>
               </div>
-              {sets.map((set, index) => (
-                <LiveSetRow
-                  key={set.id}
-                  set={set}
-                  index={index}
-                  canDelete={sets.length > 1}
-                  onPatch={patchSet}
-                  onComplete={completeSet}
-                  onDelete={deleteSet}
-                  onRetry={(row) =>
-                    void patchSet(
-                      row.id,
-                      {
-                        completed: row.completed,
-                        weightKg: row.weightKg,
-                        reps: row.reps,
-                        rpe: row.rpe,
-                      },
-                      true
-                    )
-                  }
-                />
-              ))}
+              {sets.map((set, index) => {
+                const previous =
+                  history.find((row) => row.setNumber === set.setNumber) ??
+                  history[index] ??
+                  null;
+                return (
+                  <LiveSetRow
+                    key={set.id}
+                    set={set}
+                    index={index}
+                    previous={previous}
+                    unit={unit}
+                    bodyweight={equipment === "BODYWEIGHT"}
+                    canDelete={sets.length > 1}
+                    onPatch={(setId, data) => void patchSet(setId, data)}
+                    onComplete={(row) => completeSet({ ...set, ...row })}
+                    onDelete={deleteSet}
+                    onRetry={(row) =>
+                      void patchSet(
+                        row.id,
+                        {
+                          completed: row.completed,
+                          weightKg: row.weightKg,
+                          reps: row.reps,
+                          rpe: row.rpe,
+                          setKind: row.setKind,
+                        },
+                        true
+                      )
+                    }
+                  />
+                );
+              })}
               <Button
                 variant="outline"
                 className="w-full h-11 mt-1 rounded-xl border-dashed border-zinc-300 dark:border-zinc-700"

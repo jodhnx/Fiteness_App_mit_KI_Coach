@@ -310,6 +310,7 @@ model WorkoutSet {
   durationSec       Int?
   rpe               Float?
   restSeconds       Int?
+  setKind           String           @default("WORKING")
   completed         Boolean          @default(false)
   notes             String?
   exercise          ExerciseLibrary? @relation(fields: [exerciseLibraryId], references: [id])

@@ -5,12 +5,22 @@ export function setVolume(reps: number | null, weightKg: number | null): number 
 }
 
 /** Volume from actually completed sets only — incomplete rows never count. */
+export function isWorkingSet(setKind?: string | null): boolean {
+  return setKind !== "WARMUP";
+}
+
 export function sessionCompletedVolume(
-  sets: { completed?: boolean | null; reps?: number | null; weightKg?: number | null }[]
+  sets: {
+    completed?: boolean | null;
+    reps?: number | null;
+    weightKg?: number | null;
+    setKind?: string | null;
+  }[]
 ): number {
   let total = 0;
   for (const s of sets) {
     if (s.completed !== true) continue;
+    if (!isWorkingSet(s.setKind)) continue;
     total += setVolume(s.reps ?? null, s.weightKg ?? null);
   }
   return total;
@@ -43,6 +53,7 @@ export type SetInput = {
   reps?: number | null;
   weightKg?: number | null;
   completed?: boolean;
+  setKind?: string | null;
 };
 
 export type ExistingPR = {
@@ -62,7 +73,7 @@ export function computePRUpdates(
   exerciseLibraryId: string;
 }[] {
   const byExercise = new Map<string, SetInput[]>();
-  for (const s of sets.filter((x) => x.completed === true)) {
+  for (const s of sets.filter((x) => x.completed === true && isWorkingSet(x.setKind))) {
     const key = s.exerciseLibraryId ?? s.exerciseName;
     if (!byExercise.has(key)) byExercise.set(key, []);
     byExercise.get(key)!.push(s);
