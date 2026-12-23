@@ -1,6 +1,7 @@
 import type { MealType, NutritionGoal, Profile } from "@prisma/client";
 import { MEAL_TYPE_LABELS, TRACK_MEAL_ORDER } from "@/lib/meal-types";
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId, updateProfileByUserId } from "@/lib/profile-db";
 import { macrosForQuantity, sumMacros, roundMacros, type MacroTotals } from "@/lib/food-macros";
 import {
   nutritionTargetsFromProfile,
@@ -144,7 +145,7 @@ export async function loadNutritionDashboard(
   let calorieContext: CaloriePlanContext = {};
   try {
     [profile, calorieContext] = await Promise.all([
-      prisma.profile.findUnique({ where: { userId } }),
+      findProfileByUserId(userId),
       loadCaloriePlanContext(userId),
     ]);
   } catch (e) {
@@ -390,7 +391,7 @@ export async function loadNutritionInsights(userId: string) {
       select: { date: true, weightKg: true },
       orderBy: { date: "asc" },
     }),
-    prisma.profile.findUnique({ where: { userId } }),
+    findProfileByUserId(userId),
   ]);
 
   const calByDay = new Map<string, number>();
@@ -420,18 +421,15 @@ export async function applyNutritionGoal(
   userId: string,
   nutritionGoal: NutritionGoal
 ) {
-  const profile = await prisma.profile.findUnique({ where: { userId } });
+  const profile = await findProfileByUserId(userId);
   if (!profile) return null;
 
-  await prisma.profile.update({
-    where: { userId },
-    data: {
-      nutritionGoal,
-      trainingGoal: trainingGoalFromNutritionGoal(nutritionGoal),
-    },
+  await updateProfileByUserId(userId, {
+    nutritionGoal,
+    trainingGoal: trainingGoalFromNutritionGoal(nutritionGoal),
   });
 
-  const updated = await prisma.profile.findUnique({ where: { userId } });
+  const updated = await findProfileByUserId(userId);
   if (!updated) return null;
 
   const synced = await syncProfileTargetsToDb(userId, updated);

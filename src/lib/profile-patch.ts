@@ -32,6 +32,7 @@ export const PROFILE_PATCH_KEYS = [
   "weeklyWeightChangeKg",
   "adaptiveCalories",
   "manualCalorieTarget",
+  "fiberTargetG",
 ] as const;
 
 export type ProfilePatchKey = (typeof PROFILE_PATCH_KEYS)[number];

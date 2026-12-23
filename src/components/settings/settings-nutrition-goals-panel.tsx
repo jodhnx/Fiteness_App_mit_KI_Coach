@@ -21,6 +21,7 @@ type ProfilePayload = {
     activityLevel?: ActivityLevel | null;
     calorieMode?: string | null;
     adaptiveCalories?: boolean | null;
+    manualCalorieTarget?: boolean | null;
     weightKg?: number | null;
     heightCm?: number | null;
     age?: number | null;
@@ -37,10 +38,15 @@ type ProfilePayload = {
     fatTargetG?: number;
     fiberTargetG?: number;
   } | null;
+  error?: string;
 };
+
+type LoadState = "loading" | "ready" | "error";
 
 export function SettingsNutritionGoalsPanel() {
   const [data, setData] = useState<ProfilePayload | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [draftGoal, setDraftGoal] = useState<NutritionGoal | null>(null);
   const [savingGoal, setSavingGoal] = useState(false);
   const [savedGoal, setSavedGoal] = useState(false);
@@ -53,12 +59,42 @@ export function SettingsNutritionGoalsPanel() {
   } | null>(null);
 
   async function reload() {
-    const [profileRes, adaptiveRes] = await Promise.all([
-      fetch("/api/profile", { credentials: "include" }),
-      fetch("/api/nutrition/adaptive", { credentials: "include" }),
-    ]);
-    setData(await profileRes.json());
-    if (adaptiveRes.ok) setSuggestion(await adaptiveRes.json());
+    setLoadState((prev) => (prev === "ready" ? prev : "loading"));
+    try {
+      const profileRes = await fetch("/api/profile", { credentials: "include" });
+      let body: ProfilePayload = {};
+      try {
+        body = (await profileRes.json()) as ProfilePayload;
+      } catch {
+        body = {};
+      }
+      if (!profileRes.ok) {
+        setData(null);
+        setLoadState("error");
+        setLoadError(
+          profileRes.status >= 500
+            ? "Kalorienziel konnte nicht geladen werden. Bitte erneut versuchen."
+            : body.error ?? "Kalorienziel konnte nicht geladen werden."
+        );
+        return;
+      }
+      setData(body);
+      setLoadError(null);
+      setLoadState("ready");
+    } catch {
+      setData(null);
+      setLoadState("error");
+      setLoadError("Netzwerkfehler. Kalorienziel konnte nicht geladen werden.");
+      return;
+    }
+
+    try {
+      const adaptiveRes = await fetch("/api/nutrition/adaptive", { credentials: "include" });
+      if (adaptiveRes.ok) setSuggestion(await adaptiveRes.json());
+      else setSuggestion(null);
+    } catch {
+      setSuggestion(null);
+    }
   }
 
   useEffect(() => {
@@ -67,7 +103,8 @@ export function SettingsNutritionGoalsPanel() {
 
   const profile = data?.profile;
   const calc = data?.calculations;
-  const target = profile?.calorieTarget ?? calc?.calorieTarget ?? null;
+  const storedTarget = profile?.calorieTarget ?? null;
+  const target = storedTarget ?? calc?.calorieTarget ?? null;
   const tdee = calc?.tdee ?? null;
   const bmr = calc?.bmr ?? null;
   const adjustment = target != null && tdee != null ? target - tdee : null;
@@ -104,6 +141,40 @@ export function SettingsNutritionGoalsPanel() {
     await reload();
   }
 
+  function confirmManualReplace(): boolean {
+    if (!profile?.manualCalorieTarget) return true;
+    return window.confirm(
+      "Dein Kalorienziel wurde manuell festgelegt. Soll es durch die automatische Berechnung ersetzt werden?"
+    );
+  }
+
+  if (loadState === "loading") {
+    return (
+      <section className="space-y-4">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+          <p className="text-xs text-zinc-500">Mein Kalorienziel</p>
+          <p className="mt-1 text-sm text-zinc-500">Kalorienziel wird geladen …</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (loadState === "error") {
+    return (
+      <section className="space-y-4">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+          <p className="text-xs text-zinc-500">Mein Kalorienziel</p>
+          <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-200">
+            {loadError ?? "Kalorienziel konnte nicht geladen werden."}
+          </p>
+          <Button className="mt-4 h-11 rounded-xl" onClick={() => void reload()}>
+            Erneut laden
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-4">
       <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
@@ -117,7 +188,7 @@ export function SettingsNutritionGoalsPanel() {
           <div className="flex justify-between"><dt>Erhaltungsbedarf</dt><dd>{tdee != null ? `${tdee.toLocaleString("de-DE")} kcal` : "—"}</dd></div>
           <div className="flex justify-between"><dt>Zielanpassung</dt><dd>{adjustment != null ? `${adjustment > 0 ? "+" : ""}${adjustment} kcal` : "—"}</dd></div>
           <div className="flex justify-between font-semibold"><dt>Tagesziel</dt><dd>{target != null ? `${target} kcal` : "—"}</dd></div>
-          <div className="flex justify-between"><dt>Ernährungsziel</dt><dd>{profile?.nutritionGoal ?? "—"}</dd></div>
+          <div className="flex justify-between"><dt>Ernährungsziel</dt><dd>{profile?.nutritionGoal ? NUTRITION_GOAL_LABELS[profile.nutritionGoal as NutritionGoal] ?? profile.nutritionGoal : "—"}</dd></div>
           <div className="flex justify-between"><dt>Aktivitätsniveau</dt><dd>{activity ? ACTIVITY_LABELS[activity] : "—"}</dd></div>
           <div className="flex justify-between"><dt>Berechnungsmodus</dt><dd>{profile?.calorieMode === "DYNAMIC" ? "Dynamisch" : "Fest"}</dd></div>
           <div className="flex justify-between"><dt>Automatische Analyse</dt><dd>{profile?.adaptiveCalories === false ? "Aus" : "Aktiviert"}</dd></div>
@@ -143,7 +214,16 @@ export function SettingsNutritionGoalsPanel() {
         <Link href="/settings?view=konto"><Button variant="secondary" className="h-11 w-full rounded-xl">Makronährstoffe anpassen</Button></Link>
         <Link href="/settings?view=konto"><Button variant="secondary" className="h-11 w-full rounded-xl">Kalorien manuell festlegen</Button></Link>
         <Button variant="secondary" className="h-11 rounded-xl" onClick={() => toast.message(`BMR ${bmr ?? "—"} · TDEE ${tdee ?? "—"} · Ziel ${target ?? "—"}`)}>Berechnung anzeigen</Button>
-        <Button variant="secondary" className="h-11 rounded-xl" onClick={() => void patch({ manualCalorieTarget: false })}>Neu berechnen</Button>
+        <Button
+          variant="secondary"
+          className="h-11 rounded-xl"
+          onClick={() => {
+            if (!confirmManualReplace()) return;
+            void patch({ manualCalorieTarget: false });
+          }}
+        >
+          Neu berechnen
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -178,19 +258,23 @@ export function SettingsNutritionGoalsPanel() {
               </button>
             ))}
           </div>
-          {preview && target != null && (
+          {preview && (
             <div className="space-y-1 text-sm">
-              <p>{target.toLocaleString("de-DE")} kcal → {preview.calories.toLocaleString("de-DE")} kcal</p>
+              <p>{(target ?? preview.calories).toLocaleString("de-DE")} kcal → {preview.calories.toLocaleString("de-DE")} kcal</p>
               <p>Protein {profile?.proteinTargetG ?? "—"} g → {preview.protein} g</p>
               <p>Kohlenhydrate {profile?.carbsTargetG ?? "—"} g → {preview.carbs} g</p>
               <p>Fett {profile?.fatTargetG ?? "—"} g → {preview.fat} g</p>
             </div>
+          )}
+          {!preview && (
+            <p className="text-sm text-zinc-500">Für die Vorschau fehlen Profildaten wie Alter, Gewicht, Größe, Geschlecht oder Aktivität.</p>
           )}
           <Button
             className="h-11 w-full rounded-xl"
             disabled={savingGoal || !preview}
             onClick={() => {
               if (!draftGoal || savingGoal) return;
+              if (!confirmManualReplace()) return;
               setSavingGoal(true);
               setSavedGoal(false);
               void fetch("/api/profile", {

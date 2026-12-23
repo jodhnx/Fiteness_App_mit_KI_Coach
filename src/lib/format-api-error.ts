@@ -52,11 +52,11 @@ export function formatApiErrorMessage(error: unknown): string {
       case "P2021":
       case "P2022":
         console.error(
-          "[api] schema mismatch — NutritionPlan tables/columns missing. Run: npx tsx scripts/ensure-nutrition-plan-schema.ts",
+          "[api] schema mismatch — table or column missing",
           error.code,
           error.meta
         );
-        return "Ernährungspläne sind noch nicht vollständig eingerichtet. Bitte später erneut versuchen.";
+        return "Daten vorübergehend nicht verfügbar. Bitte erneut versuchen.";
       case "P2002":
         return "Dieser Eintrag existiert bereits.";
       case "P2003":

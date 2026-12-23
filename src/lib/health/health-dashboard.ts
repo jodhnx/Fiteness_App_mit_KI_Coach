@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId } from "@/lib/profile-db";
 import { startOfDay, subDays } from "date-fns";
 import { loadHealthDashboard } from "@/lib/activity-health";
 import { loadNutritionDashboard } from "@/lib/nutrition-service";
@@ -118,7 +119,7 @@ export async function loadExtendedHealthDashboard(
     await Promise.all([
       loadHealthDashboard(userId).catch(() => null),
       loadNutritionDashboard(userId, today).catch(() => null),
-      prisma.profile.findUnique({ where: { userId } }),
+      findProfileByUserId(userId),
       prisma.wearableConnection.findMany({ where: { userId } }).catch(() => []),
       prisma.dailyHealthMetric
         .findUnique({ where: { userId_date: { userId, date: today } } })

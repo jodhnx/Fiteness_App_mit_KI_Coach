@@ -1,70 +1,27 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { dbQuery } from "@/lib/prisma";
-import type { Profile } from "@prisma/client";
 import { settingsSchema, validationErrorMessage } from "@/lib/validations";
-import { trainingGoalFromNutritionGoal } from "@/lib/nutrition";
-import { profileToMetricsInput } from "@/lib/profile-calculations";
 import { readStoredProfileTargets } from "@/lib/profile-targets-sync";
-import { computeProfileTargets, type CaloriePlanContext } from "@/lib/calorie-target";
+import { computeProfileTargets } from "@/lib/calorie-target";
 import { loadCaloriePlanContext } from "@/lib/calorie-health-context";
 import { revalidateTag } from "next/cache";
-import {
-  applySmartGoalsToProfilePatch,
-  shouldRecalculateCalories,
-  smartGoalCaloriePreview,
-} from "@/lib/smart-goals";
+import { smartGoalCaloriePreview } from "@/lib/smart-goals";
 import { buildProfileUpsertData } from "@/lib/profile-patch";
 import { startOfDay, isValid } from "date-fns";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { formatApiErrorMessage } from "@/lib/format-api-error";
-import { isSchemaMismatchError } from "@/lib/prisma-errors";
-import { sanitizeCalorieTarget } from "@/lib/daily-kcal";
+import {
+  isProfileSchemaError,
+  findProfileByUserId,
+  upsertProfileByUserId,
+} from "@/lib/profile-db";
+import { mergeProfile } from "@/lib/profile-merge";
 
 function logProfile(step: string, detail?: Record<string, unknown>) {
   if (process.env.NODE_ENV === "development" || process.env.DEBUG_PROFILE === "1") {
     console.log("[api/profile]", step, detail ?? "");
   }
-}
-
-function mergeProfile(
-  existing: Profile | null,
-  patch: Record<string, unknown>,
-  calorieContext?: CaloriePlanContext
-): Record<string, unknown> {
-  const withSmart = applySmartGoalsToProfilePatch(existing, patch);
-  const mergedSmart = { ...(existing ?? {}), ...withSmart } as Profile;
-  const input = profileToMetricsInput(mergedSmart);
-  if (!input) return mergedSmart;
-
-  const manual =
-    patch.manualCalorieTarget === true ||
-    (existing as Profile & { manualCalorieTarget?: boolean } | null)?.manualCalorieTarget === true;
-  const computed = computeProfileTargets(mergedSmart, calorieContext);
-
-  if (!computed) return mergedSmart;
-
-  const keepManual =
-    manual &&
-    patch.manualCalorieTarget !== false &&
-    (patch.calorieTarget != null || existing?.calorieTarget != null);
-
-  return {
-    ...mergedSmart,
-    trainingGoal:
-      mergedSmart.trainingGoal ?? trainingGoalFromNutritionGoal(input.nutritionGoal),
-    nutritionGoal: input.nutritionGoal,
-    calorieTarget: keepManual
-      ? (sanitizeCalorieTarget(patch.calorieTarget ?? existing?.calorieTarget) ?? computed.calorieTarget)
-      : computed.calorieTarget,
-    manualCalorieTarget: keepManual,
-    proteinTargetG:
-      manual && patch.proteinTargetG != null ? patch.proteinTargetG : computed.proteinTargetG,
-    carbsTargetG:
-      manual && patch.carbsTargetG != null ? patch.carbsTargetG : computed.carbsTargetG,
-    fatTargetG: manual && patch.fatTargetG != null ? patch.fatTargetG : computed.fatTargetG,
-    bmi: computed.bmi,
-  };
 }
 
 export async function GET() {
@@ -75,9 +32,7 @@ export async function GET() {
     logProfile("GET start", { userId: session.user.id });
 
     const [profile, user, calorieContext] = await Promise.all([
-      dbQuery("profile.get", (db) =>
-        db.profile.findUnique({ where: { userId: session.user.id } })
-      ),
+      dbQuery("profile.get", (db) => findProfileByUserId(session.user.id, db)),
       dbQuery("user.get", (db) =>
         db.user.findUnique({
           where: { id: session.user.id },
@@ -104,6 +59,7 @@ export async function GET() {
           proteinTargetG: stored?.proteinTargetG ?? computed.proteinTargetG,
           carbsTargetG: stored?.carbsTargetG ?? computed.carbsTargetG,
           fatTargetG: stored?.fatTargetG ?? computed.fatTargetG,
+          fiberTargetG: stored?.fiberTargetG ?? computed.fiberTargetG,
         }
       : stored;
 
@@ -153,7 +109,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     const existing = await dbQuery("profile.findExisting", (db) =>
-      db.profile.findUnique({ where: { userId } })
+      findProfileByUserId(userId, db)
     );
 
     const raw: Record<string, unknown> = {
@@ -175,11 +131,7 @@ export async function PATCH(req: NextRequest) {
     const { create, update } = buildProfileUpsertData(userId, merged);
 
     const profile = await dbQuery("profile.upsert", (db) =>
-      db.profile.upsert({
-        where: { userId },
-        create: create as Parameters<typeof db.profile.upsert>[0]["create"],
-        update: update as Parameters<typeof db.profile.upsert>[0]["update"],
-      })
+      upsertProfileByUserId(userId, create, update, db)
     );
 
     logProfile("PATCH prisma upsert ok", {
@@ -209,6 +161,7 @@ export async function PATCH(req: NextRequest) {
           proteinTargetG: storedAfterPatch?.proteinTargetG ?? computedAfterPatch.proteinTargetG,
           carbsTargetG: storedAfterPatch?.carbsTargetG ?? computedAfterPatch.carbsTargetG,
           fatTargetG: storedAfterPatch?.fatTargetG ?? computedAfterPatch.fatTargetG,
+          fiberTargetG: storedAfterPatch?.fiberTargetG ?? computedAfterPatch.fiberTargetG,
         }
       : storedAfterPatch;
 
@@ -225,7 +178,7 @@ export async function PATCH(req: NextRequest) {
       ms: Date.now() - started,
       message: e instanceof Error ? e.message : String(e),
     });
-    if (isSchemaMismatchError(e)) {
+    if (isProfileSchemaError(e)) {
       console.error("[api/profile] schema mismatch", e);
       return jsonError(formatApiErrorMessage(e), 503);
     }

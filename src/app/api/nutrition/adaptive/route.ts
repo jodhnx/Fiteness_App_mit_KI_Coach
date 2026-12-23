@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId, updateProfileByUserId } from "@/lib/profile-db";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { suggestAdaptiveCalories } from "@/lib/adaptive-calories";
 import { subDays, startOfDay, format } from "date-fns";
@@ -10,7 +11,7 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
     const userId = session.user.id;
-    const profile = await prisma.profile.findUnique({ where: { userId } });
+    const profile = await findProfileByUserId(userId);
     if (!profile?.calorieTarget) return jsonError("Kein Kalorienziel", 400);
     if (profile.adaptiveCalories === false) {
       return jsonOk({ ready: false, reason: "Automatische Analyse ist deaktiviert." });
@@ -84,9 +85,9 @@ export async function POST(req: NextRequest) {
     if (!Number.isFinite(next) || next < 1200 || next > 5500) {
       return jsonError("Ungültiges Ziel", 400);
     }
-    await prisma.profile.update({
-      where: { userId: session.user.id },
-      data: { calorieTarget: Math.round(next), manualCalorieTarget: true },
+    await updateProfileByUserId(session.user.id, {
+      calorieTarget: Math.round(next),
+      manualCalorieTarget: true,
     });
     return jsonOk({ accepted: true, calorieTarget: Math.round(next) });
   } catch (e) {

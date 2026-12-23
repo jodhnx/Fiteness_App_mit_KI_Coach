@@ -4,6 +4,7 @@
 
 import type { MealType, NutritionPlanStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId } from "@/lib/profile-db";
 import { nutritionTargetsFromProfile } from "@/lib/calorie-target";
 import { macrosForQuantity, roundMacros, sumMacros, type MacroTotals } from "@/lib/food-macros";
 import { accessibleFoodItemFilter } from "@/lib/food/food-access";
@@ -136,7 +137,7 @@ export function serializePlanDetail(plan: PlanWithTree): PlanDetailDto {
 }
 
 async function resolveUserTargets(userId: string) {
-  const profile = await prisma.profile.findUnique({ where: { userId } });
+  const profile = await findProfileByUserId(userId);
   const targets = nutritionTargetsFromProfile(profile);
   return {
     targetCalories: targets.calories > 0 ? Math.round(targets.calories) : null,

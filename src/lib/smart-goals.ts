@@ -30,7 +30,6 @@ const RECALC_TRIGGER_KEYS = [
   "trainingGoal",
   "caloriePace",
   "weeklyWeightChangeKg",
-  "calorieMode",
   "heightCm",
   "age",
   "gender",

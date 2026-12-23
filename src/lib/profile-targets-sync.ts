@@ -1,5 +1,5 @@
 import type { Profile } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { findProfileByUserId, updateProfileByUserId } from "@/lib/profile-db";
 import {
   computeProfileTargets,
   type CaloriePlanContext,
@@ -65,23 +65,20 @@ export async function syncProfileTargetsToDb(
   context?: CaloriePlanContext
 ): Promise<{ profile: Profile; calculations: CalculatedTargets } | null> {
   const existing =
-    profile ?? (await prisma.profile.findUnique({ where: { userId } }));
+    profile ?? (await findProfileByUserId(userId));
   if (!existing) return null;
 
   const calorieContext = context ?? (await loadCaloriePlanContext(userId));
   const computed = computeProfileTargets(existing, calorieContext);
   if (!computed) return null;
 
-  const updated = await prisma.profile.update({
-    where: { userId },
-    data: {
-      calorieTarget: computed.calorieTarget,
-      proteinTargetG: computed.proteinTargetG,
-      carbsTargetG: computed.carbsTargetG,
-      fatTargetG: computed.fatTargetG,
-      fiberTargetG: computed.fiberTargetG ?? null,
-      bmi: computed.bmi,
-    },
+  const updated = await updateProfileByUserId(userId, {
+    calorieTarget: computed.calorieTarget,
+    proteinTargetG: computed.proteinTargetG,
+    carbsTargetG: computed.carbsTargetG,
+    fatTargetG: computed.fatTargetG,
+    fiberTargetG: computed.fiberTargetG ?? null,
+    bmi: computed.bmi,
   });
 
   return { profile: updated, calculations: computed };

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId } from "@/lib/profile-db";
 import { loadCaloriePlanContext } from "@/lib/calorie-health-context";
 import { readStoredProfileTargets } from "@/lib/profile-targets-sync";
 import { computeProfileTargets } from "@/lib/calorie-target";
@@ -29,7 +30,7 @@ export async function loadProfilePrefetch(
 ): Promise<ProfileServerPrefetch | null> {
   try {
     const [profile, user, calorieContext] = await Promise.all([
-      prisma.profile.findUnique({ where: { userId } }),
+      findProfileByUserId(userId),
       prisma.user.findUnique({
         where: { id: userId },
         select: {

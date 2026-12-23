@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { findProfileByUserId } from "@/lib/profile-db";
 import { searchLocalFoods } from "@/lib/food/food-database-service";
 import { buildLocalPlan, type PlanBuilderExercise } from "@/lib/local-plan-builder";
 import { prepareCoachText } from "@/lib/coach-engine/normalize";
@@ -205,7 +206,7 @@ export async function resolveCoachTurn(input: {
       text
     )
   ) {
-    const profile = await prisma.profile.findUnique({ where: { userId: input.userId } });
+    const profile = await findProfileByUserId(input.userId);
     if (!profile?.calorieTarget) {
       return { directAnswer: "Für dein Konto ist noch kein berechnetes Kalorienziel gespeichert." };
     }

@@ -1,15 +1,13 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
+import { findProfileByUserId } from "@/lib/profile-db";
 
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
-    const profile = await prisma.profile.findUnique({
-      where: { userId: session.user.id },
-    });
+    const profile = await findProfileByUserId(session.user.id);
     if (
       !profile?.weightKg ||
       !profile.heightCm ||
