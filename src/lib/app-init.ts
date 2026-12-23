@@ -254,7 +254,10 @@ function mergeProfileCacheFromBoot(incoming: ProfileServerPrefetch) {
       ...incoming,
       user: { ...(existing.user ?? {}), ...(incoming.user ?? {}) },
       profile: mergedProfile,
-      calculations: existing.calculations ?? incoming.calculations ?? null,
+      calculations:
+        incoming.calculations?.calorieTarget
+          ? incoming.calculations
+          : existing.calculations ?? incoming.calculations ?? null,
     },
     7 * 24 * 60 * 60_000
   );

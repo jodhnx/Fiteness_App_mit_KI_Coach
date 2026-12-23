@@ -16,6 +16,7 @@ import {
   HOME_COACH_CACHE,
   HOME_INSIGHTS_CACHE,
   HOME_DATA_EVENT,
+  PROFILE_DATA_EVENT,
 } from "@/lib/nutrition-sync";
 import { getCacheOwner, invalidateCache } from "@/lib/client-cache";
 import type { NutritionDashboardPayload } from "@/lib/nutrition-defaults";
@@ -161,26 +162,29 @@ function SettingsPageInner() {
   const formBaselineRef = useRef<string>("");
   const saveSeqRef = useRef(0);
 
-  const cachedProfile = getCached<ProfileApiResponse>(PROFILE_CACHE_KEY, {
-    allowStale: true,
-  });
-  const profileNeedsFullFetch = !(
-    cachedProfile?.profile?.age != null &&
-    cachedProfile?.profile?.heightCm != null &&
-    cachedProfile?.user?.email
-  );
-
   const { data: profileData, loading } = useCachedFetch<ProfileApiResponse>(
     PROFILE_CACHE_KEY,
     "/api/profile",
     180_000,
     8_000,
     {
-      // Boot stub must not block a full profile fetch when fields are missing.
-      revalidateOnMount: profileNeedsFullFetch,
+      revalidateOnMount: true,
       staleRatio: 0.95,
     }
   );
+
+  useEffect(() => {
+    const onProfileUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<ProfileApiResponse>).detail;
+      if (!detail?.profile || editingPersonal) return;
+      const next = applyProfileToForm(detail);
+      setForm(next);
+      formBaselineRef.current = JSON.stringify(next);
+      if (detail.calculations) setPreview(detail.calculations);
+    };
+    window.addEventListener(PROFILE_DATA_EVENT, onProfileUpdated);
+    return () => window.removeEventListener(PROFILE_DATA_EVENT, onProfileUpdated);
+  }, [editingPersonal]);
 
   useEffect(() => {
     if (!profileData) return;

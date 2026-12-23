@@ -141,13 +141,16 @@ export function SettingsNutritionGoalsPanel() {
       return;
     }
     if (payload.calculations?.calorieTarget) {
-      applyCalculatedTargetsToCaches({
-        calorieTarget: payload.calculations.calorieTarget,
-        proteinTargetG: payload.calculations.proteinTargetG ?? 0,
-        carbsTargetG: payload.calculations.carbsTargetG ?? 0,
-        fatTargetG: payload.calculations.fatTargetG ?? 0,
-        fiberTargetG: payload.calculations.fiberTargetG,
-      });
+      applyCalculatedTargetsToCaches(
+        {
+          calorieTarget: payload.calculations.calorieTarget,
+          proteinTargetG: payload.calculations.proteinTargetG ?? 0,
+          carbsTargetG: payload.calculations.carbsTargetG ?? 0,
+          fatTargetG: payload.calculations.fatTargetG ?? 0,
+          fiberTargetG: payload.calculations.fiberTargetG,
+        },
+        payload.profile ?? null
+      );
     }
     toast.success("Ziele aktualisiert");
     await reload();
@@ -300,7 +303,7 @@ export function SettingsNutritionGoalsPanel() {
                     toast.error(body.error ?? "Ziel konnte nicht gespeichert werden");
                     return;
                   }
-                  applyCalculatedTargetsToCaches(body.calculations);
+                  applyCalculatedTargetsToCaches(body.calculations, body.profile ?? null);
                   setSavedGoal(true);
                   toast.success("Dein Kalorienziel wurde aktualisiert.");
                   await reload();

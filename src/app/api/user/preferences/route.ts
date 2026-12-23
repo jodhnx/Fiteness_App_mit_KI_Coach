@@ -26,6 +26,12 @@ const patchSchema = z.object({
   unitPrefs: z.record(z.string(), z.unknown()).optional(),
 });
 
+const THEME_SELECT = {
+  theme: true,
+  uiDensity: true,
+  colorMode: true,
+} as const;
+
 function resolvePrefs(rawTheme: string | null | undefined, rawAccent?: unknown) {
   const parsed = parseStoredTheme(rawTheme);
   const theme = normalizeThemeId(rawTheme);
@@ -33,25 +39,23 @@ function resolvePrefs(rawTheme: string | null | undefined, rawAccent?: unknown) 
   return { theme, accent };
 }
 
+async function readThemeProfile(userId: string) {
+  return prisma.profile.findUnique({
+    where: { userId },
+    select: THEME_SELECT,
+  });
+}
+
 export async function GET() {
   try {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
 
-    let profile = await prisma.profile.findUnique({
-      where: { userId: session.user.id },
-      select: { theme: true, uiDensity: true, colorMode: true, locale: true, unitPrefs: true },
-    }).catch(async () =>
-      prisma.profile.findUnique({
-        where: { userId: session.user.id },
-        select: { theme: true, uiDensity: true, colorMode: true },
-      })
-    );
-
+    let profile = await readThemeProfile(session.user.id);
     if (!profile) {
       profile = await prisma.profile.create({
         data: { userId: session.user.id },
-        select: { theme: true, uiDensity: true, colorMode: true },
+        select: THEME_SELECT,
       });
     }
 
@@ -62,6 +66,20 @@ export async function GET() {
         ? profile.colorMode
         : themeDefaultColorMode(theme);
 
+    let locale: "de" | "en" = "de";
+    let unitPrefs: unknown = null;
+    try {
+      const extras = await prisma.profile.findUnique({
+        where: { userId: session.user.id },
+        select: { locale: true, unitPrefs: true },
+      });
+      locale = extras?.locale === "en" ? "en" : "de";
+      unitPrefs = extras?.unitPrefs ?? null;
+    } catch {
+      locale = "de";
+      unitPrefs = null;
+    }
+
     return jsonOk({
       theme,
       accent,
@@ -69,8 +87,8 @@ export async function GET() {
         ? uiDensity
         : DEFAULT_DENSITY,
       colorMode: colorMode ?? DEFAULT_COLOR_MODE,
-      locale: "locale" in profile && profile.locale === "en" ? "en" : "de",
-      unitPrefs: "unitPrefs" in profile ? profile.unitPrefs ?? null : null,
+      locale,
+      unitPrefs,
     });
   } catch (e) {
     return handleApiError(e);
@@ -92,10 +110,8 @@ export async function PATCH(req: NextRequest) {
       return jsonError("Ungültiger Akzent", 400);
     }
 
-    const existing = await prisma.profile.findUnique({
-      where: { userId: session.user.id },
-      select: { theme: true },
-    });
+    const userId = session.user.id;
+    const existing = await readThemeProfile(userId);
     const current = resolvePrefs(existing?.theme);
 
     const nextAppearance = parsed.data.theme
@@ -118,25 +134,43 @@ export async function PATCH(req: NextRequest) {
       parsed.data.colorMode ??
       (parsed.data.theme ? themeDefaultColorMode(nextAppearance) : undefined);
 
-    const profile = await prisma.profile.upsert({
-      where: { userId: session.user.id },
-      create: {
-        userId: session.user.id,
-        theme: storedTheme,
-        uiDensity: parsed.data.uiDensity ?? DEFAULT_DENSITY,
-        colorMode: colorMode ?? DEFAULT_COLOR_MODE,
-      },
-      update: {
-        ...(themeChanged ? { theme: storedTheme } : {}),
-        ...(parsed.data.uiDensity ? { uiDensity: parsed.data.uiDensity } : {}),
-        ...(colorMode ? { colorMode } : {}),
-        ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
-        ...(parsed.data.unitPrefs
-          ? { unitPrefs: parsed.data.unitPrefs as Prisma.InputJsonValue }
-          : {}),
-      },
-      select: { theme: true, uiDensity: true, colorMode: true, locale: true, unitPrefs: true },
-    });
+    const themeData = {
+      ...(themeChanged ? { theme: storedTheme } : {}),
+      ...(parsed.data.uiDensity ? { uiDensity: parsed.data.uiDensity } : {}),
+      ...(colorMode ? { colorMode } : {}),
+    };
+
+    const profile = existing
+      ? await prisma.profile.update({
+          where: { userId },
+          data: themeData,
+          select: THEME_SELECT,
+        })
+      : await prisma.profile.create({
+          data: {
+            userId,
+            theme: storedTheme,
+            uiDensity: parsed.data.uiDensity ?? DEFAULT_DENSITY,
+            colorMode: colorMode ?? DEFAULT_COLOR_MODE,
+          },
+          select: THEME_SELECT,
+        });
+
+    if (parsed.data.locale || parsed.data.unitPrefs) {
+      try {
+        await prisma.profile.update({
+          where: { userId },
+          data: {
+            ...(parsed.data.locale ? { locale: parsed.data.locale } : {}),
+            ...(parsed.data.unitPrefs
+              ? { unitPrefs: parsed.data.unitPrefs as Prisma.InputJsonValue }
+              : {}),
+          },
+        });
+      } catch {
+        // Locale/units are optional if those columns are not migrated yet.
+      }
+    }
 
     const resolved = resolvePrefs(profile.theme);
     return jsonOk({
@@ -144,8 +178,6 @@ export async function PATCH(req: NextRequest) {
       accent: resolved.accent,
       uiDensity: profile.uiDensity,
       colorMode: profile.colorMode,
-      locale: profile.locale === "en" ? "en" : "de",
-      unitPrefs: profile.unitPrefs ?? null,
     });
   } catch (e) {
     return handleApiError(e);

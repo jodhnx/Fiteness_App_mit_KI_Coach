@@ -56,7 +56,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     applyThemeToDocument(stored.theme, stored.density, stored.colorMode, stored.accent);
 
     let cancelled = false;
-    fetch("/api/user/preferences")
+    fetch("/api/user/preferences", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (cancelled || !d?.theme) return;
@@ -99,6 +99,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     }) => {
       fetch("/api/user/preferences", {
         method: "PATCH",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(next),
       }).catch(() => {});

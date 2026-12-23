@@ -37,6 +37,7 @@ export const PROFILE_CACHE_KEY = "profile-data";
 
 export const NUTRITION_DASHBOARD_EVENT = "nutrition-dashboard-updated";
 export const HOME_DATA_EVENT = "home-data-updated";
+export const PROFILE_DATA_EVENT = "profile-data-updated";
 
 export type NutritionSummaryPayload = {
   nutrition: NutritionDashboardPayload;
