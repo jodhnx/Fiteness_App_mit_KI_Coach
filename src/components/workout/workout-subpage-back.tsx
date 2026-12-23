@@ -56,15 +56,13 @@ export function WorkoutSubpageBack() {
   }
 
   return (
-    <div className="sticky top-0 z-20 -mx-1 mb-2 flex justify-end pt-[max(0.15rem,env(safe-area-inset-top))]">
-      <button
-        type="button"
-        onClick={goBack}
-        aria-label="Zurück"
-        className="flex h-11 w-11 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-zinc-800 shadow-sm active:scale-95 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={goBack}
+      aria-label="Zurück"
+      className="sticky top-0 z-20 mt-[max(0.1rem,env(safe-area-inset-top))] flex h-11 w-11 shrink-0 items-center justify-center text-zinc-800 active:opacity-70 dark:text-zinc-100"
+    >
+      <ArrowLeft className="h-[21px] w-[21px]" />
+    </button>
   );
 }

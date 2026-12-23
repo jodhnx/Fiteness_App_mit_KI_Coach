@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
+import { useCachedFetch } from "@/hooks/use-cached-fetch";
 import { WorkoutNav } from "@/components/workout/workout-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LazyStatChart } from "@/components/charts/lazy-stat-chart";
@@ -13,7 +14,7 @@ export default function ExerciseStatsPage() {
   const params = useParams();
   const id = params.id as string;
   const [range, setRange] = useState<"day" | "week" | "month" | "year" | "all">("month");
-  const [data, setData] = useState<{
+  const { data } = useCachedFetch<{
     exercise: {
       name: string;
       muscleGroup: string;
@@ -35,11 +36,10 @@ export default function ExerciseStatsPage() {
     ratingAvg: number | null;
     ratingCount: number;
     popularity: number;
-  } | null>(null);
-
-  useEffect(() => {
-    fetch(`/api/exercises/${id}/stats?range=${range}`).then((r) => r.json()).then(setData);
-  }, [id, range]);
+  }>(`exercise-stats-${id}-${range}`, `/api/exercises/${id}/stats?range=${range}`, 90_000, 8000, {
+    revalidateOnMount: false,
+    staleRatio: 0.9,
+  });
 
   if (!data?.exercise) {
     return <p className="text-zinc-500 animate-pulse">Lädt...</p>;

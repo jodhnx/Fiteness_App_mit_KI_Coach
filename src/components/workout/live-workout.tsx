@@ -715,11 +715,11 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
         <div className="flex items-center gap-2 min-h-12">
           <button
             type="button"
-            className="h-11 min-w-[3.25rem] rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200"
-            onClick={() => setUnit((current) => (current === "kg" ? "lb" : "kg"))}
-            aria-label="Einheit wechseln"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-zinc-800 dark:text-zinc-100"
+            onClick={() => router.push("/workouts")}
+            aria-label="Zurück"
           >
-            {unit}
+            <ArrowLeft className="h-[21px] w-[21px]" />
           </button>
           <div className="min-w-0 flex-1 text-center px-1">
             <h1 className="text-sm sm:text-base font-semibold text-zinc-900 truncate leading-tight dark:text-white">
@@ -729,11 +729,11 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
           </div>
           <button
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-zinc-800 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
-            onClick={() => router.push("/workouts")}
-            aria-label="Zurück"
+            className="h-11 min-w-[3.25rem] rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-200"
+            onClick={() => setUnit((current) => (current === "kg" ? "lb" : "kg"))}
+            aria-label="Einheit wechseln"
           >
-            <ArrowLeft className="h-5 w-5" />
+            {unit}
           </button>
         </div>
         <div className="mt-1.5 px-1">

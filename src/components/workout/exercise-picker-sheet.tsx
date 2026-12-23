@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X, Search, Star, Clock, Check, Dumbbell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useExerciseLibrarySearch, type LibraryExercise } from "@/hooks/use-exercise-library-search";
@@ -75,7 +75,7 @@ function ExerciseRow({
       disabled={disabled}
       onClick={() => onToggle(ex)}
       className={cn(
-        "w-full flex items-center rounded-2xl px-3 py-3 text-left transition-transform active:scale-[0.98]",
+        "w-full flex items-center rounded-2xl px-3 py-3 text-left [content-visibility:auto] [contain-intrinsic-size:72px]",
         disabled
           ? "opacity-40 bg-zinc-100 dark:bg-zinc-900/40"
           : selected
@@ -85,7 +85,7 @@ function ExerciseRow({
     >
       {ex.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={ex.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover bg-zinc-950 mr-3" />
+        <img src={ex.imageUrl} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-xl object-cover bg-zinc-950 mr-3" />
       ) : (
         <div className="h-12 w-12 shrink-0 rounded-xl bg-zinc-200 dark:bg-zinc-800 mr-3" aria-hidden />
       )}
@@ -128,6 +128,8 @@ export function ExercisePickerSheet({
   const [muscle, setMuscle] = useState("");
   const [equipment, setEquipment] = useState("");
   const [selected, setSelected] = useState<LibraryExercise[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollTopRef = useRef(0);
   const seed = getExercisePickerListsCache() as {
     recent: LibraryExercise[];
     favorites: LibraryExercise[];
@@ -151,7 +153,7 @@ export function ExercisePickerSheet({
   } = useExerciseLibrarySearch(
     search,
     { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 80, enabled: catalogEnabled, debounceMs: 50 }
+    { limit: 80, enabled: catalogEnabled, debounceMs: 150, compact: true }
   );
 
   const loadLists = useCallback(async () => {
@@ -241,6 +243,11 @@ export function ExercisePickerSheet({
         : catalogResults;
   const list = source.filter((ex) => matchesFilters(ex, tab === "all" ? "" : search, muscle, equipment));
   const loading = catalogEnabled ? catalogLoading : false;
+
+  useEffect(() => {
+    if (!open || !listRef.current) return;
+    listRef.current.scrollTop = scrollTopRef.current;
+  }, [open, list.length]);
 
   if (!open) return null;
 
@@ -333,7 +340,13 @@ export function ExercisePickerSheet({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-2 min-h-0 pb-2">
+        <div
+          ref={listRef}
+          className="flex-1 overflow-y-auto space-y-2 min-h-0 pb-2"
+          onScroll={(event) => {
+            scrollTopRef.current = event.currentTarget.scrollTop;
+          }}
+        >
           {loading && list.length === 0 && (
             <p className="text-sm text-zinc-500 text-center py-8">Lädt…</p>
           )}

@@ -14,10 +14,11 @@ const NAV_ROUTES = [
   "/progress",
   "/more",
   "/coach",
+  "/profile",
+  "/settings",
   "/social",
   "/erfolge",
   "/geraete",
-  "/settings",
   "/rezepte",
 ] as const;
 
@@ -54,7 +55,7 @@ export function RoutePrefetcher() {
         }
         warmTrainingCaches();
       });
-    }, 3500);
+    }, 1200);
 
     window.setTimeout(() => {
       idle(() => {

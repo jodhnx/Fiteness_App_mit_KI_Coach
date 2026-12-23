@@ -67,7 +67,7 @@ export default function ExercisesPage() {
   } = useExerciseLibrarySearch(
     search,
     { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 100, enabled: isSearching, debounceMs: 120 }
+    { limit: 100, enabled: isSearching, debounceMs: 150 }
   );
 
   const {

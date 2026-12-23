@@ -19,7 +19,7 @@ const MAX_TOOL_ROUNDS = 4;
 const MAX_HISTORY = 6;
 const MAX_MESSAGE_CHARS = 500;
 const MAX_TOOL_CHARS = 700;
-const MAX_OUTPUT_TOKENS = 1000;
+const MAX_OUTPUT_TOKENS = 560;
 
 export class CoachProviderError extends Error {
   readonly status: number;

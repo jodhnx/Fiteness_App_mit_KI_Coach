@@ -20,6 +20,7 @@ type Options = {
   limit?: number;
   enabled?: boolean;
   debounceMs?: number;
+  compact?: boolean;
 };
 
 export function useExerciseLibrarySearch(
@@ -27,7 +28,7 @@ export function useExerciseLibrarySearch(
   filters: { muscle?: string; equipment?: string; difficulty?: string },
   options: Options = {}
 ) {
-  const { limit = 120, enabled = true, debounceMs = 150 } = options;
+  const { limit = 120, enabled = true, debounceMs = 150, compact = false } = options;
   const debouncedQ = useDebounce(search.trim(), debounceMs);
   const [exercises, setExercises] = useState<LibraryExercise[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,6 +38,19 @@ export function useExerciseLibrarySearch(
   const [seeding, setSeeding] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const retryRef = useRef(0);
+  const cacheRef = useRef(
+    new Map<string, { exercises: LibraryExercise[]; total: number; libraryCount: number }>()
+  );
+
+  useEffect(() => {
+    if (!enabled) return;
+    const liveQ = search.trim().toLowerCase();
+    if (liveQ) {
+      setExercises((prev) =>
+        prev.filter((exercise) => exercise.name.toLowerCase().includes(liveQ))
+      );
+    }
+  }, [enabled, search]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -50,6 +64,17 @@ export function useExerciseLibrarySearch(
     if (filters.muscle) params.set("muscle", filters.muscle);
     if (filters.equipment) params.set("equipment", filters.equipment);
     if (filters.difficulty) params.set("difficulty", filters.difficulty);
+    if (compact) params.set("compact", "1");
+    const cacheKey = params.toString();
+    const cached = cacheRef.current.get(cacheKey);
+    if (cached) {
+      setExercises(cached.exercises);
+      setTotal(cached.total);
+      setLibraryCount(cached.libraryCount);
+      setLoading(false);
+      setError(null);
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -72,8 +97,14 @@ export function useExerciseLibrarySearch(
         const count = (data as { libraryCount?: number }).libraryCount ?? list.length;
         setLibraryCount(count);
         setSeeding(count > 0 && count < 50);
+        const nextTotal = (data as { total?: number }).total ?? list.length;
+        cacheRef.current.set(cacheKey, {
+          exercises: list,
+          total: nextTotal,
+          libraryCount: count,
+        });
         setExercises(list);
-        setTotal((data as { total?: number }).total ?? list.length);
+        setTotal(nextTotal);
 
         if (list.length === 0 && count < 50 && retryRef.current < 2) {
           retryRef.current += 1;
@@ -99,14 +130,12 @@ export function useExerciseLibrarySearch(
       })
       .catch((e) => {
         if (e instanceof Error && e.name === "AbortError") return;
-        setExercises([]);
-        setTotal(0);
         setError(e instanceof Error ? e.message : "Suche fehlgeschlagen");
       })
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [debouncedQ, filters.muscle, filters.equipment, filters.difficulty, limit, enabled]);
+  }, [debouncedQ, filters.muscle, filters.equipment, filters.difficulty, limit, enabled, compact]);
 
   const loadMore = () => {
     if (!enabled || loading || loadingMore || exercises.length >= total) return;
@@ -119,6 +148,7 @@ export function useExerciseLibrarySearch(
     if (filters.muscle) params.set("muscle", filters.muscle);
     if (filters.equipment) params.set("equipment", filters.equipment);
     if (filters.difficulty) params.set("difficulty", filters.difficulty);
+    if (compact) params.set("compact", "1");
     setLoadingMore(true);
     fetch(`/api/exercises?${params}`, { credentials: "include" })
       .then((res) => res.json())

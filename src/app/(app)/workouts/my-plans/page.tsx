@@ -19,12 +19,12 @@ import {
   PlanDayPickerSheet,
   type PlanDayOption,
 } from "@/components/workout/plan-day-picker-sheet";
-import { Copy, MoreHorizontal, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { Pencil, Play, Plus } from "lucide-react";
+import { PlanOverflowMenu } from "@/components/workout/plan-overflow-menu";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   wCard,
-  wMenu,
   wMuted,
   wSkeleton,
   wTitle,
@@ -66,18 +66,25 @@ function formatLastSession(iso: string | null | undefined) {
 
 function PlanRow({
   plan,
+  archived = false,
   onDelete,
   onArchive,
   onDuplicate,
+  onActivate,
+  onRestore,
 }: {
   plan: Plan;
+  archived?: boolean;
   onDelete: (id: string) => void;
   onArchive: (id: string) => void;
   onDuplicate: (id: string) => void;
+  onActivate: (id: string) => void;
+  onRestore: (id: string) => void;
 }) {
   const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const statuses = (plan.dayStatuses ?? []).filter((d) => d.status !== "rest");
   const trainingDayCount = plan.days.length;
@@ -125,14 +132,9 @@ function PlanRow({
     setPickerOpen(true);
   }, [trainingDays, startDay]);
 
-  const confirmDelete = () => {
-    if (!window.confirm(`Plan „${plan.name}" wirklich löschen?`)) return;
-    onDelete(plan.id);
-  };
-
   return (
     <>
-      <li className={cn(wCard, "overflow-hidden")}>
+      <li className={cn(wCard)}>
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
@@ -144,37 +146,16 @@ function PlanRow({
                 Last workout: {formatLastSession(plan.lastSessionAt)}
               </p>
             </div>
-            <details className="relative shrink-0">
-              <summary className="list-none [&::-webkit-details-marker]:hidden [&::marker]:hidden h-11 w-11 rounded-xl flex items-center justify-center text-zinc-500 cursor-pointer hover:bg-zinc-100 dark:hover:bg-white/5">
-                <MoreHorizontal className="h-4 w-4" />
-                <span className="sr-only">Weitere Optionen</span>
-              </summary>
-              <div className={cn(wMenu, "absolute right-0 z-20 mt-1 w-44")}>
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5"
-                  onClick={() => onDuplicate(plan.id)}
-                >
-                  <Copy className="h-4 w-4" />
-                  Duplizieren
-                </button>
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5"
-                  onClick={() => onArchive(plan.id)}
-                >
-                  Archivieren
-                </button>
-                <button
-                  type="button"
-                  className="w-full flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-red-500 dark:text-red-400 hover:bg-zinc-100 dark:hover:bg-white/5"
-                  onClick={confirmDelete}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Löschen
-                </button>
-              </div>
-            </details>
+            <PlanOverflowMenu
+              archived={archived}
+              onStart={onStartClick}
+              onActivate={() => onActivate(plan.id)}
+              onEdit={() => router.push(`/workouts/plans/${plan.id}`)}
+              onDuplicate={() => onDuplicate(plan.id)}
+              onArchive={() => onArchive(plan.id)}
+              onRestore={() => onRestore(plan.id)}
+              onDelete={() => setConfirmDelete(true)}
+            />
           </div>
         </div>
 
@@ -237,6 +218,31 @@ function PlanRow({
         onSelectDay={(day) => void startDay(day)}
         starting={starting}
       />
+
+      {confirmDelete && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-zinc-900/40 p-4 sm:items-center">
+          <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-zinc-900">
+            <p className={cn("text-base font-semibold", wTitle)}>Plan löschen?</p>
+            <p className={cn("mt-1 text-sm", wMuted)}>
+              „{plan.name}“ wird entfernt. Die Trainingshistorie bleibt erhalten.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button variant="secondary" className="h-11 rounded-xl" onClick={() => setConfirmDelete(false)}>
+                Abbrechen
+              </Button>
+              <Button
+                className="h-11 rounded-xl bg-red-600 text-white hover:bg-red-700"
+                onClick={() => {
+                  setConfirmDelete(false);
+                  onDelete(plan.id);
+                }}
+              >
+                Löschen
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -249,9 +255,17 @@ export default function MyPlansPage() {
   );
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
 
+  const [showArchived, setShowArchived] = useState(false);
   const { data, loading, reload } = useCachedFetch<{ plans: Plan[] }>(
     CACHE_KEYS.PLANS_LIST,
     "/api/workouts/plans",
+    120_000,
+    8000,
+    { revalidateOnMount: false, staleRatio: 0.98 }
+  );
+  const { data: archivedData, reload: reloadArchived } = useCachedFetch<{ plans: Plan[] }>(
+    "workouts-archived-plans",
+    "/api/workouts/plans?archived=1",
     120_000,
     8000,
     { revalidateOnMount: false, staleRatio: 0.98 }
@@ -299,6 +313,7 @@ export default function MyPlansPage() {
       toast.error("Plan konnte nicht archiviert werden");
       return;
     }
+    invalidateCache("workouts-archived-plans");
     toast.success("Plan archiviert");
   }, []);
 
@@ -314,11 +329,45 @@ export default function MyPlansPage() {
     void reload();
   }, [reload]);
 
+  const activatePlan = useCallback(async (id: string) => {
+    const res = await fetch(`/api/workouts/plans/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: true }),
+    });
+    if (!res.ok) {
+      toast.error("Plan konnte nicht aktiviert werden");
+      return;
+    }
+    invalidateCache(CACHE_KEYS.PLANS_LIST);
+    invalidateCache("workouts-my-plans-hub");
+    toast.success("Plan aktiviert");
+    void reload();
+  }, [reload]);
+
+  const restorePlan = useCallback(async (id: string) => {
+    const res = await fetch(`/api/workouts/plans/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unarchive: true }),
+    });
+    if (!res.ok) {
+      toast.error("Plan konnte nicht wiederhergestellt werden");
+      return;
+    }
+    invalidateCache(CACHE_KEYS.PLANS_LIST);
+    invalidateCache("workouts-archived-plans");
+    invalidateCache("workouts-my-plans-hub");
+    toast.success("Plan wiederhergestellt");
+    void reload();
+    void reloadArchived();
+  }, [reload, reloadArchived]);
+
   const [dayFilter, setDayFilter] = useState<"all" | "short" | "long">("all");
   const [goalFilter, setGoalFilter] = useState("all");
   const [equipmentFilter, setEquipmentFilter] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
-  const plans = (data?.plans ?? [])
+  const plans = ((showArchived ? archivedData?.plans : data?.plans) ?? [])
     .filter((p) => !removedIds.has(p.id))
     .filter((p) => {
       if (dayFilter === "short") return p.days.length <= 3;
@@ -376,6 +425,13 @@ export default function MyPlansPage() {
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        className="text-left text-xs font-medium text-zinc-500"
+        onClick={() => setShowArchived((value) => !value)}
+      >
+        {showArchived ? "Aktive Pläne anzeigen" : "Archivierte Pläne anzeigen"}
+      </button>
       <div className="grid grid-cols-3 gap-2">
         <select
           className="h-11 rounded-xl border border-zinc-200 bg-white px-2 text-xs dark:border-white/10 dark:bg-zinc-900"
@@ -429,9 +485,12 @@ export default function MyPlansPage() {
             <PlanRow
               key={plan.id}
               plan={plan}
+              archived={showArchived}
               onDelete={deletePlan}
               onArchive={archivePlan}
               onDuplicate={duplicatePlan}
+              onActivate={activatePlan}
+              onRestore={restorePlan}
             />
           ))}
         </ul>

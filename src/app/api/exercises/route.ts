@@ -63,6 +63,7 @@ export async function GET(req: NextRequest) {
     const take = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? 50), 200);
     const skip = Math.max(0, Number(req.nextUrl.searchParams.get("offset") ?? 0) || 0);
     const location = req.nextUrl.searchParams.get("location");
+    const compact = req.nextUrl.searchParams.get("compact") === "1";
 
     if (favorites) {
       const favs = await prisma.favoriteExercise.findMany({
@@ -91,8 +92,8 @@ export async function GET(req: NextRequest) {
         name: true,
         muscleGroup: true,
         difficulty: true,
-        description: true,
-        instructions: true,
+        description: compact ? false : true,
+        instructions: compact ? false : true,
         imageUrl: true,
         equipment: true,
         primaryMuscles: true,

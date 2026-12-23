@@ -389,37 +389,59 @@ function genericTopicAnswer(
   return parts.filter(Boolean).join("\n\n");
 }
 
+function wantsLongAnswer(intent: CoachIntent): boolean {
+  return (
+    intent.mode === "plan" ||
+    intent.topics.includes("meal_plan") ||
+    intent.topics.includes("split") ||
+    /\b(ausführlich|genau|detailliert|plan)\b/.test(intent.normalized)
+  );
+}
+
+function shortenLocalReply(text: string, intent: CoachIntent): string {
+  if (wantsLongAnswer(intent)) return text;
+  const cleaned = text
+    .replace(/\n+_?[^\n]*(lokale|keine medizinische)[^\n]*_?/gi, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/Hier eine konkrete Protein-Empfehlung[^.]*\./g, "")
+    .replace(/Hier (eine fundierte Einordnung|die wichtigsten Zusammenhänge)[^.]*\./g, "")
+    .replace(/So gehst du das praktisch an:/g, "")
+    .trim();
+  const sentences = cleaned
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((part) => part.replace(/^[-*]\s*/, "").replace(/\s+/g, " ").trim())
+    .filter((part) => part.length > 2 && !/^nächste schritte/i.test(part) && !/:$/.test(part));
+  return sentences.slice(0, 5).join(" ");
+}
+
 export function composeLocalCoachReply(
   intent: CoachIntent,
   facts: CoachUserFacts,
   directAnswer?: string | null
 ): string {
   if (directAnswer?.trim()) {
-    return [
-      directAnswer.trim(),
-      "_Lokale Antwort aus Katalog, gespeicherten Daten oder geprüftem Wissen. Keine Diagnose._",
-    ].join("\n\n");
+    return shortenLocalReply(directAnswer.trim(), intent);
+  }
+  if (/pause|pausier/.test(intent.normalized) && /satz|satzen|saetzen|training/.test(intent.normalized)) {
+    return "Bei schweren Grundübungen sind 2–3 Minuten sinnvoll. Bei Isolationsübungen reichen häufig 60–90 Sekunden. Wenn deine Leistung deutlich sinkt, verlängere die Pause.";
   }
   const hits = searchCoachKnowledge(intent.normalized, 1);
   if (hits[0] && hits[0].score >= 4 && intent.topics.includes("general")) {
     const entry = hits[0].entry;
-    return [
-      entry.statement,
-      entry.application,
-      `Grenze: ${entry.limits}`,
-      `Quelle: ${entry.source}`,
-      "_Lokale Wissensantwort, kein generatives Modell._",
-    ].join("\n\n");
+    return shortenLocalReply(
+      [entry.statement, entry.application, `Grenze: ${entry.limits}`].join(" "),
+      intent
+    );
   }
   if (intent.topics.includes("protein") && intent.kind === "how_much") {
-    return proteinAnswer(facts, intent);
+    return shortenLocalReply(proteinAnswer(facts, intent), intent);
   }
   if (
     intent.topics.includes("protein") &&
     intent.isFollowUp &&
     /cut|defizit|abnehm|aufbau|bulk/.test(intent.normalized)
   ) {
-    return proteinAnswer(facts, intent);
+    return shortenLocalReply(proteinAnswer(facts, intent), intent);
   }
   if (
     intent.topics.includes("deficit_plateau") ||
@@ -427,7 +449,7 @@ export function composeLocalCoachReply(
       (intent.topics.includes("weight_trend") ||
         intent.topics.includes("calories")))
   ) {
-    return plateauAnswer(facts, intent);
+    return shortenLocalReply(plateauAnswer(facts, intent), intent);
   }
   if (
     intent.topics.includes("meal_plan") ||
@@ -442,7 +464,7 @@ export function composeLocalCoachReply(
         intent.topics.includes("calories") ||
         intent.topics.includes("recovery")))
   ) {
-    return todayDecisionAnswer(facts, intent);
+    return shortenLocalReply(todayDecisionAnswer(facts, intent), intent);
   }
   if (
     intent.topics.includes("split") ||
@@ -451,7 +473,7 @@ export function composeLocalCoachReply(
     return planAnalysisAnswer(facts);
   }
   if (intent.topics.includes("progress")) {
-    return progressSummaryAnswer(facts);
+    return shortenLocalReply(progressSummaryAnswer(facts), intent);
   }
-  return genericTopicAnswer(intent, facts);
+  return shortenLocalReply(genericTopicAnswer(intent, facts), intent);
 }

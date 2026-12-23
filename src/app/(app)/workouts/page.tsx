@@ -93,6 +93,20 @@ export default function WorkoutsHubPage() {
   }>("workouts-recovery", "/api/workouts/recovery", 90_000, 6_000, fetchOpts);
 
   useEffect(() => {
+    const routes = [
+      "/workouts/my-plans",
+      "/workouts/create",
+      "/workouts/quick",
+      "/workouts/exercises",
+      "/workouts/history",
+      "/workouts/generator",
+      "/workouts/records",
+      "/workouts/journey",
+    ];
+    for (const href of routes) router.prefetch(href);
+  }, [router]);
+
+  useEffect(() => {
     const onHome = (e: Event) => {
       const detail = (e as CustomEvent<HomeDataPayload>).detail;
       if (detail) setHome(detail);
