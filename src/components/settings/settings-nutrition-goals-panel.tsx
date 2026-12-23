@@ -133,9 +133,21 @@ export function SettingsNutritionGoalsPanel() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    const payload = (await res.json().catch(() => ({}))) as ProfilePayload & {
+      error?: string;
+    };
     if (!res.ok) {
-      toast.error("Ziel konnte nicht gespeichert werden");
+      toast.error(payload.error ?? "Ziel konnte nicht gespeichert werden");
       return;
+    }
+    if (payload.calculations?.calorieTarget) {
+      applyCalculatedTargetsToCaches({
+        calorieTarget: payload.calculations.calorieTarget,
+        proteinTargetG: payload.calculations.proteinTargetG ?? 0,
+        carbsTargetG: payload.calculations.carbsTargetG ?? 0,
+        fatTargetG: payload.calculations.fatTargetG ?? 0,
+        fiberTargetG: payload.calculations.fiberTargetG,
+      });
     }
     toast.success("Ziele aktualisiert");
     await reload();

@@ -7,7 +7,6 @@ import {
   publishNutritionDashboard,
 } from "@/lib/nutrition-sync";
 import {
-  createEmptyNutritionDashboard,
   isValidDashboardPayload,
   type NutritionDashboardPayload,
 } from "@/lib/nutrition-defaults";
@@ -28,36 +27,36 @@ export function applyCalculatedTargetsToCaches(calculations: {
   const prevDash = getCached<NutritionDashboardPayload>(NUTRITION_DASHBOARD_CACHE_KEY, {
     allowStale: true,
   });
-  const base =
-    prevDash && isValidDashboardPayload(prevDash)
-      ? prevDash
-      : createEmptyNutritionDashboard();
-  const targets = {
-    ...base.targets,
-    calories: calculations.calorieTarget,
-    proteinG: calculations.proteinTargetG,
-    carbsG: calculations.carbsTargetG,
-    fatG: calculations.fatTargetG,
-    fiberG: calculations.fiberTargetG ?? base.targets.fiberG,
-  };
-  publishNutritionDashboard({
-    ...base,
-    date: nutritionDayKey(),
-    profileComplete: true,
-    targets,
-    remaining: computeNutritionRemaining({
+  if (prevDash && isValidDashboardPayload(prevDash)) {
+    const targets = {
+      ...prevDash.targets,
+      calories: calculations.calorieTarget,
+      proteinG: calculations.proteinTargetG,
+      carbsG: calculations.carbsTargetG,
+      fatG: calculations.fatTargetG,
+      fiberG: calculations.fiberTargetG ?? prevDash.targets.fiberG,
+    };
+    publishNutritionDashboard({
+      ...prevDash,
+      date: nutritionDayKey(),
+      profileComplete: true,
       targets,
-      consumed: base.consumed,
-      exerciseBurned: base.exerciseBurned,
-      calorieMode: base.calorieMode,
-    }),
-  });
+      remaining: computeNutritionRemaining({
+        targets,
+        consumed: prevDash.consumed,
+        exerciseBurned: prevDash.exerciseBurned,
+        calorieMode: prevDash.calorieMode,
+      }),
+    });
+  }
 
   const home = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true });
   if (home) {
+    const consumed = home.caloriesIntake ?? 0;
     const nextHome = {
       ...home,
       calorieTarget: calculations.calorieTarget,
+      caloriesRemaining: Math.max(0, calculations.calorieTarget - consumed),
       nutrition: home.nutrition
         ? {
             ...home.nutrition,

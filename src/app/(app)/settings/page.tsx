@@ -19,10 +19,7 @@ import {
 } from "@/lib/nutrition-sync";
 import { getCacheOwner, invalidateCache } from "@/lib/client-cache";
 import type { NutritionDashboardPayload } from "@/lib/nutrition-defaults";
-import {
-  createEmptyNutritionDashboard,
-  isValidDashboardPayload,
-} from "@/lib/nutrition-defaults";
+import { isValidDashboardPayload } from "@/lib/nutrition-defaults";
 import { logoutAndClear } from "@/lib/auth-logout";
 import { SettingsHubNav } from "@/components/settings/settings-hub-nav";
 import { SettingsDesignPanel } from "@/components/settings/settings-design-panel";
@@ -364,11 +361,8 @@ function SettingsPageInner() {
         allowStale: true,
       });
 
-      if (data.calculations) {
-        const base =
-          prevDash && isValidDashboardPayload(prevDash)
-            ? prevDash
-            : createEmptyNutritionDashboard();
+      if (data.calculations && prevDash && isValidDashboardPayload(prevDash)) {
+        const base = prevDash;
         const targets = {
           calories: data.calculations.calorieTarget,
           proteinG: data.calculations.proteinTargetG,
@@ -392,26 +386,28 @@ function SettingsPageInner() {
             targets,
             consumed: base.consumed,
             exerciseBurned: base.exerciseBurned,
+            calorieMode: base.calorieMode,
           }),
         });
+      }
+      if (data.calculations && prevHome) {
         const refreshedHome = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, {
           allowStale: true,
         });
-        if (refreshedHome || prevHome) {
-          const homeBase = refreshedHome ?? prevHome!;
-          const nextHome = commitHomeIntelligenceRefresh({
-            ...homeBase,
-            userName: data.user?.name ?? homeBase.userName ?? null,
-            userImage:
-              data.user?.image !== undefined ? data.user.image : homeBase.userImage,
-            weightKg:
-              typeof data.profile?.weightKg === "number"
-                ? Number(data.profile.weightKg)
-                : homeBase.weightKg,
-          });
-          setCached(HOME_DATA_CACHE_KEY, nextHome, 900_000);
-          window.dispatchEvent(new CustomEvent(HOME_DATA_EVENT, { detail: nextHome }));
-        }
+        const homeBase = refreshedHome ?? prevHome;
+        const nextHome = commitHomeIntelligenceRefresh({
+          ...homeBase,
+          calorieTarget: data.calculations.calorieTarget,
+          userName: data.user?.name ?? homeBase.userName ?? null,
+          userImage:
+            data.user?.image !== undefined ? data.user.image : homeBase.userImage,
+          weightKg:
+            typeof data.profile?.weightKg === "number"
+              ? Number(data.profile.weightKg)
+              : homeBase.weightKg,
+        });
+        setCached(HOME_DATA_CACHE_KEY, nextHome, 900_000);
+        window.dispatchEvent(new CustomEvent(HOME_DATA_EVENT, { detail: nextHome }));
       } else if (prevHome && (data.user?.name || data.user?.image !== undefined)) {
         const nextHome: HomeDataPayload = {
           ...prevHome,

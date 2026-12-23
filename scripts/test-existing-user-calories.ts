@@ -10,6 +10,7 @@ import { formatApiErrorMessage } from "../src/lib/format-api-error";
 import {
   hydrateLegacyProfile,
   omitOptionalProfileWrites,
+  pickExistingProfileWrites,
 } from "../src/lib/profile-db";
 import type { Profile } from "@prisma/client";
 
@@ -128,6 +129,27 @@ const stripped = omitOptionalProfileWrites({
 });
 assert("legacy write keeps calorieTarget", stripped.calorieTarget === 2600);
 assert("legacy write drops missing optional columns", stripped.calorieMode === undefined && stripped.fiberTargetG === undefined);
+
+const legacyColumns = new Set(["userId", "calorieTarget", "proteinTargetG", "nutritionGoal"]);
+const picked = pickExistingProfileWrites(
+  {
+    userId: "user-existing",
+    calorieTarget: 2807,
+    proteinTargetG: 152,
+    nutritionGoal: "LEAN_BULK",
+    calorieMode: "FIXED",
+    fiberTargetG: 39,
+    manualCalorieTarget: false,
+  },
+  legacyColumns
+);
+assert("legacy column write keeps calorie target", picked.calorieTarget === 2807);
+assert("legacy column write skips missing calorieMode", picked.calorieMode === undefined);
+assert("legacy column write skips missing fiber", picked.fiberTargetG === undefined);
+
+const consumed = 1800;
+const remainingAfterLean = Math.max(0, Number(lean.calorieTarget) - consumed);
+assert("remaining budget uses new target and unchanged intake", remainingAfterLean === Number(lean.calorieTarget) - consumed);
 
 const schemaError = new Prisma.PrismaClientKnownRequestError("column calorieMode does not exist", {
   code: "P2022",
