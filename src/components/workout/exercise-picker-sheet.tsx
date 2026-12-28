@@ -7,8 +7,6 @@ import { useExerciseLibrarySearch, type LibraryExercise } from "@/hooks/use-exer
 import { cn } from "@/lib/utils";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { ExerciseVisual } from "@/components/workout/exercise-visual";
-import { MuscleMap } from "@/components/workout/muscle-map";
-import { FILTER_MUSCLE_TO_GROUP } from "@/lib/muscle-map";
 import {
   getExercisePickerListsCache,
   setExercisePickerListsCache,
@@ -18,38 +16,29 @@ type Tab = "all" | "favorites" | "recent" | "frequent" | "custom";
 
 const LISTS_TTL_MS = 120_000;
 
-const MUSCLES = [
-  { value: "", label: "Alle Muskeln" },
-  { value: "CHEST", label: "Brust" },
-  { value: "BACK", label: "Rücken" },
-  { value: "SHOULDERS", label: "Schultern" },
-  { value: "BICEPS", label: "Bizeps" },
-  { value: "TRICEPS", label: "Trizeps" },
-  { value: "FOREARMS", label: "Unterarme" },
-  { value: "ABS", label: "Bauch" },
-  { value: "LEGS", label: "Beine" },
-  { value: "CALVES", label: "Waden" },
-  { value: "CARDIO", label: "Ganzkörper" },
-] as const;
+const MUSCLE_LABELS: Record<string, string> = {
+  CHEST: "Brust",
+  BACK: "Rücken",
+  SHOULDERS: "Schultern",
+  BICEPS: "Bizeps",
+  TRICEPS: "Trizeps",
+  FOREARMS: "Unterarme",
+  ABS: "Bauch",
+  LEGS: "Beine",
+  CALVES: "Waden",
+  CARDIO: "Ganzkörper",
+};
 
-const DIFFICULTY = [
-  { value: "", label: "Alle Level" },
-  { value: "BEGINNER", label: "Anfänger" },
-  { value: "INTERMEDIATE", label: "Fortgeschritten" },
-  { value: "ADVANCED", label: "Erfahren" },
-] as const;
-
-const EQUIPMENT = [
-  { value: "", label: "Alles Equipment" },
-  { value: "BARBELL", label: "Langhantel" },
-  { value: "DUMBBELL", label: "Kurzhantel" },
-  { value: "CABLE", label: "Kabel" },
-  { value: "MACHINE", label: "Maschine" },
-  { value: "BODYWEIGHT", label: "Körpergewicht" },
-  { value: "KETTLEBELL", label: "Kettlebell" },
-  { value: "BAND", label: "Band" },
-  { value: "OTHER", label: "Sonstiges" },
-] as const;
+const EQUIPMENT_LABELS: Record<string, string> = {
+  BARBELL: "Langhantel",
+  DUMBBELL: "Kurzhantel",
+  CABLE: "Kabel",
+  MACHINE: "Maschine",
+  BODYWEIGHT: "Körpergewicht",
+  KETTLEBELL: "Kettlebell",
+  BAND: "Band",
+  OTHER: "Sonstiges",
+};
 
 type Props = {
   open: boolean;
@@ -59,18 +48,6 @@ type Props = {
   excludeIds?: string[];
   multiple?: boolean;
 };
-
-function matchesFilters(
-  ex: LibraryExercise,
-  search: string,
-  muscle: string,
-  equipment: string
-): boolean {
-  if (muscle && ex.muscleGroup !== muscle) return false;
-  if (equipment && ex.equipment !== equipment) return false;
-  if (search && !ex.name.toLowerCase().includes(search.toLowerCase())) return false;
-  return true;
-}
 
 function ExerciseRow({
   ex,
@@ -89,12 +66,12 @@ function ExerciseRow({
       disabled={disabled}
       onClick={() => onToggle(ex)}
       className={cn(
-        "w-full flex items-center rounded-2xl px-3 py-3 text-left [content-visibility:auto] [contain-intrinsic-size:72px]",
+        "flex w-full items-center rounded-xl px-2 py-1.5 text-left [content-visibility:auto] [contain-intrinsic-size:48px]",
         disabled
-          ? "opacity-40 bg-zinc-100 dark:bg-zinc-900/40"
+          ? "bg-zinc-100 opacity-40 dark:bg-zinc-900/40"
           : selected
-            ? "bg-accent/10 border border-accent/40"
-            : "bg-white border border-zinc-200 shadow-sm hover:border-accent/40 dark:bg-zinc-900/80 dark:border-white/5 dark:shadow-none dark:hover:border-cyan-500/30"
+            ? "border border-accent/40 bg-accent/10"
+            : "border border-zinc-200 bg-white hover:border-accent/40 dark:border-white/5 dark:bg-zinc-900/80"
       )}
     >
       <ExerciseVisual
@@ -104,28 +81,29 @@ function ExerciseRow({
         imageUrl={ex.imageUrl}
         equipment={ex.equipment}
         variant="thumb"
-        className="mr-3"
+        compact
+        className="mr-2"
       />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-zinc-900 truncate dark:text-white">{ex.name}</p>
-        <p className="text-xs text-zinc-500 mt-0.5 truncate">
-          {MUSCLES.find((m) => m.value === ex.muscleGroup)?.label ?? ex.muscleGroup}
-          {ex.equipment ? ` · ${EQUIPMENT.find((item) => item.value === ex.equipment)?.label ?? ex.equipment}` : ""}
+        <p className="truncate text-sm font-semibold text-zinc-900 dark:text-white">{ex.name}</p>
+        <p className="truncate text-[11px] text-zinc-500">
+          {MUSCLE_LABELS[ex.muscleGroup] ?? ex.muscleGroup}
+          {ex.equipment ? ` · ${EQUIPMENT_LABELS[ex.equipment] ?? ex.equipment}` : ""}
         </p>
       </div>
       {disabled ? (
-        <span className="text-[10px] text-zinc-500 shrink-0 ml-2">Im Plan</span>
+        <span className="ml-2 shrink-0 text-[10px] text-zinc-500">Im Plan</span>
       ) : (
         <span
           className={cn(
-            "ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border",
+            "ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
             selected
               ? "border-accent bg-accent text-white"
               : "border-zinc-300 text-transparent dark:border-zinc-600"
           )}
           aria-hidden
         >
-          <Check className="h-4 w-4" />
+          <Check className="h-3.5 w-3.5" />
         </span>
       )}
     </button>
@@ -142,9 +120,6 @@ export function ExercisePickerSheet({
 }: Props) {
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
-  const [muscle, setMuscle] = useState("");
-  const [equipment, setEquipment] = useState("");
-  const [difficulty, setDifficulty] = useState("");
   const [selected, setSelected] = useState<LibraryExercise[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const scrollTopRef = useRef(0);
@@ -157,25 +132,20 @@ export function ExercisePickerSheet({
   const [recent, setRecent] = useState<LibraryExercise[]>(seed?.recent ?? []);
   const [favorites, setFavorites] = useState<LibraryExercise[]>(seed?.favorites ?? []);
   const [frequent, setFrequent] = useState<LibraryExercise[]>(seed?.frequent ?? []);
-  const [showBodyMap, setShowBodyMap] = useState(false);
 
   const exclude = useMemo(() => new Set(excludeIds), [excludeIds]);
   const selectedIds = useMemo(() => new Set(selected.map((ex) => ex.id)), [selected]);
 
   useBodyScrollLock(open);
 
-  const catalogEnabled = open && (tab === "all" || tab === "custom" || tab === "frequent" || search.trim().length > 0 || Boolean(muscle) || Boolean(equipment) || Boolean(difficulty));
+  const catalogEnabled = open;
   const {
     exercises: catalogResults,
     loading: catalogLoading,
     loadMore,
     hasMore,
     loadingMore,
-  } = useExerciseLibrarySearch(
-    search,
-    { muscle: muscle || undefined, equipment: equipment || undefined, difficulty: difficulty || undefined },
-    { limit: 400, enabled: catalogEnabled, debounceMs: 150, compact: true }
-  );
+  } = useExerciseLibrarySearch(search, {}, { limit: 400, enabled: catalogEnabled, debounceMs: 150, compact: true });
 
   const loadLists = useCallback(async () => {
     const listsCache = getExercisePickerListsCache() as {
@@ -227,9 +197,6 @@ export function ExercisePickerSheet({
     if (!open) {
       setSearch("");
       setTab("all");
-      setMuscle("");
-      setEquipment("");
-      setDifficulty("");
       setSelected([]);
     }
   }, [open]);
@@ -260,16 +227,18 @@ export function ExercisePickerSheet({
 
   const isSearching = search.trim().length > 0;
   const source =
-    tab === "favorites" && !isSearching && !muscle && !equipment && !difficulty
+    tab === "favorites" && !isSearching
       ? favorites
-      : tab === "recent" && !isSearching && !muscle && !equipment && !difficulty
+      : tab === "recent" && !isSearching
         ? recent
-        : tab === "frequent" && !isSearching && !muscle && !equipment && !difficulty
+        : tab === "frequent" && !isSearching
           ? frequent
           : tab === "custom" && !isSearching
             ? catalogResults.filter((ex) => (ex.slug ?? "").startsWith("custom-"))
             : catalogResults;
-  const list = source.filter((ex) => matchesFilters(ex, tab === "all" ? "" : search, muscle, equipment));
+  const list = isSearching
+    ? source.filter((ex) => ex.name.toLowerCase().includes(search.trim().toLowerCase()))
+    : source;
   const loading = catalogEnabled ? catalogLoading : false;
 
   useEffect(() => {
@@ -289,133 +258,51 @@ export function ExercisePickerSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#f4f7fa] backdrop-blur-md dark:bg-zinc-950/98">
-      <div className="flex items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-zinc-200 bg-white dark:border-white/10 dark:bg-transparent">
-        <h2 className="text-lg font-bold text-zinc-900 flex-1 dark:text-white">
-          Übung hinzufügen
-        </h2>
+      <div className="flex items-center gap-2 border-b border-zinc-200 bg-white px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 dark:border-white/10 dark:bg-transparent">
+        <h2 className="flex-1 text-base font-bold text-zinc-900 dark:text-white">Übung hinzufügen</h2>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300"
           aria-label="Schließen"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="px-4 py-3 space-y-3 flex-1 overflow-hidden flex flex-col min-h-0">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-2">
+        <div className="relative shrink-0">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <Input
             placeholder="Übung suchen…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-12 pl-10 text-base rounded-2xl bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800"
+            className="h-10 rounded-xl border-zinc-200 bg-white pl-9 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
+        <div className="mt-2 flex shrink-0 gap-1.5 overflow-x-auto pb-1">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
               className={cn(
-                "flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0",
+                "flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap",
                 tab === t.id
                   ? "bg-accent text-white"
-                  : "bg-white text-zinc-600 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800"
+                  : "border border-zinc-200 bg-white text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
               )}
             >
-              <t.icon className="h-3.5 w-3.5" />
+              <t.icon className="h-3 w-3" />
               {t.label}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="min-h-11 rounded-xl border border-zinc-200 px-3 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200"
-          onClick={() => setShowBodyMap((v) => !v)}
-        >
-          {showBodyMap ? "Körperkarte ausblenden" : "Muskel auf Körperkarte wählen"}
-        </button>
-        {showBodyMap ? (
-          <MuscleMap
-            mode="exercise"
-            onMuscleSelect={(label) => {
-              const group = FILTER_MUSCLE_TO_GROUP[label] ?? "";
-              if (label.includes("Brust")) setMuscle("CHEST");
-              else if (label.includes("Rücken") || label.includes("Latissimus") || label.includes("Trapez")) setMuscle("BACK");
-              else if (label.includes("Schulter")) setMuscle("SHOULDERS");
-              else if (label.includes("Bizeps")) setMuscle("BICEPS");
-              else if (label.includes("Trizeps")) setMuscle("TRICEPS");
-              else if (label.includes("Unterarm")) setMuscle("FOREARMS");
-              else if (label.includes("Bauch")) setMuscle("ABS");
-              else if (label.includes("Wade")) setMuscle("CALVES");
-              else if (group) setMuscle(group);
-              else setMuscle("LEGS");
-            }}
-          />
-        ) : null}
-
-        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
-          {MUSCLES.map((item) => (
-            <button
-              key={item.value || "all-muscles"}
-              type="button"
-              onClick={() => setMuscle(item.value)}
-              className={cn(
-                "rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0",
-                muscle === item.value
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                  : "bg-white text-zinc-600 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800"
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
-          {DIFFICULTY.map((item) => (
-            <button
-              key={item.value || "all-difficulty"}
-              type="button"
-              onClick={() => setDifficulty(item.value)}
-              className={cn(
-                "rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0",
-                difficulty === item.value
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                  : "bg-white text-zinc-600 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800"
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
-          {EQUIPMENT.map((item) => (
-            <button
-              key={item.value || "all-equipment"}
-              type="button"
-              onClick={() => setEquipment(item.value)}
-              className={cn(
-                "rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0",
-                equipment === item.value
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                  : "bg-white text-zinc-600 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800"
-              )}
-            >
-              {item.label}
             </button>
           ))}
         </div>
 
         <div
           ref={listRef}
-          className="flex-1 overflow-y-auto space-y-2 min-h-0 pb-2"
+          className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto pb-2"
           onScroll={(event) => {
             scrollTopRef.current = event.currentTarget.scrollTop;
             const el = event.currentTarget;
@@ -425,10 +312,10 @@ export function ExercisePickerSheet({
           }}
         >
           {(loading || (tab === "all" && !isSearching && list.length === 0)) && list.length === 0 && (
-            <p className="text-sm text-zinc-500 text-center py-8">Lädt…</p>
+            <p className="py-6 text-center text-sm text-zinc-500">Lädt…</p>
           )}
           {!loading && list.length === 0 && (tab !== "all" || isSearching) && (
-            <p className="text-sm text-zinc-500 text-center py-8">
+            <p className="py-6 text-center text-sm text-zinc-500">
               {isSearching ? "Keine Treffer — anderen Begriff versuchen" : "Noch keine Einträge"}
             </p>
           )}
@@ -444,7 +331,7 @@ export function ExercisePickerSheet({
           {catalogEnabled && hasMore && (
             <button
               type="button"
-              className="w-full min-h-11 rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
+              className="min-h-10 w-full rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
               onClick={loadMore}
               disabled={loadingMore}
             >
@@ -455,12 +342,12 @@ export function ExercisePickerSheet({
       </div>
 
       {multiple && (
-        <div className="shrink-0 border-t border-zinc-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-white/10 dark:bg-zinc-950">
+        <div className="shrink-0 border-t border-zinc-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-white/10 dark:bg-zinc-950">
           <button
             type="button"
             disabled={selected.length === 0}
             onClick={confirmSelection}
-            className="h-12 w-full rounded-2xl bg-accent text-sm font-semibold text-white disabled:opacity-40"
+            className="h-11 w-full rounded-2xl bg-accent text-sm font-semibold text-white disabled:opacity-40"
           >
             {selected.length === 0
               ? "Übungen auswählen"

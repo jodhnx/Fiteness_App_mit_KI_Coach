@@ -67,7 +67,9 @@ export function ExerciseVisual({
     return (
       <span
         className={cn(
-          "relative inline-flex h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-[#e8eef3] dark:bg-zinc-800",
+          compact
+            ? "relative inline-flex h-10 w-10 shrink-0 overflow-hidden rounded-[10px] bg-[#e8eef3] dark:bg-zinc-800"
+            : "relative inline-flex h-16 w-16 shrink-0 overflow-hidden rounded-[14px] bg-[#e8eef3] dark:bg-zinc-800",
           className
         )}
       >
@@ -76,8 +78,8 @@ export function ExerciseVisual({
           <img
             src={src}
             alt=""
-            width={64}
-            height={64}
+            width={compact ? 40 : 64}
+            height={compact ? 40 : 64}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-contain p-1 invert dark:invert-0"

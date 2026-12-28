@@ -801,6 +801,15 @@ Typecheck/Build: tsc und npm run build grün
 Tests: test-nutrition-streak.ts 18/18, test-nutrition-streak-display.ts 3/3
 ```
 
+## Fix 29.12.2026 – kompakter Übungs-Picker
+```text
+Datum / Task-ID: FIX-PICKER-COMPACT
+Status: ABGESCHLOSSEN (lokal)
+Änderung: Im Übungs-Picker für Quick Workout, Plan erstellen, Live-Training und Plan-Bearbeitung sind Muskel-, Level- und Equipment-Filter sowie die Körperkarte entfernt. Zeilen sind kompakter; auf 390 px sind etwa 10 Übungen gleichzeitig sichtbar.
+Typecheck/Build: tsc und npm run build grün
+Browser: Quick Workout und Eigener Plan, Picker ohne Filter, 302 Übungen, Suche bleibt.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:
