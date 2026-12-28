@@ -68,6 +68,21 @@ export function warmNavDataCaches() {
           120_000
         ).catch(() => {});
       }
+      void fetch("/api/exercises?limit=400&sort=popularity&compact=1", {
+        credentials: "same-origin",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data?.exercises) return;
+          void import("@/lib/exercise-catalog-cache").then(({ writeExerciseCatalogCache }) => {
+            writeExerciseCatalogCache({
+              exercises: data.exercises,
+              total: data.total ?? data.exercises.length,
+              libraryCount: data.libraryCount ?? data.exercises.length,
+            });
+          });
+        })
+        .catch(() => {});
     });
   }, 350);
 

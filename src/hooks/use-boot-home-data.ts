@@ -23,6 +23,7 @@ import {
 import { resolveNutritionDashboardForBoot, nutritionShellFromProfile } from "@/lib/nutrition-day-rollover";
 import type { ProfileServerPrefetch } from "@/lib/profile-prefetch";
 import { commitHomeIntelligenceRefresh } from "@/lib/intelligence/client-refresh";
+import { resolveNutritionStreakDisplay } from "@/lib/nutrition-streak-display";
 
 function hasClientIntelligenceLayers(home: HomeDataPayload): boolean {
   return Boolean(home.intelligence?.generatedAt);
@@ -66,7 +67,7 @@ function resolveBootHome(): HomeDataPayload {
     userName: base.userName ?? profile?.user?.name ?? null,
     userImage: base.userImage ?? profile?.user?.image ?? null,
     weightKg: base.weightKg ?? profile?.profile?.weightKg ?? null,
-    nutritionStreak: base.nutritionStreak ?? null,
+    nutritionStreak: resolveNutritionStreakDisplay(base.nutritionStreak) ?? null,
   });
 
   if (nutrition) {
@@ -121,7 +122,11 @@ export function useBootHomeData(): HomeDataPayload {
     const onHome = (e: Event) => {
       const detail = (e as CustomEvent<HomeDataPayload>).detail;
       if (detail) {
-        setHome(normalizeHomeData(detail));
+        const next = normalizeHomeData(detail);
+        setHome({
+          ...next,
+          nutritionStreak: resolveNutritionStreakDisplay(next.nutritionStreak),
+        });
       }
     };
 

@@ -19,6 +19,7 @@ import {
 import { getCached } from "@/lib/client-cache";
 import type { HomeDataPayload } from "@/lib/home-defaults";
 import { NutritionStreakBadge } from "@/components/nutrition/nutrition-streak-badge";
+import { resolveNutritionStreakDisplay } from "@/lib/nutrition-streak-display";
 import { getCachedSavedMeals } from "@/lib/saved-meals-cache";
 import { PageShell } from "@/components/layout/page-shell";
 import { NutritionOrbitOverview } from "@/components/nutrition/nutrition-orbit-overview";
@@ -102,16 +103,15 @@ function NutritionPageInner() {
 
   useEffect(() => {
     const syncStreak = (home?: HomeDataPayload | null) => {
-      const days =
-        home?.nutritionStreak?.currentDays ??
-        getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
-          ?.nutritionStreak?.currentDays;
-      if (typeof days === "number") setStreakDays(days);
-      const pending =
-        home?.nutritionStreak?.pendingToday ??
-        getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
-          ?.nutritionStreak?.pendingToday;
-      if (typeof pending === "boolean") setStreakPending(pending);
+      const resolved = resolveNutritionStreakDisplay(
+        home?.nutritionStreak ??
+          getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
+            ?.nutritionStreak
+      );
+      if (resolved) {
+        setStreakDays(resolved.currentDays);
+        setStreakPending(Boolean(resolved.pendingToday));
+      }
     };
     syncStreak();
     const onHome = (e: Event) => {

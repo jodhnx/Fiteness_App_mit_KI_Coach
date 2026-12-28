@@ -1,6 +1,6 @@
 # NEXFORM – Projektgedächtnis
 
-Stand: 28.12.2026, Abschluss Sofortdaten/Streak/Training/Bilder lokal. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
+Stand: 28.12.2026, Übungskatalog, Picker und Streak-Start lokal korrigiert. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
 
 ## Produkt und Stack (bestätigt)
 NEXFORM ist eine mobile-first Fitness-, Ernährungs- und Gesundheits-Web-App mit personalisiertem AI Coach als HTL-Diplomarbeit. Entwicklung auf Windows mit Cursor, GitHub und Vercel. Keine native App in diesem Release. `apps/companion` ist ein optionales Expo-Gerüst und nicht Teil des Release-Pfads.

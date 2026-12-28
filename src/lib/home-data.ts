@@ -472,6 +472,9 @@ export async function loadHomeData(
         currentDays: nutritionStreakRow.effectiveDays,
         longestDays: nutritionStreakRow.longestDays,
         pendingToday: nutritionStreakRow.pendingToday,
+        lastTrackedAt: nutritionStreakRow.lastTrackedAt
+          ? nutritionStreakRow.lastTrackedAt.toISOString()
+          : null,
       },
       activeSession: training?.activeSession ?? null,
       nextWorkout: training?.nextWorkout ?? null,

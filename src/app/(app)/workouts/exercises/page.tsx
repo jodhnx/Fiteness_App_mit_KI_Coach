@@ -68,10 +68,11 @@ export default function ExercisesPage() {
     loading: searchLoading,
     loadMore: loadMoreSearch,
     hasMore: searchHasMore,
+    error: searchError,
   } = useExerciseLibrarySearch(
     search,
     { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 100, enabled: isSearching, debounceMs: 150 }
+    { limit: 400, enabled: isSearching, debounceMs: 150 }
   );
 
   const {
@@ -79,10 +80,11 @@ export default function ExercisesPage() {
     loading: browseLoading,
     loadMore: loadMoreBrowse,
     hasMore: browseHasMore,
+    error: browseError,
   } = useExerciseLibrarySearch(
     "",
     { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 80, enabled: (tab === "all" || tab === "frequent" || tab === "custom") && !isSearching, debounceMs: 0 }
+    { limit: 400, enabled: (tab === "all" || tab === "frequent" || tab === "custom") && !isSearching, debounceMs: 0 }
   );
 
   const loadLists = useCallback(async () => {
@@ -161,6 +163,7 @@ export default function ExercisesPage() {
   }, [isSearching, searchResults, tab, favorites, recent, browseResults, muscle, equipment]);
 
   const loading = isSearching ? searchLoading : tab === "all" ? browseLoading : listsLoading;
+  const loadError = isSearching ? searchError : tab === "all" ? browseError : null;
 
   const tabs: { id: Tab; label: string; icon: typeof Star }[] = [
     { id: "all", label: "Alle", icon: Dumbbell },
@@ -254,10 +257,13 @@ export default function ExercisesPage() {
         </div>
 
       <div className="space-y-2">
-        {loading && list.length === 0 && (
+        {(loading || (!loadError && list.length === 0 && tab === "all" && !isSearching)) && list.length === 0 && (
           <p className={cn("text-sm text-center py-8", wMuted)}>Lädt…</p>
         )}
-        {!loading && list.length === 0 && (
+        {!loading && loadError && list.length === 0 && (
+          <p className={cn("text-sm text-center py-8", wMuted)}>{loadError}</p>
+        )}
+        {!loading && !loadError && list.length === 0 && (tab !== "all" || isSearching) && (
           <p className={cn("text-sm text-center py-8", wMuted)}>
             {tab === "favorites"
               ? "Noch keine Favoriten — öffne eine Übung und merke sie."

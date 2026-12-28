@@ -23,6 +23,7 @@ import type { MuscleRecovery } from "@/lib/recovery-shared";
 import { computeHomeHighlight, buildDayFocusItems } from "@/lib/home-smart-layout";
 import { isSameDay } from "date-fns";
 import { PROFILE_CACHE_KEY } from "@/lib/nutrition-sync";
+import { resolveNutritionStreakDisplay } from "@/lib/nutrition-streak-display";
 import { canonicalNutritionForDisplay } from "@/lib/nutrition-to-home";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { HomeQuickStats } from "@/components/home/home-quick-stats";
@@ -139,8 +140,9 @@ export default function HomePage() {
   }, [data.activeSession?.id]);
 
   const activeSessionId = workoutCleared ? null : data.activeSession?.id ?? null;
-  const nutritionStreakDays = data.nutritionStreak?.currentDays ?? 0;
-  const nutritionStreakPending = Boolean(data.nutritionStreak?.pendingToday);
+  const resolvedStreak = resolveNutritionStreakDisplay(data.nutritionStreak);
+  const nutritionStreakDays = resolvedStreak?.currentDays ?? 0;
+  const nutritionStreakPending = Boolean(resolvedStreak?.pendingToday);
 
   const recoveryMuscles: MuscleRecovery[] = useMemo(
     () => filterDisplayMuscles((data.recovery?.muscles ?? []) as MuscleRecovery[]),

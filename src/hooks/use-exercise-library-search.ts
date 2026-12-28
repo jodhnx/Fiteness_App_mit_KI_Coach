@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
+import {
+  filterExerciseCatalog,
+  readExerciseCatalogCache,
+  writeExerciseCatalogCache,
+} from "@/lib/exercise-catalog-cache";
 
 export type LibraryExercise = {
   id: string;
@@ -29,19 +34,21 @@ export function useExerciseLibrarySearch(
   filters: { muscle?: string; equipment?: string; difficulty?: string },
   options: Options = {}
 ) {
-  const { limit = 120, enabled = true, debounceMs = 150, compact = false } = options;
+  const { limit = 400, enabled = true, debounceMs = 150, compact = false } = options;
   const debouncedQ = useDebounce(search.trim(), debounceMs);
-  const [exercises, setExercises] = useState<LibraryExercise[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [total, setTotal] = useState(0);
-  const [libraryCount, setLibraryCount] = useState(0);
-  const [seeding, setSeeding] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const retryRef = useRef(0);
-  const cacheRef = useRef(
-    new Map<string, { exercises: LibraryExercise[]; total: number; libraryCount: number }>()
+  const cachedCatalog = typeof window !== "undefined" ? readExerciseCatalogCache() : null;
+  const [exercises, setExercises] = useState<LibraryExercise[]>(() =>
+    cachedCatalog
+      ? filterExerciseCatalog(cachedCatalog.exercises, search, filters).slice(0, limit)
+      : []
   );
+  const [loading, setLoading] = useState(() => enabled && !cachedCatalog);
+  const [error, setError] = useState<string | null>(null);
+  const [total, setTotal] = useState(cachedCatalog?.total ?? 0);
+  const [libraryCount, setLibraryCount] = useState(cachedCatalog?.libraryCount ?? 0);
+  const [seeding, setSeeding] = useState(false);
+  const loadingMore = false;
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     if (!enabled) return;
@@ -54,31 +61,31 @@ export function useExerciseLibrarySearch(
   }, [enabled, search]);
 
   useEffect(() => {
-    if (!enabled) return;
-
-    const controller = new AbortController();
-    const params = new URLSearchParams({
-      limit: String(limit),
-      sort: debouncedQ ? "name" : "popularity",
-    });
-    if (debouncedQ) params.set("q", debouncedQ);
-    if (filters.muscle) params.set("muscle", filters.muscle);
-    if (filters.equipment) params.set("equipment", filters.equipment);
-    if (filters.difficulty) params.set("difficulty", filters.difficulty);
-    if (compact) params.set("compact", "1");
-    const cacheKey = params.toString();
-    const cached = cacheRef.current.get(cacheKey);
-    if (cached) {
-      setExercises(cached.exercises);
-      setTotal(cached.total);
-      setLibraryCount(cached.libraryCount);
+    if (!enabled) {
       setLoading(false);
-      setError(null);
       return;
     }
 
-    setLoading(true);
-    setError(null);
+    const requestId = ++requestIdRef.current;
+    const controller = new AbortController();
+    const cached = readExerciseCatalogCache();
+    if (cached?.exercises.length) {
+      const filtered = filterExerciseCatalog(cached.exercises, debouncedQ, filters);
+      setExercises(filtered.slice(0, limit));
+      setTotal(filtered.length);
+      setLibraryCount(cached.libraryCount);
+      setLoading(false);
+      setError(null);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
+    const params = new URLSearchParams({
+      limit: String(Math.max(limit, 400)),
+      sort: debouncedQ ? "name" : "popularity",
+    });
+    if (compact) params.set("compact", "1");
 
     fetch(`/api/exercises?${params}`, {
       signal: controller.signal,
@@ -96,73 +103,42 @@ export function useExerciseLibrarySearch(
         }
         const list = (data.exercises ?? []) as LibraryExercise[];
         const count = (data as { libraryCount?: number }).libraryCount ?? list.length;
-        setLibraryCount(count);
-        setSeeding(count > 0 && count < 50);
-        const nextTotal = (data as { total?: number }).total ?? list.length;
-        cacheRef.current.set(cacheKey, {
+        writeExerciseCatalogCache({
           exercises: list,
-          total: nextTotal,
+          total: (data as { total?: number }).total ?? list.length,
           libraryCount: count,
         });
-        setExercises(list);
-        setTotal(nextTotal);
-
-        if (list.length === 0 && count < 50 && retryRef.current < 2) {
-          retryRef.current += 1;
-          setTimeout(() => {
-            if (!controller.signal.aborted) {
-              void fetch(`/api/exercises?${params}`, { credentials: "include" })
-                .then((r) => r.json())
-                .then((retry) => {
-                  const retryList = (retry.exercises ?? []) as LibraryExercise[];
-                  if (retryList.length > 0) {
-                    setExercises(retryList);
-                    setTotal(retry.total ?? retryList.length);
-                    setLibraryCount(retry.libraryCount ?? retryList.length);
-                    setSeeding(false);
-                  }
-                })
-                .catch(() => undefined);
-            }
-          }, 1500);
-        } else if (list.length > 0) {
-          retryRef.current = 0;
-        }
+        if (requestId !== requestIdRef.current) return;
+        const filtered = filterExerciseCatalog(list, debouncedQ, filters);
+        setLibraryCount(count);
+        setSeeding(count > 0 && count < 50);
+        setExercises(filtered.slice(0, limit));
+        setTotal(filtered.length);
+        setError(null);
       })
       .catch((e) => {
         if (e instanceof Error && e.name === "AbortError") return;
+        if (requestId !== requestIdRef.current) return;
         setError(e instanceof Error ? e.message : "Suche fehlgeschlagen");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (controller.signal.aborted) return;
+        if (requestId !== requestIdRef.current) return;
+        setLoading(false);
+      });
 
     return () => controller.abort();
+    // Filter object identity changes every render; primitive fields are the real inputs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedQ, filters.muscle, filters.equipment, filters.difficulty, limit, enabled, compact]);
 
   const loadMore = () => {
     if (!enabled || loading || loadingMore || exercises.length >= total) return;
-    const params = new URLSearchParams({
-      limit: String(limit),
-      offset: String(exercises.length),
-      sort: debouncedQ ? "name" : "popularity",
-    });
-    if (debouncedQ) params.set("q", debouncedQ);
-    if (filters.muscle) params.set("muscle", filters.muscle);
-    if (filters.equipment) params.set("equipment", filters.equipment);
-    if (filters.difficulty) params.set("difficulty", filters.difficulty);
-    if (compact) params.set("compact", "1");
-    setLoadingMore(true);
-    fetch(`/api/exercises?${params}`, { credentials: "include" })
-      .then((res) => res.json())
-      .then((data) => {
-        const next = (data.exercises ?? []) as LibraryExercise[];
-        setExercises((prev) => {
-          const seen = new Set(prev.map((row) => row.id));
-          return [...prev, ...next.filter((row) => !seen.has(row.id))];
-        });
-        setTotal((data as { total?: number }).total ?? total);
-      })
-      .catch(() => undefined)
-      .finally(() => setLoadingMore(false));
+    const cached = readExerciseCatalogCache();
+    if (!cached) return;
+    const filtered = filterExerciseCatalog(cached.exercises, debouncedQ, filters);
+    setExercises(filtered.slice(0, exercises.length + limit));
+    setTotal(filtered.length);
   };
 
   return {

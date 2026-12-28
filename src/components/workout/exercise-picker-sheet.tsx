@@ -174,7 +174,7 @@ export function ExercisePickerSheet({
   } = useExerciseLibrarySearch(
     search,
     { muscle: muscle || undefined, equipment: equipment || undefined, difficulty: difficulty || undefined },
-    { limit: 40, enabled: catalogEnabled, debounceMs: 150, compact: true }
+    { limit: 400, enabled: catalogEnabled, debounceMs: 150, compact: true }
   );
 
   const loadLists = useCallback(async () => {
@@ -311,7 +311,6 @@ export function ExercisePickerSheet({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-12 pl-10 text-base rounded-2xl bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800"
-            autoFocus
           />
         </div>
 
@@ -425,10 +424,10 @@ export function ExercisePickerSheet({
             }
           }}
         >
-          {loading && list.length === 0 && (
+          {(loading || (tab === "all" && !isSearching && list.length === 0)) && list.length === 0 && (
             <p className="text-sm text-zinc-500 text-center py-8">Lädt…</p>
           )}
-          {!loading && list.length === 0 && (
+          {!loading && list.length === 0 && (tab !== "all" || isSearching) && (
             <p className="text-sm text-zinc-500 text-center py-8">
               {isSearching ? "Keine Treffer — anderen Begriff versuchen" : "Noch keine Einträge"}
             </p>

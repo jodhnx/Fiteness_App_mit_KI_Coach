@@ -59,7 +59,7 @@ export default function ExercisePickPage() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const searchUrl = useMemo(() => {
-    const params = new URLSearchParams({ limit: "80", sort: "popularity" });
+    const params = new URLSearchParams({ limit: "400", sort: "popularity" });
     if (debouncedQ) params.set("q", debouncedQ);
     if (muscle) params.set("muscle", muscle);
     if (difficulty) params.set("difficulty", difficulty);

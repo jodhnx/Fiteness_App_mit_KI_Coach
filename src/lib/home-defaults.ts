@@ -27,7 +27,12 @@ export type HomeDataPayload = {
   weightKg: number | null;
   streak: { currentDays: number; longestDays?: number } | null;
   trainingStreak: { currentDays: number; longestDays?: number } | null;
-  nutritionStreak: { currentDays: number; longestDays?: number; pendingToday?: boolean } | null;
+  nutritionStreak: {
+    currentDays: number;
+    longestDays?: number;
+    pendingToday?: boolean;
+    lastTrackedAt?: string | null;
+  } | null;
   activeSession: { id: string } | null;
   coach: HomeCoach;
   activityWeek: {
@@ -232,6 +237,10 @@ export function normalizeHomeData(raw: unknown): HomeDataPayload {
           currentDays: num((d.nutritionStreak as { currentDays?: number }).currentDays, 0),
           longestDays: num((d.nutritionStreak as { longestDays?: number }).longestDays, 0),
           pendingToday: Boolean((d.nutritionStreak as { pendingToday?: boolean }).pendingToday),
+          lastTrackedAt:
+            typeof (d.nutritionStreak as { lastTrackedAt?: string | null }).lastTrackedAt === "string"
+              ? (d.nutritionStreak as { lastTrackedAt?: string | null }).lastTrackedAt
+              : null,
         }
       : null;
 

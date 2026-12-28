@@ -81,7 +81,14 @@ export function ExerciseVisual({
             loading="lazy"
             decoding="async"
             className="h-full w-full object-contain p-1 invert dark:invert-0"
-            onError={() => setFailed(true)}
+            onError={(event) => {
+              const img = event.currentTarget;
+              if (img.src.includes("frame-2.png")) {
+                img.src = img.src.replace("frame-2.png", "frame-1.png");
+                return;
+              }
+              setFailed(true);
+            }}
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] font-semibold text-zinc-500">
@@ -105,7 +112,14 @@ export function ExerciseVisual({
             loading="lazy"
             decoding="async"
             className={cn("mx-auto w-full object-contain p-3 invert dark:invert-0", sizeClass)}
-            onError={() => setFailed(true)}
+            onError={(event) => {
+              const img = event.currentTarget;
+              if (img.src.includes("frame-2.png")) {
+                img.src = img.src.replace("frame-2.png", "frame-1.png");
+                return;
+              }
+              setFailed(true);
+            }}
           />
         ) : (
           <div className={cn("flex items-center justify-center text-sm text-zinc-500", sizeClass)}>{name}</div>

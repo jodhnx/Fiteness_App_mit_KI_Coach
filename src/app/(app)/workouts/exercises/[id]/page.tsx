@@ -34,7 +34,7 @@ export default function ExerciseStatsPage() {
   const id = params.id as string;
   const [range, setRange] = useState<"day" | "week" | "month" | "year" | "all">("month");
   const [favorite, setFavorite] = useState(false);
-  const { data } = useCachedFetch<{
+  const { data, loading, error } = useCachedFetch<{
     exercise: {
       id?: string;
       slug: string;
@@ -63,12 +63,15 @@ export default function ExerciseStatsPage() {
     ratingCount: number;
     popularity: number;
   }>(`exercise-stats-${id}-${range}`, `/api/exercises/${id}/stats?range=${range}`, 90_000, 8000, {
-    revalidateOnMount: false,
+    revalidateOnMount: true,
     staleRatio: 0.9,
   });
 
   if (!data?.exercise) {
-    return <p className="text-zinc-500 animate-pulse">Lädt...</p>;
+    if (error) {
+      return <p className="text-zinc-500">{error}</p>;
+    }
+    return <p className="text-zinc-500 animate-pulse">{loading ? "Lädt..." : "Übung wird geladen…"}</p>;
   }
 
   const chartData = data.progressChart.map((p) => ({

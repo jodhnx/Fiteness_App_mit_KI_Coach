@@ -791,6 +791,16 @@ Weitere Tests: test-nutrition-streak.ts 18/18, test-wearable-foundation.ts grün
 Einschränkungen: echte Nutzer-Importe für Ruhepuls/HRV/Schlaf nur am jeweiligen Konto bestätigbar. Kein Commit/Push/Deployment.
 ```
 
+## Fix 28.12.2026 – Übungen, Picker, Streak-Start
+```text
+Datum / Task-ID: FIX-EXERCISES-STREAK
+Status: ABGESCHLOSSEN (lokal)
+Ursache: Übungsseite und Picker starteten mit loading=false und zeigten deshalb kurz/fälschlich „Keine Übungen gefunden“ bzw. „Noch keine Einträge“. Katalog war auf 80/40 begrenzt. Picker öffnete die Tastatur per autoFocus. Streak kam aus altem Home-Cache ohne Neuberechnung gegen den lokalen Kalendertag.
+Implementiert: voller Katalog (302), Cache-first, kein Empty-Flash, kein Auto-Fokus, lastTrackedAt für Streak-Anzeige.
+Typecheck/Build: tsc und npm run build grün
+Tests: test-nutrition-streak.ts 18/18, test-nutrition-streak-display.ts 3/3
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:
