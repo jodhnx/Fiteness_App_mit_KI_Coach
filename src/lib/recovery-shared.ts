@@ -5,7 +5,9 @@ export const DISPLAY_MUSCLE_GROUPS = [
   "SHOULDERS",
   "BICEPS",
   "TRICEPS",
+  "FOREARMS",
   "LEGS",
+  "CALVES",
   "ABS",
 ] as const;
 

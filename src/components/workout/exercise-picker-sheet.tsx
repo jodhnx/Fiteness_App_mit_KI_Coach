@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Search, Star, Clock, Check, Dumbbell } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useExerciseLibrarySearch, type LibraryExercise } from "@/hooks/use-exercise-library-search";
@@ -138,6 +139,14 @@ export function ExercisePickerSheet({
 
   useBodyScrollLock(open);
 
+  useEffect(() => {
+    if (!open) return;
+    document.body.dataset.exercisePicker = "open";
+    return () => {
+      delete document.body.dataset.exercisePicker;
+    };
+  }, [open]);
+
   const catalogEnabled = open;
   const {
     exercises: catalogResults,
@@ -246,7 +255,7 @@ export function ExercisePickerSheet({
     listRef.current.scrollTop = scrollTopRef.current;
   }, [open, list.length]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const tabs: { id: Tab; label: string; icon: typeof Star }[] = [
     { id: "all", label: "Alle", icon: Dumbbell },
@@ -256,8 +265,8 @@ export function ExercisePickerSheet({
     { id: "custom", label: "Eigene", icon: Star },
   ];
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#f4f7fa] backdrop-blur-md dark:bg-zinc-950/98">
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex flex-col bg-[#f4f7fa] dark:bg-zinc-950">
       <div className="flex items-center gap-2 border-b border-zinc-200 bg-white px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 dark:border-white/10 dark:bg-transparent">
         <h2 className="flex-1 text-base font-bold text-zinc-900 dark:text-white">Übung hinzufügen</h2>
         <button
@@ -280,6 +289,21 @@ export function ExercisePickerSheet({
             className="h-10 rounded-xl border-zinc-200 bg-white pl-9 text-sm dark:border-zinc-800 dark:bg-zinc-900"
           />
         </div>
+
+        {multiple && (
+          <div className="mt-2 shrink-0">
+            <button
+              type="button"
+              disabled={selected.length === 0}
+              onClick={confirmSelection}
+              className="h-11 w-full rounded-2xl bg-accent text-sm font-semibold text-white disabled:opacity-40"
+            >
+              {selected.length === 0
+                ? "Übungen auswählen"
+                : `+ ${selected.length} ${selected.length === 1 ? "Übung" : "Übungen"} hinzufügen`}
+            </button>
+          </div>
+        )}
 
         <div className="mt-2 flex shrink-0 gap-1.5 overflow-x-auto pb-1">
           {tabs.map((t) => (
@@ -341,20 +365,7 @@ export function ExercisePickerSheet({
         </div>
       </div>
 
-      {multiple && (
-        <div className="shrink-0 border-t border-zinc-200 bg-white px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-white/10 dark:bg-zinc-950">
-          <button
-            type="button"
-            disabled={selected.length === 0}
-            onClick={confirmSelection}
-            className="h-11 w-full rounded-2xl bg-accent text-sm font-semibold text-white disabled:opacity-40"
-          >
-            {selected.length === 0
-              ? "Übungen auswählen"
-              : `+ ${selected.length} ${selected.length === 1 ? "Übung" : "Übungen"} hinzufügen`}
-          </button>
-        </div>
-      )}
-    </div>
+    </div>,
+    document.body
   );
 }

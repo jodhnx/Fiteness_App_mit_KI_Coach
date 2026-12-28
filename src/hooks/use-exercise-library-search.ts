@@ -53,12 +53,18 @@ export function useExerciseLibrarySearch(
   useEffect(() => {
     if (!enabled) return;
     const liveQ = search.trim().toLowerCase();
+    const cached = readExerciseCatalogCache();
+    if (cached?.exercises.length) {
+      setExercises(filterExerciseCatalog(cached.exercises, liveQ, filters).slice(0, limit));
+      return;
+    }
     if (liveQ) {
       setExercises((prev) =>
         prev.filter((exercise) => exercise.name.toLowerCase().includes(liveQ))
       );
     }
-  }, [enabled, search]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, search, limit]);
 
   useEffect(() => {
     if (!enabled) {
@@ -102,6 +108,9 @@ export function useExerciseLibrarySearch(
           throw new Error(msg);
         }
         const list = (data.exercises ?? []) as LibraryExercise[];
+        if (list.length === 0) {
+          throw new Error("Übungen nicht geladen");
+        }
         const count = (data as { libraryCount?: number }).libraryCount ?? list.length;
         writeExerciseCatalogCache({
           exercises: list,
@@ -119,6 +128,12 @@ export function useExerciseLibrarySearch(
       .catch((e) => {
         if (e instanceof Error && e.name === "AbortError") return;
         if (requestId !== requestIdRef.current) return;
+        const cached = readExerciseCatalogCache();
+        if (cached?.exercises.length) {
+          setExercises(filterExerciseCatalog(cached.exercises, debouncedQ, filters).slice(0, limit));
+          setError(null);
+          return;
+        }
         setError(e instanceof Error ? e.message : "Suche fehlgeschlagen");
       })
       .finally(() => {

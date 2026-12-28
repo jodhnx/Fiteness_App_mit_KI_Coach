@@ -263,8 +263,11 @@ function NutritionPageInner() {
     refreshFoodHistoryCache();
     toast.success("Lebensmittel hinzugefügt ✓", { duration: 1600 });
     const home = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY);
-    const days = home?.nutritionStreak?.currentDays;
-    if (typeof days === "number") setStreakDays(days);
+    const resolved = resolveNutritionStreakDisplay(home?.nutritionStreak);
+    if (resolved) {
+      setStreakDays(resolved.currentDays);
+      setStreakPending(Boolean(resolved.pendingToday));
+    }
   }, [dismissSearchPanel]);
 
   const { quickAdd, adding: quickAdding } = useFoodQuickAdd({
@@ -486,8 +489,11 @@ function NutritionPageInner() {
           else dashboardRef.current = updated;
           refreshFoodHistoryCache();
           const home = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY);
-          const days = home?.nutritionStreak?.currentDays;
-          if (typeof days === "number") setStreakDays(days);
+          const resolved = resolveNutritionStreakDisplay(home?.nutritionStreak);
+          if (resolved) {
+            setStreakDays(resolved.currentDays);
+            setStreakPending(Boolean(resolved.pendingToday));
+          }
         } catch {
           reload();
           toast.error("Netzwerkfehler — Eintrag wurde zurückgesetzt");
@@ -574,8 +580,11 @@ function NutritionPageInner() {
       foodAiSaveLockRef.current = false;
       refreshFoodHistoryCache();
       const home = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY);
-      const days = home?.nutritionStreak?.currentDays;
-      if (typeof days === "number") setStreakDays(days);
+      const resolved = resolveNutritionStreakDisplay(home?.nutritionStreak);
+      if (resolved) {
+        setStreakDays(resolved.currentDays);
+        setStreakPending(Boolean(resolved.pendingToday));
+      }
       toast.success("Mahlzeit hinzugefügt ✓", { duration: 2000 });
     },
     [applyOptimistic, applyDashboard, reload, selectedDay]
@@ -754,8 +763,11 @@ function NutritionPageInner() {
           onSuccess={() => {
             refreshFoodHistoryCache();
             const home = getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY);
-            const days = home?.nutritionStreak?.currentDays;
-            if (typeof days === "number") setStreakDays(days);
+            const resolved = resolveNutritionStreakDisplay(home?.nutritionStreak);
+            if (resolved) {
+              setStreakDays(resolved.currentDays);
+              setStreakPending(Boolean(resolved.pendingToday));
+            }
           }}
         />
       )}

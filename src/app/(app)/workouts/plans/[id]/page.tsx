@@ -748,9 +748,8 @@ export default function PlanEditorPage() {
         </Card>
       )}
 
-      {(pickerOpen || replaceTargetId) && (
-        <ExercisePickerSheet
-          open={pickerOpen}
+      <ExercisePickerSheet
+          open={pickerOpen || Boolean(replaceTargetId)}
           multiple={!replaceTargetId}
           onClose={() => {
             setPickerOpen(false);
@@ -761,7 +760,6 @@ export default function PlanEditorPage() {
           onPickBatch={(exercises) => void handlePickerBatch(exercises)}
           excludeIds={replaceTargetId ? [] : excludeExerciseIds}
         />
-      )}
     </div>
   );
 }

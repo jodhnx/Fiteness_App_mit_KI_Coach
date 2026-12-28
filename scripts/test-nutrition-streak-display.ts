@@ -29,6 +29,10 @@ assert(
   )?.pendingToday === true
 );
 assert(
+  "cache without lastTrackedAt stays hidden",
+  resolveNutritionStreakDisplay({ currentDays: 4 }, "2026-12-28")?.currentDays === 0
+);
+assert(
   "missed full day hides stale cached streak",
   resolveNutritionStreakDisplay(
     { currentDays: 4, lastTrackedAt: "2026-12-26T00:00:00.000Z" },

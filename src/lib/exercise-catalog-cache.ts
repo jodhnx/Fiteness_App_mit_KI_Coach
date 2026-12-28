@@ -15,6 +15,7 @@ export function readExerciseCatalogCache(): ExerciseCatalogCache | null {
 }
 
 export function writeExerciseCatalogCache(next: ExerciseCatalogCache) {
+  if (!next.exercises.length) return;
   setCached(EXERCISE_CATALOG_CACHE_KEY, next, TTL_MS);
 }
 

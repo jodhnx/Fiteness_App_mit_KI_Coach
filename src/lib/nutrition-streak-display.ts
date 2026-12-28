@@ -27,10 +27,10 @@ export function resolveNutritionStreakDisplay(
   const lastYmd = streak.lastTrackedAt ? ymdFromTrackedAt(streak.lastTrackedAt) : null;
   if (!lastYmd) {
     return {
-      currentDays: streak.currentDays,
+      currentDays: 0,
       longestDays: streak.longestDays,
-      pendingToday: Boolean(streak.pendingToday),
-      lastTrackedAt: streak.lastTrackedAt ?? null,
+      pendingToday: false,
+      lastTrackedAt: null,
     };
   }
   const gap = calendarGapDays(todayYmd, lastYmd);
