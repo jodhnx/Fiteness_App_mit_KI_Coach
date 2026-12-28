@@ -61,6 +61,14 @@ export function toStandardUnit(
     case "RESTING_HEART_RATE":
       if (u === "bpm" || u === "count/min") return { value: n, unit: "bpm" };
       throw new UnitConversionError(`${metric}: Einheit „${unit}“ ist nicht bpm`);
+    case "RESPIRATORY_RATE":
+      if (u === "count/min") return { value: n, unit: "breaths/min" };
+      throw new UnitConversionError(`${metric}: Einheit „${unit}“ ist nicht Atemzüge pro Minute`);
+    case "VO2_MAX":
+      if (u === "ml/(kg·min)" || u === "ml/min·kg" || u === "ml/kg·min") {
+        return { value: n, unit: "ml/kg/min" };
+      }
+      throw new UnitConversionError(`${metric}: Einheit „${unit}“ unbekannt`);
     default:
       throw new UnitConversionError(
         `${metric}: Einheit „${unit}“ wird nicht in ${target} umgerechnet`

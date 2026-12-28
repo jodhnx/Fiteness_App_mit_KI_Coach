@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, sessionCompletedVolume } from "@/lib/workout-metrics";
 
 export const KEY_LIFTS = [
   {
@@ -101,6 +101,7 @@ export async function buildRecordHighlights(userId: string): Promise<RecordHighl
   let mostReps: RecordHighlights["mostReps"] = null;
 
   for (const set of completedSets) {
+    if (!isWorkingSet(set.setKind)) continue;
     const w = set.weightKg ?? 0;
     const r = set.reps ?? 0;
     const date = (set.session.completedAt ?? set.session.startedAt).toISOString();
@@ -121,11 +122,7 @@ export async function buildRecordHighlights(userId: string): Promise<RecordHighl
 
   let highestSessionVolume: RecordHighlights["highestSessionVolume"] = null;
   for (const s of sessions) {
-    let vol = 0;
-    for (const set of s.sets) {
-      if (set.completed !== true) continue;
-      vol += setVolume(set.reps, set.weightKg);
-    }
+    const vol = sessionCompletedVolume(s.sets);
     if (!highestSessionVolume || vol > highestSessionVolume.volumeKg) {
       highestSessionVolume = {
         volumeKg: Math.round(vol),

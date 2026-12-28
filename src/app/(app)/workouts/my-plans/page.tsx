@@ -514,8 +514,8 @@ export default function MyPlansPage() {
             <Link href="/workouts/quick">
               <Button variant="secondary" className="rounded-2xl px-6">Quick Workout</Button>
             </Link>
-            <Link href="/workouts/generator">
-              <Button variant="ghost" className="rounded-2xl px-6">AI Plan Generator</Button>
+            <Link href="/workouts/discover">
+              <Button variant="ghost" className="rounded-2xl px-6">Trainingsplan entdecken</Button>
             </Link>
           </div>
         </div>

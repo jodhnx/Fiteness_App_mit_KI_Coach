@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { analyzeTrainingWarnings } from "@/lib/plan-science-engine";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { subWeeks, format, parseISO, startOfDay, endOfDay } from "date-fns";
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const to = req.nextUrl.searchParams.get("to");
     const take = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? 100), 200);
 
-    const sessions = await prisma.workoutSession.findMany({
+    const rows = await prisma.workoutSession.findMany({
       where: {
         userId: session.user.id,
         status: "COMPLETED",
@@ -37,6 +37,12 @@ export async function GET(req: NextRequest) {
       orderBy: { completedAt: "desc" },
       take,
     });
+
+    // Every figure below counts completed working sets only.
+    const sessions = rows.map((row) => ({
+      ...row,
+      sets: row.sets.filter((set) => set.completed && isWorkingSet(set.setKind)),
+    }));
 
     const exerciseIds = [
       ...new Set(

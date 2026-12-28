@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from "react";
 import Link from "next/link";
-import { Trophy, TrendingUp, Clock, Dumbbell, Flame } from "lucide-react";
+import { Trophy, Clock, Dumbbell, Flame } from "lucide-react";
 
 type Props = {
   trainingHistory: {
@@ -12,10 +12,6 @@ type Props = {
     completedAt: string | null;
     durationMin: number | null;
   }[];
-  streaks: {
-    training: { currentDays: number; longestDays: number } | null;
-    active: { currentDays: number; longestDays: number } | null;
-  };
   personalRecords: {
     id: string;
     exerciseName: string;
@@ -27,7 +23,6 @@ type Props = {
 
 export const ProgressStatsSection = memo(function ProgressStatsSection({
   trainingHistory,
-  streaks,
   personalRecords,
 }: Props) {
   const { totalMin, trainingWeeks, topExercises } = useMemo(() => {
@@ -83,13 +78,6 @@ export const ProgressStatsSection = memo(function ProgressStatsSection({
           <p className="text-[10px] text-zinc-500 uppercase">Gesamtzeit</p>
         </div>
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900/70">
-          <TrendingUp className="h-4 w-4 text-emerald-500 mb-1" />
-          <p className="text-lg font-bold text-zinc-900 dark:text-white tabular-nums">
-            {streaks.training?.currentDays ?? 0}
-          </p>
-          <p className="text-[10px] text-zinc-500 uppercase">Training-Streak</p>
-        </div>
-        <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900/70">
           <Trophy className="h-4 w-4 text-violet-500 mb-1" />
           <p className="text-lg font-bold text-zinc-900 dark:text-white tabular-nums">{personalRecords.length}</p>
           <p className="text-[10px] text-zinc-500 uppercase">Rekorde</p>
@@ -120,7 +108,7 @@ export const ProgressStatsSection = memo(function ProgressStatsSection({
             {bodyAreas.map(([area, n]) => (
               <span
                 key={area}
-                className="rounded-lg bg-zinc-800/80 px-3 py-1.5 text-xs text-zinc-300"
+                className="rounded-lg bg-zinc-100 px-3 py-1.5 text-xs text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-300"
               >
                 {area}: {n} PRs
               </span>

@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,13 +11,22 @@ import { toast } from "sonner";
 
 function ResetForm() {
   const params = useSearchParams();
+  const router = useRouter();
   const token = params.get("token");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     const form = new FormData(e.currentTarget);
+    if (token) {
+      const password = String(form.get("password") ?? "");
+      const confirm = String(form.get("confirm") ?? "");
+      if (password !== confirm) {
+        toast.error("Die Passwörter stimmen nicht überein.");
+        return;
+      }
+    }
+    setLoading(true);
     const body = token
       ? { token, password: form.get("password") }
       : { email: form.get("email") };
@@ -32,15 +41,13 @@ function ResetForm() {
       toast.error(data.error ?? "Fehler");
       return;
     }
-    if (process.env.NODE_ENV === "development" && data.resetUrl) {
-      toast.message("Reset-Link (nur Entwicklung)", { description: data.resetUrl });
-    }
     toast.success(
       data.message ??
         (token
           ? "Passwort aktualisiert"
           : "Falls die E-Mail existiert, wurde ein Link gesendet")
     );
+    if (token) router.push("/login");
   }
 
   return (
@@ -58,10 +65,16 @@ function ResetForm() {
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
             {token ? (
-              <div>
-                <Label htmlFor="password">Neues Passwort</Label>
-                <Input id="password" name="password" type="password" minLength={8} required className="keyboard-stable-input" />
-              </div>
+              <>
+                <div>
+                  <Label htmlFor="password">Neues Passwort</Label>
+                  <Input id="password" name="password" type="password" minLength={8} required className="keyboard-stable-input" />
+                </div>
+                <div>
+                  <Label htmlFor="confirm">Passwort wiederholen</Label>
+                  <Input id="confirm" name="confirm" type="password" minLength={8} required className="keyboard-stable-input" />
+                </div>
+              </>
             ) : (
               <div>
                 <Label htmlFor="email">E-Mail</Label>

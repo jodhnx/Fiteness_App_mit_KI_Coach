@@ -34,8 +34,8 @@ import { resetBodyScroll } from "@/lib/scroll-lock";
 import type { FoodAIItem } from "@/lib/food/food-ai-schema";
 import { nutritionDayKey } from "@/lib/nutrition-day";
 import { NutritionQuickActions } from "@/components/nutrition/nutrition-quick-actions";
-import { NutritionActivePlanCard } from "@/components/nutrition/nutrition-active-plan-card";
 import { NutritionDayCalendar } from "@/components/nutrition/nutrition-day-calendar";
+import { NutritionWeekBar } from "@/components/nutrition/nutrition-week-bar";
 import { MONTH_LABELS_DE } from "@/lib/nutrition-calendar";
 
 const FoodAddPopup = dynamic(
@@ -185,12 +185,6 @@ function NutritionPageInner() {
       /* ignore */
     }
   }, [selectedDay]);
-
-  const shiftDay = (delta: number) => {
-    const [y, m, d] = selectedDay.split("-").map(Number);
-    const next = new Date(y, m - 1, d + delta);
-    setSelectedDay(nutritionDayKey(next));
-  };
 
   const { dashboard, loading, reload, applyDashboard, viewingToday } =
     useNutritionPageDashboard(selectedDay, 120_000);
@@ -585,14 +579,6 @@ function NutritionPageInner() {
       bottomNav={false}
       maxWidth="full"
     >
-      <div className="flex items-center gap-2">
-        <button type="button" className="h-11 px-3 rounded-xl border border-zinc-200 text-sm dark:border-white/10" onClick={() => shiftDay(-1)}>
-          Vorheriger Tag
-        </button>
-        <button type="button" className="h-11 px-3 rounded-xl border border-zinc-200 text-sm dark:border-white/10" onClick={() => shiftDay(1)}>
-          Nächster Tag
-        </button>
-      </div>
       <header className="flex items-center gap-2 min-h-11">
         <div className="flex-1 min-w-0">
           <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -637,6 +623,12 @@ function NutritionPageInner() {
         </Link>
       </header>
 
+      <NutritionWeekBar
+        selectedDay={selectedDay}
+        onSelectDay={setSelectedDay}
+        onOpenMonth={() => setCalendarOpen(true)}
+      />
+
       <NutritionDayCalendar
         open={calendarOpen}
         onClose={() => setCalendarOpen(false)}
@@ -668,7 +660,6 @@ function NutritionPageInner() {
             dashboard={dashboard}
             loading={loading}
           />
-          <NutritionActivePlanCard />
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 space-y-2">

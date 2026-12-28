@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { SupportCategory } from "@prisma/client";
-import { ArrowLeft, Send, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Send, CheckCircle2, Copy, Mail } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import {
   SUPPORT_CATEGORIES,
   SUPPORT_QUICK_TOPICS,
+  DEFAULT_SUPPORT_EMAIL,
 } from "@/lib/support-config";
 import { useCachedFetch } from "@/hooks/use-cached-fetch";
 import { PROFILE_CACHE_KEY } from "@/lib/nutrition-sync";
@@ -165,6 +166,37 @@ export default function SupportPage() {
           subtitle="FAQ · Kontakt · Problem melden · Feature Request"
         />
       </div>
+
+      <section className="rounded-2xl border border-zinc-200 bg-white p-4 space-y-3 shadow-sm dark:border-white/[0.08] dark:bg-zinc-900/35 dark:shadow-none">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+          Support-Adresse
+        </p>
+        <p className="text-sm font-semibold text-zinc-900 dark:text-white break-all">
+          {DEFAULT_SUPPORT_EMAIL}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-200 text-sm font-medium dark:border-white/10"
+            onClick={() => {
+              void navigator.clipboard.writeText(DEFAULT_SUPPORT_EMAIL).then(
+                () => toast.success("Adresse kopiert"),
+                () => toast.error("Kopieren fehlgeschlagen")
+              );
+            }}
+          >
+            <Copy className="h-4 w-4" />
+            Kopieren
+          </button>
+          <a
+            href={`mailto:${DEFAULT_SUPPORT_EMAIL}`}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white"
+          >
+            <Mail className="h-4 w-4" />
+            E-Mail öffnen
+          </a>
+        </div>
+      </section>
 
       <section className="space-y-2">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500 px-0.5">

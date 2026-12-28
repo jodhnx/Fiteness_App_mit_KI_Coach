@@ -728,6 +728,18 @@ NEXFORM_FINAL Phase 11 (gemeinsame Abnahme, nicht TASKS-Sicherheit): `docs/accep
 - [ ] **FUTURE-005 – Android Health Connect.** Ziel: spätere Android-Unterstützung evaluieren. Module: Provider-Architektur. Abnahme: native Anforderungen und Möglichkeiten belegt; keine neue App ohne Freigabe.
 - [ ] **FUTURE-006 – Native NEXFORM-HealthKit-Integration.** Ziel: später HAE ersetzen können. Module: zukünftige Architektur/Cloud-Build. Abnahme: Apple-Anforderungen, Installations-/Signing-Wege und Kosten dokumentiert; nicht Bestandteil dieses Releases.
 
+## Final Premium Update 2027 – 28.12.2026
+- [x] **PREMIUM-RESUME – Crash-Fortsetzung.** Training, Ernährung, Fortschritt, Support, Reset, Recovery und QA lokal nachgezogen. Kein Commit, kein Push, kein Deployment.
+
+```text
+28.12.2026 / PREMIUM-RESUME / ABGESCHLOSSEN (lokal)
+Implementiert / geänderte Dateien: Recovery-Cache, Fortschrittsdiagramme, Übungsfortschritt, Journey-Kennzahlen, Trophäen-Favoriten, Quick-Workout-Text, Progress-Streak entfernt.
+Typecheck: npx --no-install tsc --noEmit → Exit 0
+Build: npm run build → Exit 0
+Weitere Tests: test-premium-update.ts ok; e2e-premium-flows 11/11; e2e-food-search-seq 8/8; Browser: Nutrition, Recovery 9% Brust, Discover, Support, Erfolge, Food Search Milch/Banane, leeres Quick Workout.
+Einschränkungen: Passwort-Reset-Mail lokal ohne RESEND/SMTP fehlgeschlagen; Token wurde erzeugt. Kein Hardwaretest, keine Produktion.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

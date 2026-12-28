@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   BADGE_TIER_LABELS,
@@ -43,6 +43,24 @@ export function TrophyRoom({ achievements }: { achievements: AchievementProgress
   );
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [view, setView] = useState<ViewMode>("tiers");
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("nexform:trophy-favorites");
+      if (raw) setFavorites(JSON.parse(raw) as string[]);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function toggleFavorite(slug: string) {
+    setFavorites((prev) => {
+      const next = prev.includes(slug) ? prev.filter((id) => id !== slug) : [...prev, slug];
+      localStorage.setItem("nexform:trophy-favorites", JSON.stringify(next));
+      return next;
+    });
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -79,9 +97,28 @@ export function TrophyRoom({ achievements }: { achievements: AchievementProgress
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
         Trophäenraum — {totalEarned} von {achievements.length} Erfolgen freigeschaltet
       </p>
+      {favorites.length > 0 ? (
+        <p className="text-xs text-zinc-500">
+          Favoriten: {achievements.filter((a) => favorites.includes(a.slug)).map((a) => a.name).join(", ")}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl border border-zinc-200 p-3 dark:border-white/10">
+          <p className="text-[10px] uppercase tracking-wide text-zinc-500">Zuletzt erhalten</p>
+          {achievements.filter((a) => a.earned).slice(0, 3).map((a) => (
+            <p key={a.id} className="text-xs mt-1">{a.icon} {a.name}</p>
+          ))}
+        </div>
+        <div className="rounded-xl border border-zinc-200 p-3 dark:border-white/10">
+          <p className="text-[10px] uppercase tracking-wide text-zinc-500">Fast erreicht</p>
+          {achievements.filter((a) => !a.earned).sort((a, b) => b.progressPercent - a.progressPercent).slice(0, 3).map((a) => (
+            <p key={a.id} className="text-xs mt-1">{a.name} · {a.progressPercent}%</p>
+          ))}
+        </div>
+      </div>
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
@@ -226,6 +263,14 @@ export function TrophyRoom({ achievements }: { achievements: AchievementProgress
                         )}
                         title={a.earnedAt ? `Freigeschaltet: ${a.earnedAt}` : undefined}
                       >
+                        <button
+                          type="button"
+                          className="text-[10px] text-amber-500"
+                          onClick={() => toggleFavorite(a.slug)}
+                          aria-label={favorites.includes(a.slug) ? "Favorit entfernen" : "Als Favorit merken"}
+                        >
+                          {favorites.includes(a.slug) ? "★ Favorit" : "☆ Merken"}
+                        </button>
                         <span className="text-2xl block mb-1">{a.icon}</span>
                         <p className="text-xs font-semibold text-zinc-900 line-clamp-2 dark:text-white">{a.name}</p>
                         <p className="text-[10px] text-cyan-400/90 mt-1">+{a.xpReward} XP</p>

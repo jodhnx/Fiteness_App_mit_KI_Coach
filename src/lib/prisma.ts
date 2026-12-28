@@ -10,6 +10,13 @@ import {
 } from "@/lib/database-url";
 import { isDatabaseConnectionError } from "@/lib/prisma-errors";
 import {
+  OPTIONAL_COLUMNS,
+  omitConfig,
+  resolveMissingColumns,
+  stripColumns,
+  type MissingColumns,
+} from "@/lib/optional-columns";
+import {
   logDatabaseConnected,
   logDatabaseError,
   logDatabaseQueryStart,
@@ -19,6 +26,8 @@ import {
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   pool: Pool | undefined;
+  missingColumns: MissingColumns | undefined;
+  columnsCheckedAt: number | undefined;
 };
 
 let pool: Pool | undefined = globalForPrisma.pool;
@@ -80,12 +89,23 @@ function createPool(): Pool {
 }
 
 function buildPrismaClient(): PrismaClient {
-  pool = createPool();
+  pool = pool ?? globalForPrisma.pool ?? createPool();
   const adapter = new PrismaPg(pool);
-  const prismaClient = new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
+  const log: ("error" | "warn")[] =
+    process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"];
+  const missing = globalForPrisma.missingColumns ?? {};
+  const absent = new Set(Object.values(missing).flat());
+  // Without the additive migration every default read would request absent columns.
+  const prismaClient =
+    absent.size === 0
+      ? new PrismaClient({ adapter, log })
+      : (new PrismaClient({ adapter, log, omit: omitConfig(missing) }).$extends({
+          query: {
+            $allModels: {
+              $allOperations: ({ args, query }) => query(stripColumns(args, absent)),
+            },
+          },
+        }) as unknown as PrismaClient);
 
   // Always reuse on warm serverless instances / HMR
   globalForPrisma.pool = pool;
@@ -107,7 +127,48 @@ export async function resetPrismaClient(): Promise<void> {
   }
 }
 
+const LEGACY_RECHECK_MS = 60_000;
+
+/** One small query per process start. Runs from instrumentation before the first request. */
+export async function detectOptionalColumns(): Promise<MissingColumns> {
+  globalForPrisma.columnsCheckedAt = Date.now();
+  const before = JSON.stringify(globalForPrisma.missingColumns ?? {});
+  if (!pool) getPrismaClient();
+  const tables = Object.values(OPTIONAL_COLUMNS).map((entry) => entry.table);
+  try {
+    const result = await pool!.query<{ table_name: string; column_name: string }>(
+      `SELECT table_name, column_name FROM information_schema.columns
+       WHERE table_schema = current_schema() AND table_name = ANY($1)`,
+      [tables]
+    );
+    // No rows means the tables are not visible, not that columns are missing.
+    if (result.rows.length === 0) return globalForPrisma.missingColumns ?? {};
+    const missing = resolveMissingColumns(result.rows);
+    globalForPrisma.missingColumns = missing;
+    if (JSON.stringify(missing) !== before) {
+      // Rebuild the client on the same pool so running queries can finish.
+      client = undefined;
+      globalForPrisma.prisma = undefined;
+      if (Object.keys(missing).length) {
+        console.warn("[db] additive migration missing, running compatible", missing);
+      }
+    }
+    return missing;
+  } catch (error) {
+    logDatabaseError(error);
+    return globalForPrisma.missingColumns ?? {};
+  }
+}
+
 export function getPrismaClient(): PrismaClient {
+  const missing = globalForPrisma.missingColumns;
+  if (
+    missing &&
+    Object.keys(missing).length > 0 &&
+    Date.now() - (globalForPrisma.columnsCheckedAt ?? 0) > LEGACY_RECHECK_MS
+  ) {
+    void detectOptionalColumns();
+  }
   if (!client) {
     client = globalForPrisma.prisma ?? buildPrismaClient();
   }

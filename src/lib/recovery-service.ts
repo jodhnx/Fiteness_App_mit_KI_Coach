@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { subDays } from "date-fns";
 import {
   MUSCLE_LABELS,
@@ -126,13 +126,11 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
 
     for (const set of s.sets) {
       if (!set.completed) continue;
+      if (!isWorkingSet(set.setKind)) continue;
       const ex = set.exercise;
       const vol = setVolume(set.reps, set.weightKg);
       const intensity =
         set.rpe && set.rpe >= 8 ? 1.25 : set.rpe && set.rpe >= 6.5 ? 1.1 : 1;
-      const hard =
-        (set.rpe != null && set.rpe >= 7) ||
-        (set.reps != null && set.reps > 0 && (set.weightKg ?? 0) > 0);
 
       const targets: { muscle: string; load: number }[] = [];
       const primary = normalizeMuscleKey(ex?.muscleGroup ?? null);
@@ -177,7 +175,7 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
           perSession[t.muscle] = { hardSets: 0, volume: 0, intensity: 1, load: t.load };
         }
         const row = perSession[t.muscle]!;
-        row.hardSets += hard ? 1 : 0.5;
+        row.hardSets += t.load;
         row.volume += vol * t.load;
         row.intensity = Math.max(row.intensity, intensity);
         row.load = Math.max(row.load, t.load);
@@ -220,6 +218,10 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
         setsLastSession: 0,
         computedAt,
         hoursToFull: 0,
+        workingSetsToday: 0,
+        workingSetsWeek: 0,
+        workingSets7d: 0,
+        loadPoints7d: 0,
       };
     }
 
@@ -275,6 +277,10 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
       setsLastSession: lastHardSets,
       computedAt,
       hoursToFull,
+      workingSetsToday: hits.filter((hit) => hit.at.toDateString() === now.toDateString()).reduce((sum, hit) => sum + hit.hardSets, 0),
+      workingSetsWeek: hits.filter((hit) => hit.at.getTime() >= weekAgo).reduce((sum, hit) => sum + hit.hardSets, 0),
+      workingSets7d: hits.filter((hit) => hit.at.getTime() >= weekAgo).reduce((sum, hit) => sum + hit.hardSets, 0),
+      loadPoints7d: Math.round(volume),
     };
   });
 

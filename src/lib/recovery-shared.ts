@@ -107,6 +107,10 @@ export type MuscleRecovery = {
   computedAt?: string;
   /** Alias of recoveryHoursRequired at snapshot */
   hoursToFull?: number;
+  workingSetsToday?: number;
+  workingSetsWeek?: number;
+  workingSets7d?: number;
+  loadPoints7d?: number;
 };
 
 export type RecoverySnapshot = {

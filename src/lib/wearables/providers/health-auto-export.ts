@@ -62,6 +62,40 @@ const sleepSegment = z.object({
   source: z.string().optional(),
 });
 
+/** Checks one point of a metric NEXFORM stores. Points of other metrics are never read. */
+export function isValidHaePoint(metricName: string, point: unknown): boolean {
+  if (metricName === "heart_rate") return heartPoint.safeParse(point).success;
+  if (metricName === "blood_pressure") return pressurePoint.safeParse(point).success;
+  if (metricName === "sleep_analysis") {
+    return sleepSummary.safeParse(point).success || sleepSegment.safeParse(point).success;
+  }
+  return qtyPoint.safeParse(point).success;
+}
+
+/** Envelope only, so one unusual point cannot reject a complete export. */
+const envelopeSchema = z.object({
+  data: z
+    .object({
+      metrics: z
+        .array(z.object({ name: z.string().min(1), units: z.string(), data: z.array(z.unknown()) }))
+        .optional(),
+      workouts: z.array(z.record(z.string(), z.unknown())).optional(),
+    })
+    .passthrough(),
+});
+
+export type HealthAutoExportEnvelope = z.infer<typeof envelopeSchema>;
+
+export function parseHealthAutoExportEnvelope(payload: unknown):
+  | { ok: true; value: HealthAutoExportEnvelope }
+  | { ok: false; message: string } {
+  const parsed = envelopeSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, message: "Der Export hat nicht die Form von JSON Version 2" };
+  }
+  return { ok: true, value: parsed.data };
+}
+
 const metric = z
   .object({
     name: z.string().min(1),

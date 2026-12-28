@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { format, parseISO } from "date-fns";
 import { de } from "date-fns/locale";
@@ -64,6 +65,9 @@ export function ProgressPhotosGallery({
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const uploadLock = useRef(false);
   const uploadIdRef = useRef<string | null>(null);
+  const scrollYRef = useRef(0);
+  const [zoom, setZoom] = useState(1);
+  const touchX = useRef<number | null>(null);
 
   const sorted = useMemo(
     () =>
@@ -87,6 +91,31 @@ export function ProgressPhotosGallery({
   }, [sorted]);
 
   const viewer = sorted.find((p) => p.id === viewerId) ?? null;
+  const viewerIndex = viewer ? sorted.findIndex((p) => p.id === viewer.id) : -1;
+
+  useEffect(() => {
+    if (!viewerId) return;
+    scrollYRef.current = window.scrollY;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewerId(null);
+      if (event.key === "ArrowRight" && viewerIndex >= 0 && viewerIndex < sorted.length - 1) {
+        setViewerId(sorted[viewerIndex + 1]!.id);
+        setZoom(1);
+      }
+      if (event.key === "ArrowLeft" && viewerIndex > 0) {
+        setViewerId(sorted[viewerIndex - 1]!.id);
+        setZoom(1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+      window.scrollTo(0, scrollYRef.current);
+    };
+  }, [viewerId, viewerIndex, sorted]);
   const left = sorted.find((p) => p.id === compareA) ?? sorted[sorted.length - 1];
   const right = sorted.find((p) => p.id === compareB) ?? sorted[0];
 
@@ -415,12 +444,31 @@ export function ProgressPhotosGallery({
         ))
       )}
 
-      {viewer && (
+      {viewer && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-[70] flex flex-col bg-black/95"
+          className="fixed inset-0 z-[200] flex flex-col bg-black/95"
           style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
           role="dialog"
           aria-modal="true"
+          onTouchStart={(event) => {
+            touchX.current = event.changedTouches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            const start = touchX.current;
+            const end = event.changedTouches[0]?.clientX;
+            touchX.current = null;
+            if (start == null || end == null || zoom > 1) return;
+            const delta = end - start;
+            if (Math.abs(delta) < 40) return;
+            if (delta < 0 && viewerIndex < sorted.length - 1) {
+              setViewerId(sorted[viewerIndex + 1]!.id);
+              setZoom(1);
+            }
+            if (delta > 0 && viewerIndex > 0) {
+              setViewerId(sorted[viewerIndex - 1]!.id);
+              setZoom(1);
+            }
+          }}
         >
           <div className="flex items-center justify-between px-3 py-2">
             <div className="min-w-0 text-white">
@@ -462,25 +510,42 @@ export function ProgressPhotosGallery({
               </button>
               <button
                 type="button"
-                className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center text-white"
+                className="h-11 w-11 rounded-xl bg-white/10 flex items-center justify-center text-white"
                 aria-label="Schließen"
-                onClick={() => setViewerId(null)}
+                onClick={() => {
+                  setViewerId(null);
+                  setZoom(1);
+                }}
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
           </div>
-          <div className="flex-1 relative min-h-0">
+          <div className="flex-1 relative min-h-0 overflow-hidden flex items-center justify-center">
             <Image
               src={viewer.imageUrl}
               alt="Fortschrittsfoto"
               fill
               unoptimized
               className="object-contain"
+              style={{ transform: `scale(${zoom})` }}
               sizes="100vw"
             />
           </div>
-        </div>
+          <div className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.1}
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+              className="w-full accent-white"
+              aria-label="Zoom"
+            />
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

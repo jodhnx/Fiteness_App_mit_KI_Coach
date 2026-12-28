@@ -81,7 +81,7 @@ export function nextSetNumber(sets: { setNumber: number }[]): number {
 export function readLiveDraft(sessionId: string): LiveDraftSession | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem(liveDraftStorageKey(sessionId));
+    const raw = localStorage.getItem(liveDraftStorageKey(sessionId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LiveDraftSession;
     if (!parsed?.id || parsed.id !== sessionId || !Array.isArray(parsed.sets)) {
@@ -96,7 +96,7 @@ export function readLiveDraft(sessionId: string): LiveDraftSession | null {
 export function writeLiveDraft(session: LiveDraftSession) {
   if (typeof window === "undefined") return;
   try {
-    sessionStorage.setItem(liveDraftStorageKey(session.id), JSON.stringify(session));
+    localStorage.setItem(liveDraftStorageKey(session.id), JSON.stringify(session));
   } catch {
     /* ignore */
   }
@@ -105,7 +105,7 @@ export function writeLiveDraft(session: LiveDraftSession) {
 export function clearLiveDraft(sessionId: string) {
   if (typeof window === "undefined") return;
   try {
-    sessionStorage.removeItem(liveDraftStorageKey(sessionId));
+    localStorage.removeItem(liveDraftStorageKey(sessionId));
   } catch {
     /* ignore */
   }

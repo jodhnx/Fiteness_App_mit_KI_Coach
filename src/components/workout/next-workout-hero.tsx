@@ -83,7 +83,7 @@ export const NextWorkoutHero = memo(function NextWorkoutHero({ home, hasPlans }:
             type="button"
             variant="ghost"
             className="h-12 w-full rounded-2xl font-semibold text-zinc-700 dark:text-white"
-            onClick={() => router.push("/workouts/generator")}
+            onClick={() => router.push("/workouts/discover")}
           >
             KI-Plan erstellen
           </Button>

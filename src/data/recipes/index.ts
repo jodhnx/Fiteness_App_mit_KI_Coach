@@ -11,17 +11,22 @@ import { EXTRA_RECIPES } from "./extra";
 import { MEGA_RECIPES } from "./mega";
 import { AUSTRIA_RECIPES } from "./austria";
 import { EXPANSION_RECIPES } from "./expansion";
-import { resolveRecipeImageUrl } from "./images";
+import { FOOD_PHOTO_POOL, resolveRecipeImageUrl } from "./images";
 import { recipeTotalMinutes } from "./types";
 
 export * from "./types";
 export { resolveRecipeImageUrl, RECIPE_IMAGE_BY_ID } from "./images";
 
 function withImages(list: FitnessRecipe[]): FitnessRecipe[] {
-  return list.map((r) => ({
-    ...r,
-    imageUrl: resolveRecipeImageUrl(r.id, r.imageUrl, r.mealSlot) ?? undefined,
-  }));
+  const used = new Set<string>();
+  return list.map((r) => {
+    let imageUrl = resolveRecipeImageUrl(r.id, r.imageUrl, r.mealSlot) ?? undefined;
+    if (imageUrl && used.has(imageUrl)) {
+      imageUrl = FOOD_PHOTO_POOL.find((url) => !used.has(url)) ?? imageUrl;
+    }
+    if (imageUrl) used.add(imageUrl);
+    return { ...r, imageUrl };
+  });
 }
 
 export const FITNESS_RECIPES: FitnessRecipe[] = withImages([

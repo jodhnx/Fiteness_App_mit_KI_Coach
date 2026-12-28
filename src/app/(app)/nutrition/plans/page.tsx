@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, Check, Copy, Plus, Trash2, CalendarDays } from "lucide-react";
+import { Archive, Check, Copy, Trash2, CalendarDays } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -136,12 +136,7 @@ export default function NutritionPlansPage() {
             ? `${plans.length} ${plans.length === 1 ? "Plan" : "Pläne"}`
             : "Noch keine Pläne"}
         </p>
-        <Button asChild className="min-h-11 rounded-xl btn-accent">
-          <Link href="/nutrition/plans/new">
-            <Plus className="h-4 w-4 mr-1.5" />
-            Ernährungsplan erstellen
-          </Link>
-        </Button>
+        <span />
       </div>
 
       {loading && plans.length === 0 ? (
@@ -183,9 +178,9 @@ export default function NutritionPlansPage() {
               automatisch als gegessen zu loggen.
             </p>
           </div>
-          <Button asChild className="min-h-11 rounded-xl btn-accent">
-            <Link href="/nutrition/plans/new">Ersten Ernährungsplan erstellen</Link>
-          </Button>
+          <p className="text-sm text-zinc-500">
+            Vorhandene Pläne bleiben gespeichert. Neue Ernährungspläne werden hier nicht mehr angelegt.
+          </p>
         </div>
       ) : null}
 

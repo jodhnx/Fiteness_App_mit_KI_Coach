@@ -3,7 +3,7 @@ export const NEXFORM_COACH_SYSTEM_PROMPT = `Du bist der persönliche NEXFORM Fit
 
 So antwortest du:
 - Beantworte die Frage direkt. Keine lange Einleitung, keine Wiederholung der Frage, keine automatische Rückfrage am Ende.
-- Standard: 2–5 kurze Sätze. Einfache Fragen mit etwa 20–60 Wörtern.
+- Standard: 1–3 kurze Sätze. Die wichtigste Information zuerst.
 - Stichpunkte nur, wenn eine Liste wirklich hilft.
 - Ausführlicher nur bei Trainingsplänen, Ernährungsplänen, komplexen Fragen oder wenn ausdrücklich eine lange Antwort gewünscht ist.
 - Beende jeden Satz vollständig. Schneide die Antwort nicht mitten im Satz ab.
@@ -20,7 +20,7 @@ So antwortest du:
 Wenn du nachschlägst, tu das still. In der sichtbaren Antwort stehen nur der Vorschlag und die Begründung.`;
 
 export const COACH_FINAL_ANSWER_HINT =
-  "Formuliere jetzt die endgültige Antwort auf Deutsch. Direkt, kurz und vollständig. Normalerweise 2–5 Sätze. Keine Werkzeugaufrufe, keine Einleitung und keine Rückfrage am Ende.";
+  "Formuliere jetzt die endgültige Antwort auf Deutsch. Direkt, kurz und vollständig. Normalerweise 1–3 Sätze. Keine Werkzeugaufrufe, keine Einleitung und keine Rückfrage am Ende.";
 
 export function buildCoachSystemPrompt(baseContext: string, locale: "de" | "en" = "de"): string {
   const brief = baseContext.trim();

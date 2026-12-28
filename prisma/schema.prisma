@@ -145,14 +145,14 @@ model Profile {
   waistCm            Float?
   hipsCm             Float?
   colorMode          String         @default("light")
-  locale             String         @default("de")
+  locale             String         @default(dbgenerated("'de'::text"))
   unitPrefs          Json?
-  calorieMode        String         @default("FIXED")
+  calorieMode        String         @default(dbgenerated("'FIXED'::text"))
   caloriePace        String?
   weeklyWeightChangeKg Float?
   fiberTargetG       Int?
-  adaptiveCalories   Boolean        @default(true)
-  manualCalorieTarget Boolean       @default(false)
+  adaptiveCalories   Boolean        @default(dbgenerated("true"))
+  manualCalorieTarget Boolean       @default(dbgenerated("false"))
   /// ISO country for food DB: AT | DE (default Austria)
   countryCode        String         @default("AT")
   createdAt          DateTime       @default(now())
@@ -318,7 +318,8 @@ model WorkoutSet {
   durationSec       Int?
   rpe               Float?
   restSeconds       Int?
-  setKind           String           @default("WORKING")
+  /// Database-side defaults keep inserts valid while the additive column is still missing.
+  setKind           String           @default(dbgenerated("'WORKING'::text"))
   completed         Boolean          @default(false)
   notes             String?
   exercise          ExerciseLibrary? @relation(fields: [exerciseLibraryId], references: [id])

@@ -10,7 +10,10 @@ import type {
   ProviderMeasurement,
   ProviderSleep,
 } from "@/lib/wearables/providers/provider-interface";
-import { parseHealthAutoExport } from "@/lib/wearables/providers/health-auto-export";
+import {
+  isValidHaePoint,
+  parseHealthAutoExportEnvelope,
+} from "@/lib/wearables/providers/health-auto-export";
 
 export type HaeGranularity = {
   summarized: boolean;
@@ -23,10 +26,21 @@ export type HaeAdaptResult = {
   failures: ProviderFailure[];
 };
 
+/** Names follow the documented snake_case rule. All use the common qty/date/source points. */
 const QTY_METRICS = {
   step_count: "STEPS",
   active_energy: "ACTIVE_ENERGY",
+  basal_energy_burned: "RESTING_ENERGY",
   walking_running_distance: "DISTANCE",
+  apple_exercise_time: "EXERCISE_DURATION",
+  flights_climbed: "FLOORS_CLIMBED",
+  resting_heart_rate: "RESTING_HEART_RATE",
+  heart_rate_variability: "HRV_SDNN",
+  blood_oxygen_saturation: "BLOOD_OXYGEN",
+  respiratory_rate: "RESPIRATORY_RATE",
+  vo2_max: "VO2_MAX",
+  weight_body_mass: "BODY_WEIGHT",
+  body_fat_percentage: "BODY_FAT_PERCENTAGE",
 } as const;
 
 export function haeDateToIso(raw: string): string {
@@ -57,7 +71,7 @@ export function adaptHealthAutoExport(
   payload: unknown,
   granularity: HaeGranularity
 ): HaeAdaptResult {
-  const parsed = parseHealthAutoExport(payload);
+  const parsed = parseHealthAutoExportEnvelope(payload);
   const measurements: ProviderMeasurement[] = [];
   const sleep: ProviderSleep[] = [];
   const failures: ProviderFailure[] = [];
@@ -75,6 +89,10 @@ export function adaptHealthAutoExport(
     }
     if (metric.name === "heart_rate") {
       for (const point of metric.data) {
+        if (!isValidHaePoint(metric.name, point)) {
+          failures.push(failure("INVALID_PAYLOAD", "Pulswert ohne Min, Avg oder Max"));
+          continue;
+        }
         const row = point as { Avg?: number; Min?: number; Max?: number; date?: string; source?: string };
         try {
           const startAt = haeDateToIso(String(row.date));
@@ -105,7 +123,17 @@ export function adaptHealthAutoExport(
       continue;
     }
     if (metric.name === "sleep_analysis") {
-      adaptSleep(metric.data, metric.units, sleep, failures);
+      for (const point of metric.data) {
+        if (!isValidHaePoint(metric.name, point)) {
+          failures.push(failure("INVALID_PAYLOAD", "Schlafpunkt entspricht keiner dokumentierten Form"));
+          continue;
+        }
+        try {
+          adaptSleep([point], metric.units, sleep, failures);
+        } catch (error) {
+          failures.push(failure("TIME", error instanceof Error ? error.message : "Schlaf ungültig"));
+        }
+      }
       continue;
     }
     const canonical = QTY_METRICS[metric.name as keyof typeof QTY_METRICS];
@@ -114,6 +142,10 @@ export function adaptHealthAutoExport(
       continue;
     }
     for (const point of metric.data) {
+      if (!isValidHaePoint(metric.name, point)) {
+        failures.push(failure("INVALID_PAYLOAD", `${metric.name}: Messpunkt ist unvollständig`));
+        continue;
+      }
       const row = point as { qty?: number; date?: string; source?: string };
       try {
         const converted = toStandardUnit(canonical, Number(row.qty), metric.units);

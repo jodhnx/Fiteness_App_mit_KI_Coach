@@ -12,7 +12,7 @@ import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
 import { cn } from "@/lib/utils";
 import { wCard, wCardTight, wMuted, wTitle } from "@/lib/workout-ui";
 
-/** Quick Workout — Übungen wählen, dann starten. Kein Plan nötig. */
+/** Quick Workout — sofort starten, Übungen danach hinzufügen. */
 export default function QuickWorkoutPage() {
   const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -41,7 +41,7 @@ export default function QuickWorkoutPage() {
           <Zap className="h-12 w-12 text-zinc-500 dark:text-zinc-300 mx-auto mb-3" />
           <h1 className={cn("text-2xl font-bold", wTitle)}>Quick Workout</h1>
           <p className={cn("text-sm mt-2 leading-relaxed", wMuted)}>
-            Übungen wählen, dann starten — ohne Plan.
+            Sofort starten und Übungen während des Trainings hinzufügen.
           </p>
         </div>
 

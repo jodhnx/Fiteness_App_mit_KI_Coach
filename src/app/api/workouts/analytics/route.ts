@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { analyzeTrainingWarnings } from "@/lib/plan-science-engine";
 import { buildGymCheckInStats } from "@/lib/gym-checkin";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
@@ -12,7 +12,7 @@ export async function GET() {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
 
-    const [sessions, trainingStreak, checkIn] = await Promise.all([
+    const [rows, trainingStreak, checkIn] = await Promise.all([
       prisma.workoutSession.findMany({
         where: {
           userId: session.user.id,
@@ -27,6 +27,11 @@ export async function GET() {
       }),
       buildGymCheckInStats(session.user.id),
     ]);
+
+    const sessions = rows.map((row) => ({
+      ...row,
+      sets: row.sets.filter((set) => set.completed && isWorkingSet(set.setKind)),
+    }));
 
     const volumeByDay = Array.from({ length: 30 }, (_, i) => {
       const d = subDays(new Date(), 29 - i);

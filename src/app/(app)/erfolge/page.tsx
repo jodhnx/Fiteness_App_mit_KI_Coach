@@ -7,6 +7,7 @@ import { LevelProgressBar } from "@/components/gamification/level-progress-bar";
 import { AchievementRow } from "@/components/gamification/achievement-row";
 import { ChallengesPanel } from "@/components/gamification/challenges-panel";
 import { TrophyRoom } from "@/components/gamification/trophy-room";
+import { WeeklyMissionsPanel } from "@/components/gamification/weekly-missions-panel";
 import { PersonalRecordsPanel } from "@/components/gamification/personal-records-panel";
 import { ACHIEVEMENT_CATEGORIES } from "@/lib/achievement-catalog";
 import {
@@ -161,6 +162,8 @@ export default function ErfolgePage() {
           totalXP={display.totalXP}
           progressPercent={display.level.progressPercent}
           xpToNext={display.level.xpToNext}
+          rankTitle={display.level.rankTitle}
+          masteryRank={display.level.masteryRank}
         />
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded-2xl bg-zinc-50 py-2.5 border border-zinc-200 dark:bg-white/[0.04] dark:border-white/[0.05]">
@@ -183,6 +186,8 @@ export default function ErfolgePage() {
           </div>
         </div>
       </div>
+
+      <WeeklyMissionsPanel />
 
       {display.totalAchievements === 0 && loading && (
         <p className="text-sm text-zinc-500 text-center px-4">

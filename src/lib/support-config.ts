@@ -53,8 +53,10 @@ export function getAppName() {
   return process.env.APP_NAME?.trim() || "NEXFORM";
 }
 
+export const DEFAULT_SUPPORT_EMAIL = "streitriegl.benjamin@gmail.com";
+
 export function getSupportEmail() {
-  return process.env.SUPPORT_EMAIL?.trim() || "";
+  return process.env.SUPPORT_EMAIL?.trim() || DEFAULT_SUPPORT_EMAIL;
 }
 
 export const SUPPORT_EMAIL_STATUS_LABELS: Record<string, string> = {
@@ -69,8 +71,8 @@ export function supportEmailStatusLabel(status: string): string {
 
 export function getSupportEnvIssues(): string[] {
   const issues: string[] = [];
-  if (!getSupportEmail()) {
-    issues.push("SUPPORT_EMAIL fehlt");
+  if (!process.env.SUPPORT_EMAIL?.trim()) {
+    issues.push("SUPPORT_EMAIL fehlt — Fallback streitriegl.benjamin@gmail.com aktiv");
   }
   const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
   const hasSmtp = Boolean(process.env.SMTP_HOST?.trim());

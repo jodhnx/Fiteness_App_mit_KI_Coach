@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { ActivePlanSummaryDto } from "@/lib/nutrition-plan-types";
 import {
   ACTIVE_NUTRITION_PLAN_EVENT,
@@ -65,54 +65,8 @@ export const NutritionActivePlanCard = memo(function NutritionActivePlanCard() {
   }, [known]);
 
   // Until first knowledge: show create CTA shell (never blank / delayed pop-in)
-  if (!known) {
-    return (
-      <Link
-        href="/nutrition/plans"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white px-4 py-3 shadow-sm active:bg-zinc-50 dark:border-white/[0.08] dark:bg-white/[0.02] dark:active:bg-white/[0.04]"
-        aria-label="Ernährungsplan erstellen"
-      >
-        <span className="flex items-center gap-3 min-w-0">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[14px] font-semibold text-zinc-900 dark:text-white">
-              Ernährungsplan erstellen
-            </span>
-            <span className="block text-[12px] text-zinc-500">
-              Plane Mahlzeiten für die nächsten Tage
-            </span>
-          </span>
-        </span>
-        <ChevronRight className="h-4 w-4 text-zinc-400 shrink-0" />
-      </Link>
-    );
-  }
-
-  if (!active) {
-    return (
-      <Link
-        href="/nutrition/plans"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white px-4 py-3 shadow-sm active:bg-zinc-50 dark:border-white/[0.08] dark:bg-white/[0.02] dark:active:bg-white/[0.04]"
-        aria-label="Ernährungsplan erstellen"
-      >
-        <span className="flex items-center gap-3 min-w-0">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[14px] font-semibold text-zinc-900 dark:text-white">
-              Ernährungsplan erstellen
-            </span>
-            <span className="block text-[12px] text-zinc-500">
-              Plane Mahlzeiten für die nächsten Tage
-            </span>
-          </span>
-        </span>
-        <ChevronRight className="h-4 w-4 text-zinc-400 shrink-0" />
-      </Link>
-    );
+  if (!known || !active) {
+    return null;
   }
 
   return (

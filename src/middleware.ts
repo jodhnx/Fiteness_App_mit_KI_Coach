@@ -12,6 +12,9 @@ const publicRoutes = [
   "/verify-email",
 ];
 
+/** Authenticates itself with the bearer token of one wearable connection. */
+const TOKEN_IMPORT_PATH = "/api/wearables/import/health-auto-export";
+
 const onboardingExempt = ["/onboarding", "/api/onboarding"];
 
 export default auth((req) => {
@@ -32,6 +35,11 @@ export default auth((req) => {
     path === "/api/health" ||
     // OAuth callbacks must be reachable without session cookie
     path.startsWith("/api/wearables/oauth/");
+
+  // Exact path and method only. The route rejects missing, wrong and revoked tokens.
+  if (path === TOKEN_IMPORT_PATH && req.method === "POST") {
+    return NextResponse.next();
+  }
 
   if (path.startsWith("/api/") && !publicApi && !isLoggedIn) {
     return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });

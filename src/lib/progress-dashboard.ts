@@ -51,6 +51,7 @@ export async function loadProgressDashboardExtras(userId: string) {
         name: true,
         completedAt: true,
         durationSec: true,
+        startedAt: true,
         caloriesBurned: true,
         day: { select: { name: true } },
         sets: { select: { reps: true, weightKg: true, completed: true, setKind: true } },
@@ -65,6 +66,7 @@ export async function loadProgressDashboardExtras(userId: string) {
         name: true,
         completedAt: true,
         durationSec: true,
+        startedAt: true,
         caloriesBurned: true,
         day: { select: { name: true } },
       },
@@ -135,18 +137,34 @@ export async function loadProgressDashboardExtras(userId: string) {
     value: 1,
   }));
 
+  const trainingDurationTrend = sessionsForCharts.map((s) => ({
+    date: format(s.completedAt!, "yyyy-MM-dd"),
+    label: format(s.completedAt!, "dd.MM", { locale: de }),
+    value: Math.round(
+      (s.durationSec && s.durationSec > 0
+        ? s.durationSec
+        : Math.max(0, (s.completedAt!.getTime() - s.startedAt.getTime()) / 1000)) / 60
+    ),
+  }));
+
   return {
     nutritionTrend,
     calorieTarget: profile?.calorieTarget ?? 0,
     proteinTargetG: profile?.proteinTargetG ?? 0,
     trainingVolumeTrend,
     trainingFrequencyTrend,
+    trainingDurationTrend,
     trainingHistory: recentSessions.map((s) => ({
       id: s.id,
       name: s.name,
       dayName: s.day?.name ?? null,
       completedAt: s.completedAt?.toISOString() ?? null,
-      durationMin: s.durationSec ? Math.round(s.durationSec / 60) : null,
+      durationMin:
+        s.durationSec && s.durationSec > 0
+          ? Math.round(s.durationSec / 60)
+          : s.completedAt
+            ? Math.round(Math.max(0, (s.completedAt.getTime() - s.startedAt.getTime()) / 1000) / 60)
+            : null,
       caloriesBurned: s.caloriesBurned,
     })),
     streaks: {

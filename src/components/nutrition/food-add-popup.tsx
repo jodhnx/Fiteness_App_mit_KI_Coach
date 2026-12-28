@@ -163,6 +163,7 @@ export const FoodAddPopup = memo(function FoodAddPopup({
   const [result, setResult] = useState<FoodSearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [enriching, setEnriching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [historyFoods, setHistoryFoods] = useState<FoodHistoryPayload>(() =>
     getCachedFoodHistory() ?? emptyHistory()
   );
@@ -284,6 +285,7 @@ export const FoodAddPopup = memo(function FoodAddPopup({
       setResult(null);
       setLoading(false);
       setEnriching(false);
+      setSearchError(null);
       inflightQueryRef.current = null;
       abortRef.current?.abort();
       return;
@@ -316,6 +318,7 @@ export const FoodAddPopup = memo(function FoodAddPopup({
     // Stale → 1 enrich merge; cold → 1 full (local+OFF). Never fast+enrich waterfall.
     const phase: "enrich" | "full" = cacheHasHits ? "enrich" : "full";
     setEnriching(phase === "enrich");
+    setSearchError(null);
 
     try {
       const data = await fetchFoodSearch(trimmed, ac.signal, phase);
@@ -333,6 +336,9 @@ export const FoodAddPopup = memo(function FoodAddPopup({
       setResult(merged);
     } catch (e) {
       if (e instanceof Error && e.name === "AbortError") return;
+      if (shouldApplySearchResult(gen, requestGen.current, ac.signal.aborted)) {
+        setSearchError("Suche fehlgeschlagen. Bitte erneut versuchen.");
+      }
     } finally {
       if (inflightQueryRef.current === trimmed) inflightQueryRef.current = null;
       if (shouldApplySearchResult(gen, requestGen.current, ac.signal.aborted)) {
@@ -509,12 +515,26 @@ export const FoodAddPopup = memo(function FoodAddPopup({
                     if (view !== "search") setView("search");
                   }}
                   placeholder="Lebensmittel, Marke oder Rezept…"
-                  className="food-add-popup-input w-full pr-12"
+                  className="food-add-popup-input w-full pr-20"
                   autoComplete="off"
                   enterKeyHint="search"
                   autoFocus={false}
                   aria-label="Lebensmittel suchen"
                 />
+                {q.trim() ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQ("");
+                      setResult(null);
+                      setSearchError(null);
+                    }}
+                    className="absolute right-11 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400"
+                    aria-label="Suche löschen"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setScannerOpen(true)}
@@ -711,7 +731,20 @@ export const FoodAddPopup = memo(function FoodAddPopup({
                           Weitere Produkte laden…
                         </p>
                       )}
-                      {searchResults.length === 0 &&
+                      {searchError && (
+                        <div className="py-4 text-center space-y-2">
+                          <p className="text-sm text-amber-600 dark:text-amber-300">{searchError}</p>
+                          <button
+                            type="button"
+                            className="h-11 rounded-xl px-4 text-sm font-semibold text-accent"
+                            onClick={() => void search(q)}
+                          >
+                            Erneut versuchen
+                          </button>
+                        </div>
+                      )}
+                      {!searchError &&
+                        searchResults.length === 0 &&
                         shortcutFoods.length === 0 &&
                         visibleSavedMeals.length === 0 &&
                         !loading && (

@@ -16,7 +16,8 @@ if (
 async function main() {
   const bcrypt = await import("bcryptjs");
   const { prisma } = await import("../src/lib/prisma");
-  const email = "browser-test@example.test";
+  const suffix = process.argv[2] === "b" ? "-b" : "";
+  const email = `browser-test${suffix}@example.test`;
   const passwordHash = await bcrypt.hash(password, 10);
   await prisma.user.upsert({
     where: { email },
@@ -32,7 +33,7 @@ async function main() {
       onboardingCompletedAt: new Date(),
     },
   });
-  console.log("seeded browser-test@example.test");
+  console.log("seeded", email);
   await prisma.$disconnect();
 }
 

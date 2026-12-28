@@ -55,6 +55,7 @@ export const MORE_TAB_ROUTES = [
   "/workouts/records",
   "/workouts/catalog",
   "/workouts/generator",
+  "/workouts/discover",
   "/workouts/history",
   "/workouts/calendar",
 ] as const;
@@ -84,10 +85,10 @@ export const MORE_HUB_TRAINING: NavItem[] = [
     description: "Trainingspläne verwalten",
   },
   {
-    href: "/workouts/generator",
-    label: "KI Plan-Generator",
+    href: "/workouts/discover",
+    label: "Trainingsplan entdecken",
     icon: Wand2,
-    description: "Persönlichen Plan erstellen",
+    description: "KI-Plan oder Vorlage wählen",
   },
   {
     href: "/workouts/records",
@@ -144,10 +145,10 @@ export const MORE_HUB_SECTIONS: { title: string; items: NavItem[] }[] = [
         description: "Persönliche Bestleistungen",
       },
       {
-        href: "/workouts/generator",
-        label: "KI Plan",
+        href: "/workouts/discover",
+        label: "Trainingsplan entdecken",
         icon: Wand2,
-        description: "Plan vom Coach erstellen",
+        description: "KI-Plan oder Vorlage wählen",
       },
     ],
   },

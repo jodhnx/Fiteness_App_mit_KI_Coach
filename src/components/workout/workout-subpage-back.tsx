@@ -17,7 +17,7 @@ function fallbackHref(pathname: string): string {
     return "/workouts/exercises";
   }
   if (pathname.startsWith("/workouts/cardio/")) return "/workouts/cardio";
-  if (pathname.startsWith("/workouts/catalog/")) return "/workouts/catalog";
+  if (pathname.startsWith("/workouts/catalog/")) return "/workouts/discover?tab=templates";
   if (pathname.startsWith("/workouts/summary/")) return "/workouts/history";
   if (pathname.startsWith("/workouts/journey/") && pathname.endsWith("/edit")) {
     return "/workouts/journey";

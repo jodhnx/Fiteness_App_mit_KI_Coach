@@ -6,7 +6,39 @@
 import { prisma } from "@/lib/prisma";
 import { revokeWearableCredentials } from "@/lib/wearables/credential-store";
 
+/** Import result per connection. Reads counts only, never measurements. */
+async function latestImports(userId: string, connectionIds: string[]) {
+  const logs = await Promise.all(
+    connectionIds.map((connectionId) =>
+      prisma.wearableSyncLog.findFirst({
+        where: { userId, connectionId },
+        orderBy: { startedAt: "desc" },
+        select: {
+          connectionId: true,
+          startedAt: true,
+          status: true,
+          createdCount: true,
+          updatedCount: true,
+          duplicateCount: true,
+          invalidCount: true,
+          errorCode: true,
+        },
+      })
+    )
+  );
+  return new Map(logs.flatMap((log) => (log ? [[log.connectionId, log] as const] : [])));
+}
+
 export async function listOwnConnections(userId: string) {
+  const rows = await listConnectionRows(userId);
+  const imports = await latestImports(
+    userId,
+    rows.filter((row) => row.provider === "HEALTH_AUTO_EXPORT").map((row) => row.id)
+  );
+  return rows.map((row) => ({ ...row, lastImport: imports.get(row.id) ?? null }));
+}
+
+function listConnectionRows(userId: string) {
   return prisma.wearableConnection.findMany({
     where: { userId },
     select: {
@@ -19,6 +51,9 @@ export async function listOwnConnections(userId: string) {
       lastSyncAttemptAt: true,
       lastErrorCode: true,
       grantedCategories: true,
+      coachConsentAt: true,
+      healthConsentAt: true,
+      healthRevokedAt: true,
       updatedAt: true,
     },
     orderBy: { updatedAt: "desc" },
@@ -33,7 +68,25 @@ export async function createHealthAutoExportConnection(input: {
     where: { userId_provider: { userId: input.userId, provider: "HEALTH_AUTO_EXPORT" } },
     select: { id: true, status: true },
   });
-  if (existing) return existing;
+  if (existing && existing.status !== "DISCONNECTED") return existing;
+  if (existing) {
+    // Reconnect starts over: consent and token have to be given again, stored data stays.
+    return prisma.wearableConnection.update({
+      where: { id: existing.id },
+      data: {
+        status: "PENDING",
+        isActive: false,
+        disconnectedAt: null,
+        lastErrorCode: null,
+        healthConsentAt: null,
+        healthRevokedAt: null,
+        coachConsentAt: null,
+        coachRevokedAt: null,
+        grantedCategories: null,
+      },
+      select: { id: true, status: true },
+    });
+  }
   return prisma.wearableConnection.create({
     data: {
       userId: input.userId,

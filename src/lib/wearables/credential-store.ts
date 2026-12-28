@@ -61,8 +61,8 @@ export async function verifyWearableCredential(
       AND (c."expiresAt" IS NULL OR c."expiresAt" > NOW())
       AND w."id" = c."connectionId"
       AND w."userId" = c."userId"
+      -- isActive turns true with the first stored import, so it cannot be required here.
       AND w."status" <> 'DISCONNECTED'
-      AND w."isActive" = true
     RETURNING c."userId", c."connectionId"
   `;
   const row = rows[0];

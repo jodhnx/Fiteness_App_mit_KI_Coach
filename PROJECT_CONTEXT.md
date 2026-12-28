@@ -1,6 +1,6 @@
 # NEXFORM – Projektgedächtnis
 
-Stand: 14.12.2026, fortgesetzt. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
+Stand: 28.12.2026, Final Premium Update fortgesetzt. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
 
 ## Produkt und Stack (bestätigt)
 NEXFORM ist eine mobile-first Fitness-, Ernährungs- und Gesundheits-Web-App mit personalisiertem AI Coach als HTL-Diplomarbeit. Entwicklung auf Windows mit Cursor, GitHub und Vercel. Keine native App in diesem Release. `apps/companion` ist ein optionales Expo-Gerüst und nicht Teil des Release-Pfads.
@@ -169,6 +169,12 @@ Konvertierungen zentral: km/mi/cm→m, min/h→s, kJ→kcal, lb/g→kg; Verhält
 23.12.2026: Eigene Planerstellung läuft als lokaler Entwurf. Übungen können vor dem ersten Speichern per Mehrfachauswahl hinzugefügt werden. `POST /api/workouts/plans` speichert Tage und Übungen transaktional. Trainingsunterseiten haben oben links einen Zurück-Pfeil. Planmenüs rendern per Portal. Coach-Antworten sind standardmäßig kürzer. Fortschrittsfotos brauchen Vorschau und Speichern; Upload-Idempotenz nutzt `clientUploadId`. Sprache und Einheiten liegen in `Profile.locale` und `Profile.unitPrefs`. Migration `20261223_locale_units_photo_idempotency` ist nur angelegt, nicht angewendet. Docker und die Testdatenbank `127.0.0.1:55432` waren nicht erreichbar. `npx --no-install tsc --noEmit` und `npm run build` waren grün.
 
 23.12.2026: Bestehende Kalorienziele bleiben erhalten, auch wenn neue Profilspalten in der Datenbank noch fehlen. Profil-Lesen und Zielwechsel fallen auf die bisherigen Spalten zurück. Schemafehler erscheinen nicht mehr als Ernährungsplan-Fehler. SQL zum Nachziehen der Spalten: `docs/release/supabase-profile-calorie-columns.sql`. Nicht selbst auf Produktion angewendet.
+
+23.12.2026: Zielwechsel und „Neu berechnen“ schreiben bestehende Profile per Update statt Upsert und nur in vorhandene Spalten. Dadurch schlägt das Speichern nicht mehr fehl, wenn Prisma beim Upsert fehlende Default-Spalten einfügen würde. Cache-Sync behält konsumierte Kalorien.
+
+28.12.2026: Final Premium Update lokal fortgesetzt. Quick Workout startet ohne Übungen. Recovery zählt nur abgeschlossene Arbeitssätze. Ernährung hat Wochenleiste, keine Plan-CTA. Fortschritt zeigt eigene Diagrammfilter und Übungsfortschritt, ohne Streak-Kachel. Support-Adresse `streitriegl.benjamin@gmail.com`. Passwort-Reset erzeugt Token; Mailversand braucht `RESEND_API_KEY` oder SMTP. Tests nur gegen `127.0.0.1:55432` / `nexform_wearable_test`. Hardware und Produktion nicht verifiziert.
+
+23.12.2026: Nach einem Zielwechsel aktualisiert der Profil-Cache auch `nutritionGoal` und die gespeicherten Kalorien. Einstellungen laden das Profil beim Öffnen neu. Theme und Akzent werden ohne Abhängigkeit von optionalen Locale-Spalten in der Datenbank gespeichert.
 
 ## Workflow und Modelle
 Manuelle Veröffentlichung nach ausdrücklicher Freigabe: `git status`, gezielt freigegebene Dateien stagen, `git commit -m "..."`, `git push origin main`; Vercel-Integration prüfen. Kein automatischer Push oder Deployment. Empfehlungen basieren auf den zuletzt gezeigten Modelloptionen, nicht Benchmarks: ChatGPT GPT-6.2 High/Extra High für komplexe Prompts; Cursor Agent mit Grok 4.7 High (Alternative Grok 4.6 Extra High Fast). Claude Opus 5.5 war laut Nutzer-Screenshot nicht im Wochenkontingent enthalten. Context möglichst sinnvoll groß, Auto aus bei expliziter Auswahl. Kein automatischer Credit-Kauf. Agent-Sessions sind begrenzt; TASKS.md ermöglicht Wiederaufnahme.

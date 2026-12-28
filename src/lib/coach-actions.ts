@@ -48,7 +48,7 @@ const ACTIONS: Record<string, CoachAction> = {
   aiPlanGenerator: {
     id: "aiPlanGenerator",
     label: "Plan-Generator",
-    href: "/workouts/generator",
+    href: "/workouts/discover",
   },
   analyzeWeight: {
     id: "analyzeWeight",

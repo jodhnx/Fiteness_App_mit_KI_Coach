@@ -49,3 +49,5 @@ next-env.d.ts
 
 # local catalog extract, not for git or public/
 /.tmp-catalog/
+
+/.tmp-test/

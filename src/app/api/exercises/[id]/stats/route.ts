@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { subDays, format } from "date-fns";
 
@@ -22,11 +22,13 @@ export async function GET(req: NextRequest, { params }: Params) {
         ? subDays(new Date(), 1)
         : range === "week"
           ? subDays(new Date(), 7)
-          : range === "year"
-            ? subDays(new Date(), 365)
-            : range === "all"
-              ? new Date(0)
-              : subDays(new Date(), 30);
+          : range === "month"
+            ? subDays(new Date(), 30)
+            : range === "year"
+              ? subDays(new Date(), 365)
+              : range === "all"
+                ? new Date(0)
+                : subDays(new Date(), 30);
     const sets = await prisma.workoutSet.findMany({
       where: {
         exerciseLibraryId: id,
@@ -41,13 +43,14 @@ export async function GET(req: NextRequest, { params }: Params) {
       orderBy: { session: { completedAt: "asc" } },
     });
 
-    const sessions = new Set(sets.map((s) => s.workoutSessionId));
+    const sessions = new Set(sets.filter((s) => isWorkingSet(s.setKind)).map((s) => s.workoutSessionId));
     const prs = await prisma.personalRecord.findMany({
       where: { userId: session.user.id, exerciseLibraryId: id },
     });
 
+    const working = sets.filter((set) => isWorkingSet(set.setKind));
     const byWeek = new Map<string, { volume: number; maxWeight: number }>();
-    for (const set of sets) {
+    for (const set of working) {
       const wk = format(set.session.completedAt ?? new Date(), "yyyy-'W'ww");
       const cur = byWeek.get(wk) ?? { volume: 0, maxWeight: 0 };
       cur.volume += setVolume(set.reps, set.weightKg);

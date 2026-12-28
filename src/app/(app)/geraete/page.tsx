@@ -4,8 +4,7 @@ import { memo, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
-import { HealthAutoExportPanel } from "@/components/health/health-auto-export-panel";
-import { DeviceSetupWizard } from "@/components/health/device-setup-wizard";
+import { SmartwatchSetup } from "@/components/health/smartwatch-setup";
 import { PremiumCard } from "@/components/ui/premium-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,7 +105,7 @@ function MetricTile({
 }) {
   const unavailable = value === "Nicht verfügbar";
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-3 py-3 min-h-[72px]">
+    <div className="rounded-2xl border border-zinc-200 bg-white px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] min-h-[72px]">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
         <Icon className="h-3 w-3" />
         {label}
@@ -114,7 +113,7 @@ function MetricTile({
       <p
         className={cn(
           "mt-1.5 text-[15px] font-bold tabular-nums leading-snug",
-          unavailable ? "text-zinc-500" : "text-white"
+          unavailable ? "text-zinc-500" : "text-zinc-900 dark:text-white"
         )}
       >
         {value}
@@ -128,9 +127,9 @@ export default function GeraetePage() {
     <Suspense
       fallback={
         <div className="animate-pulse space-y-4 max-w-lg py-4">
-          <div className="h-8 w-48 bg-zinc-800 rounded" />
-          <div className="h-32 bg-zinc-800/80 rounded-2xl" />
-          <div className="h-24 bg-zinc-800/60 rounded-2xl" />
+          <div className="h-8 w-48 bg-zinc-200 dark:bg-zinc-800 rounded" />
+          <div className="h-32 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl" />
+          <div className="h-24 bg-zinc-200 dark:bg-zinc-800/60 rounded-2xl" />
         </div>
       }
     >
@@ -381,27 +380,14 @@ function GeraetePageInner() {
 
       <PageIntro pageId="geraete" />
 
-      <DeviceSetupWizard />
-      <HealthAutoExportPanel />
+      <SmartwatchSetup />
 
-      <section className="rounded-[1.75rem] border border-white/[0.08] bg-gradient-to-b from-zinc-900/95 to-zinc-950 px-4 py-4 space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-          Gerätestatus
-        </p>
-        <p
-          className={cn(
-            "text-base font-semibold",
-            hasWearable ? "text-emerald-400" : "text-zinc-300"
-          )}
-        >
+      {hasWearable ? (
+        <p className="px-0.5 text-xs text-zinc-500">
           {statusLabel}
+          {lastSync ? ` · ${formatDate(lastSync)}` : ""}
         </p>
-        {lastSync && (
-          <p className="text-xs text-zinc-500">
-            Letzte Synchronisation: {formatDate(lastSync)}
-          </p>
-        )}
-      </section>
+      ) : null}
 
       <section className="space-y-2.5">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500 px-0.5">
@@ -447,7 +433,7 @@ function GeraetePageInner() {
 
       <section className="space-y-3">
         <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-[0.15em] px-0.5">
-          Gerät hinzufügen
+          Weitere Anbieter
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {providers.map((p) => {
@@ -470,15 +456,15 @@ function GeraetePageInner() {
       <PremiumCard>
         <div className="flex items-center gap-2 mb-4">
           <Shield className="h-5 w-5 text-accent" />
-          <h2 className="font-semibold text-white">Datenschutz — Was synchronisieren?</h2>
+          <h2 className="font-semibold text-zinc-900 dark:text-white">Datenschutz — Was synchronisieren?</h2>
         </div>
         <div className="space-y-2">
           {(Object.keys(HEALTH_CATEGORY_LABELS) as HealthMetricCategory[]).map((key) => (
             <label
               key={key}
-              className="flex items-center justify-between gap-3 py-2 border-b border-white/5 last:border-0 min-h-[44px]"
+              className="flex items-center justify-between gap-3 py-2 border-b border-zinc-100 dark:border-white/5 last:border-0 min-h-[44px]"
             >
-              <span className="text-sm text-zinc-300">{HEALTH_CATEGORY_LABELS[key]}</span>
+              <span className="text-sm text-zinc-800 dark:text-zinc-300">{HEALTH_CATEGORY_LABELS[key]}</span>
               <input
                 type="checkbox"
                 checked={prefs[key] !== false}
@@ -517,7 +503,7 @@ const ConnectedDeviceCard = memo(function ConnectedDeviceCard({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Watch className={cn("h-5 w-5 shrink-0", color)} />
-            <h3 className="font-semibold text-white truncate">
+            <h3 className="font-semibold text-zinc-900 truncate dark:text-white">
               {connection.deviceName ?? connection.provider}
             </h3>
             <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
@@ -543,18 +529,18 @@ const ConnectedDeviceCard = memo(function ConnectedDeviceCard({
           <dt className="text-zinc-600 flex items-center gap-1">
             <Clock className="h-3 w-3" /> Letzte Sync
           </dt>
-          <dd className="text-zinc-300 mt-0.5">{formatDate(connection.lastSyncAt)}</dd>
+          <dd className="text-zinc-800 mt-0.5 dark:text-zinc-300">{formatDate(connection.lastSyncAt)}</dd>
         </div>
         <div>
           <dt className="text-zinc-600">Verbunden seit</dt>
-          <dd className="text-zinc-300 mt-0.5">{formatDate(connection.connectedAt)}</dd>
+          <dd className="text-zinc-800 mt-0.5 dark:text-zinc-300">{formatDate(connection.connectedAt)}</dd>
         </div>
         {connection.batteryLevel != null && (
           <div className="col-span-2">
             <dt className="text-zinc-600 flex items-center gap-1">
               <BatteryIcon className="h-3 w-3" /> Akkustand
             </dt>
-            <dd className="text-zinc-300 mt-0.5">{connection.batteryLevel}%</dd>
+            <dd className="text-zinc-800 mt-0.5 dark:text-zinc-300">{connection.batteryLevel}%</dd>
           </div>
         )}
       </dl>

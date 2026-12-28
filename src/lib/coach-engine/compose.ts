@@ -411,7 +411,7 @@ function shortenLocalReply(text: string, intent: CoachIntent): string {
     .split(/(?<=[.!?])\s+|\n+/)
     .map((part) => part.replace(/^[-*]\s*/, "").replace(/\s+/g, " ").trim())
     .filter((part) => part.length > 2 && !/^nächste schritte/i.test(part) && !/:$/.test(part));
-  return sentences.slice(0, 5).join(" ");
+  return sentences.slice(0, 3).join(" ");
 }
 
 export function composeLocalCoachReply(

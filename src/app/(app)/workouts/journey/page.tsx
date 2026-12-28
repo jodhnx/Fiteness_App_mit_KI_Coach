@@ -119,7 +119,17 @@ export default function FitnessJourneyPage() {
     streak: { currentDays: 0, longestDays: 0 },
     checkIn: null,
     recentSessions: [],
-    stats30d: { sessions: 0, totalDurationMin: 0, totalVolumeKg: 0, gymVisits: 0 },
+    stats30d: {
+      sessions: 0,
+      totalDurationMin: 0,
+      avgDurationMin: 0,
+      totalVolumeKg: 0,
+      trainingDays: 0,
+      gymVisits: 0,
+      volumeChangePct: null,
+      topMuscles: [],
+      topExercises: [],
+    },
   };
 
   return (
@@ -163,7 +173,39 @@ export default function FitnessJourneyPage() {
               label="Volumen (30T)"
               value={`${stats30d.totalVolumeKg.toLocaleString("de-DE")} kg`}
             />
+            <StatTile
+              icon={Clock}
+              label="Ø Dauer"
+              value={`${stats30d.avgDurationMin ?? 0} min`}
+            />
+            <StatTile
+              icon={TrendingUp}
+              label="Trainingstage"
+              value={`${stats30d.trainingDays ?? 0}`}
+            />
           </div>
+          {stats30d.volumeChangePct != null ? (
+            <p className="text-xs text-zinc-500">
+              Volumen gegenüber dem vorherigen Zeitraum: {stats30d.volumeChangePct > 0 ? "+" : ""}
+              {stats30d.volumeChangePct} %
+            </p>
+          ) : null}
+          {(stats30d.topMuscles?.length || stats30d.topExercises?.length) ? (
+            <div className="grid grid-cols-2 gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+              <div>
+                <p className="font-semibold uppercase tracking-wide text-zinc-500 mb-1">Muskeln</p>
+                {(stats30d.topMuscles ?? []).map((row) => (
+                  <p key={row.name}>{row.name} · {row.sets} Sätze</p>
+                ))}
+              </div>
+              <div>
+                <p className="font-semibold uppercase tracking-wide text-zinc-500 mb-1">Übungen</p>
+                {(stats30d.topExercises ?? []).map((row) => (
+                  <p key={row.name}>{row.name} · {row.sets} Sätze</p>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {checkIn && <GymCheckInPanel stats={checkIn} />}
 

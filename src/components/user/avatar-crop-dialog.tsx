@@ -90,16 +90,16 @@ export function AvatarCropDialog({ file, onCancel, onConfirm }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/80 p-4 safe-area-pb">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-950 p-4 space-y-4">
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/50 p-4 safe-area-pb dark:bg-black/80">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-4 space-y-4 shadow-xl dark:border-white/10 dark:bg-zinc-950 dark:shadow-none">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-white">Profilbild anpassen</h2>
+          <h2 className="font-semibold text-zinc-900 dark:text-white">Profilbild anpassen</h2>
           <button type="button" onClick={onCancel} aria-label="Schließen">
-            <X className="h-5 w-5 text-zinc-400" />
+            <X className="h-5 w-5 text-zinc-500 dark:text-zinc-400" />
           </button>
         </div>
 
-        <div className="relative mx-auto w-[min(280px,100%)] aspect-square rounded-2xl overflow-hidden border border-white/10">
+        <div className="relative mx-auto w-[min(280px,100%)] aspect-square rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/10">
           <canvas ref={canvasRef} width={280} height={280} className="w-full h-full" />
         </div>
 

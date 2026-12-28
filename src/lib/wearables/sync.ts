@@ -3,6 +3,7 @@
  * Revoked or missing consent writes no measurements.
  */
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { buildDeduplicationKey } from "@/lib/wearables/deduplication";
 import {
@@ -11,6 +12,7 @@ import {
   ConsentDeniedError,
 } from "@/lib/wearables/consent";
 import { consentStateFromRow } from "@/lib/wearables/consent-store";
+import { parseHealthAutoExportEnvelope } from "@/lib/wearables/providers/health-auto-export";
 import { adaptHealthAutoExport, type HaeGranularity } from "@/lib/wearables/providers/hae-adapter";
 import { parseHaeWorkouts } from "@/lib/wearables/hae-workouts";
 import { computeAvgSpeedKmh } from "@/lib/cardio-pace";
@@ -24,6 +26,8 @@ export type ImportResult = {
   status: "SUCCESS" | "FAILED";
   created: number;
   updated: number;
+  /** Already stored with the same value. */
+  duplicate?: number;
   invalid: number;
   errorCode?: string;
 };
@@ -31,11 +35,15 @@ export type ImportResult = {
 function granularityFromHeader(raw: string | null): HaeGranularity | null {
   const value = raw?.trim().toLowerCase();
   if (!value) return null;
-  if (value === "day" || value === "daily") return { summarized: true, grouping: "day" };
-  if (value === "hour" || value === "hourly") return { summarized: true, grouping: "hour" };
+  if (value === "day" || value === "days" || value === "daily") return { summarized: true, grouping: "day" };
+  if (value === "hour" || value === "hours" || value === "hourly") return { summarized: true, grouping: "hour" };
   if (value === "minute" || value === "minutes") return { summarized: false, grouping: "minute" };
   if (value === "second" || value === "seconds") return { summarized: false, grouping: "second" };
   return null;
+}
+
+function isWholePayloadInvalid(body: unknown) {
+  return !parseHealthAutoExportEnvelope(body).ok;
 }
 
 async function withinRateLimit(connectionId: string, limit: number) {
@@ -55,7 +63,10 @@ function measurementKey(connectionId: string, row: ProviderMeasurement) {
     endAt: row.endAt ? new Date(row.endAt) : null,
     source: row.source,
     deviceName: row.deviceName,
-    externalSampleId: row.externalSampleId,
+    // "stat:mean" repeats for every point. Without the time all pulse values would share one row.
+    externalSampleId: row.externalSampleId?.startsWith("stat:")
+      ? [row.externalSampleId, row.startAt, row.source ?? ""].join("|")
+      : row.externalSampleId,
   });
 }
 
@@ -89,9 +100,15 @@ export async function importHealthAutoExport(input: {
   }
 
   const adapted = adaptHealthAutoExport(input.body, granularity);
+  if (adapted.failures[0]?.code === "INVALID_PAYLOAD" && isWholePayloadInvalid(input.body)) {
+    await writeLog(identity, startedAt, "FAILED", 0, 0, 0, 1, "PAYLOAD", adapted.failures[0].message);
+    return { status: "FAILED", created: 0, updated: 0, invalid: 1, errorCode: "PAYLOAD" };
+  }
   const parsedWorkouts = parseHaeWorkouts(input.body);
   let created = 0;
   let updated = 0;
+  let duplicate = 0;
+  let denied = 0;
   let invalid = adapted.failures.length + parsedWorkouts.invalid;
 
   try {
@@ -109,6 +126,7 @@ export async function importHealthAutoExport(input: {
         } catch (error) {
           if (!(error instanceof ConsentDeniedError)) throw error;
           invalid += 1;
+          denied += 1;
           if (state.healthRevokedAt || !state.healthConsentAt) {
             throw error;
           }
@@ -122,47 +140,60 @@ export async function importHealthAutoExport(input: {
         } catch (error) {
           if (!(error instanceof ConsentDeniedError)) throw error;
           invalid += 1;
+          denied += 1;
           if (state.healthRevokedAt || !state.healthConsentAt) throw error;
         }
       }
 
-      for (const row of allowed) {
-        const deduplicationKey = measurementKey(identity.connectionId, row);
-        const existing = await tx.wearableMeasurement.findUnique({
+      // Last value wins when one export contains the same window twice.
+      const byKey = new Map<string, ProviderMeasurement>();
+      for (const row of allowed) byKey.set(measurementKey(identity.connectionId, row), row);
+      const keys = [...byKey.keys()];
+      const stored = new Map<string, { id: string; value: number }>();
+      for (let i = 0; i < keys.length; i += 1000) {
+        const rows = await tx.wearableMeasurement.findMany({
           where: {
-            connectionId_deduplicationKey: {
-              connectionId: identity.connectionId,
-              deduplicationKey,
-            },
+            connectionId: identity.connectionId,
+            deduplicationKey: { in: keys.slice(i, i + 1000) },
           },
-          select: { id: true },
+          select: { id: true, value: true, deduplicationKey: true },
         });
-        if (existing) {
+        for (const row of rows) stored.set(row.deduplicationKey, { id: row.id, value: Number(row.value) });
+      }
+      const missing: Prisma.WearableMeasurementCreateManyInput[] = [];
+      for (const [deduplicationKey, row] of byKey) {
+        const existing = stored.get(deduplicationKey);
+        if (!existing) {
+          missing.push({
+            userId: identity.userId,
+            connectionId: identity.connectionId,
+            metricType: row.metricType,
+            value: row.value,
+            unit: row.unit,
+            startAt: new Date(row.startAt),
+            endAt: row.endAt ? new Date(row.endAt) : null,
+            source: row.source,
+            deviceName: row.deviceName,
+            externalSampleId: row.externalSampleId,
+            deduplicationKey,
+            sourceTimezone: row.sourceTimezone,
+            aggregationType: row.aggregationType,
+          });
+        } else if (existing.value !== row.value) {
           await tx.wearableMeasurement.update({
             where: { id: existing.id },
             data: { value: row.value, unit: row.unit, importedAt: new Date() },
           });
           updated += 1;
         } else {
-          await tx.wearableMeasurement.create({
-            data: {
-              userId: identity.userId,
-              connectionId: identity.connectionId,
-              metricType: row.metricType,
-              value: row.value,
-              unit: row.unit,
-              startAt: new Date(row.startAt),
-              endAt: row.endAt ? new Date(row.endAt) : null,
-              source: row.source,
-              deviceName: row.deviceName,
-              externalSampleId: row.externalSampleId,
-              deduplicationKey,
-              sourceTimezone: row.sourceTimezone,
-              aggregationType: row.aggregationType,
-            },
-          });
-          created += 1;
+          duplicate += 1;
         }
+      }
+      for (let i = 0; i < missing.length; i += 1000) {
+        const batch = missing.slice(i, i + 1000);
+        const result = await tx.wearableMeasurement.createMany({ data: batch, skipDuplicates: true });
+        created += result.count;
+        duplicate += batch.length - result.count;
       }
 
       for (const row of allowedSleep) {
@@ -226,6 +257,7 @@ export async function importHealthAutoExport(input: {
       } catch (error) {
         if (!(error instanceof ConsentDeniedError)) throw error;
         invalid += parsedWorkouts.workouts.length;
+        denied += parsedWorkouts.workouts.length;
         if (state.healthRevokedAt || !state.healthConsentAt) throw error;
       }
       if (workoutsAllowed) {
@@ -264,7 +296,8 @@ export async function importHealthAutoExport(input: {
         }
       }
 
-      const succeeded = created + updated > 0;
+      const succeeded = created + updated + duplicate > 0;
+      const emptyCode = denied > 0 ? "CONSENT" : "EMPTY";
       await tx.wearableSyncLog.create({
         data: {
           userId: identity.userId,
@@ -275,10 +308,14 @@ export async function importHealthAutoExport(input: {
           receivedCount: adapted.measurements.length + adapted.sleep.length + parsedWorkouts.workouts.length + parsedWorkouts.invalid,
           createdCount: created,
           updatedCount: updated,
-          duplicateCount: 0,
+          duplicateCount: duplicate,
           invalidCount: invalid,
-          errorCode: succeeded ? null : "CONSENT",
-          errorMessage: succeeded ? null : "Keine freigegebenen Messwerte gespeichert",
+          errorCode: succeeded ? null : emptyCode,
+          errorMessage: succeeded
+            ? null
+            : denied > 0
+              ? "Keine freigegebenen Messwerte gespeichert"
+              : "Der Export enthielt keine unterstützten Messwerte",
         },
       });
       await tx.wearableConnection.update({
@@ -287,10 +324,10 @@ export async function importHealthAutoExport(input: {
           lastSyncAttemptAt: new Date(),
           ...(succeeded
             ? { status: "CONNECTED", lastSyncAt: new Date(), lastErrorCode: null, isActive: true }
-            : { lastErrorCode: "CONSENT" }),
+            : { lastErrorCode: emptyCode }),
         },
       });
-    });
+    }, { timeout: 45_000, maxWait: 10_000 });
   } catch (error) {
     if (error instanceof ConsentDeniedError) {
       await writeLog(identity, startedAt, "FAILED", 0, 0, 0, invalid + 1, "CONSENT", error.message);
@@ -300,12 +337,14 @@ export async function importHealthAutoExport(input: {
     return { status: "FAILED", created: 0, updated: 0, invalid, errorCode: "IMPORT" };
   }
 
+  const stored = created + updated + duplicate > 0;
   return {
-    status: created + updated > 0 ? "SUCCESS" : "FAILED",
+    status: stored ? "SUCCESS" : "FAILED",
     created,
     updated,
+    duplicate,
     invalid,
-    errorCode: created + updated > 0 ? undefined : "CONSENT",
+    errorCode: stored ? undefined : denied > 0 ? "CONSENT" : "EMPTY",
   };
 }
 

@@ -7,8 +7,8 @@ import { evaluateAndUnlockAchievements } from "@/lib/achievement-engine";
 import { recordExerciseUsage } from "@/lib/workout-plans";
 import {
   computePRUpdates,
+  sessionCompletedVolume,
   sessionDurationSec,
-  setVolume,
   shouldApplyCompletionRewards,
 } from "@/lib/workout-metrics";
 import { analyzeWorkoutSession } from "@/lib/workout-session-analysis";
@@ -24,7 +24,7 @@ type Params = { params: Promise<{ id: string }> };
 
 const setPatchSchema = z.object({
   setId: z.string().optional(),
-  action: z.enum(["updateSet", "addSet", "deleteSet", "complete", "cancel"]),
+  action: z.enum(["updateSet", "addSet", "deleteSet", "deleteExercise", "complete", "cancel"]),
   exerciseLibraryId: z.string().optional(),
   exerciseName: z.string().optional(),
   setNumber: z.number().int().positive().optional(),
@@ -40,7 +40,7 @@ const setPatchSchema = z.object({
 
 const sessionSetsInclude = {
   sets: {
-    orderBy: [{ exerciseName: "asc" as const }, { setNumber: "asc" as const }],
+    orderBy: { id: "asc" as const },
     include: { exercise: { select: { muscleGroup: true, equipment: true } } },
   },
 };
@@ -232,6 +232,14 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         where: { id, userId: session.user.id },
         include: { sets: true },
       });
+      if (!full!.sets.some((set) => set.completed)) {
+        // Nothing was trained: no history entry, no XP, no streak day.
+        await prisma.workoutSession.updateMany({
+          where: { id, userId: session.user.id, status: "IN_PROGRESS" },
+          data: { status: "CANCELLED", completedAt: new Date() },
+        });
+        return jsonOk({ success: true, discarded: true });
+      }
       const durationSec = sessionDurationSec(full!.startedAt, new Date());
       const calories =
         typeof body.caloriesBurned === "number" && Number.isFinite(body.caloriesBurned)
@@ -326,12 +334,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
             id: { not: id },
           },
         },
-        select: { reps: true, weightKg: true },
+        select: { reps: true, weightKg: true, completed: true, setKind: true },
       });
-      const recentWeeklyVolume = weekSets.reduce(
-        (a, s) => a + setVolume(s.reps, s.weightKg),
-        0
-      );
+      const recentWeeklyVolume = sessionCompletedVolume(weekSets);
 
       const fullSets = await prisma.workoutSet.findMany({
         where: { workoutSessionId: id },
@@ -391,6 +396,17 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       return jsonOk({ set: created });
     }
 
+    if (parsed.data.action === "deleteExercise" && parsed.data.exerciseName) {
+      const result = await prisma.workoutSet.deleteMany({
+        where: {
+          workoutSessionId: id,
+          exerciseName: parsed.data.exerciseName,
+          exerciseLibraryId: parsed.data.exerciseLibraryId ?? null,
+        },
+      });
+      return jsonOk({ success: true, removed: result.count });
+    }
+
     if (parsed.data.action === "deleteSet" && parsed.data.setId) {
       await prisma.workoutSet.deleteMany({
         where: { id: parsed.data.setId, workoutSessionId: id },
@@ -402,11 +418,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       const setId = parsed.data.setId;
       if (parsed.data.completed === true) {
         const reps = parsed.data.reps;
-        const weight = parsed.data.weightKg;
+        const weight = parsed.data.weightKg ?? 0;
         if (reps == null || reps < 1 || reps > 100) {
           return jsonError("Wiederholungen ungültig", 400);
         }
-        if (weight == null || weight < 0 || !Number.isFinite(weight)) {
+        if (weight < 0 || !Number.isFinite(weight)) {
           return jsonError("Gewicht ungültig", 400);
         }
       }

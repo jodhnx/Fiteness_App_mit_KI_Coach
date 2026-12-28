@@ -31,6 +31,7 @@ import { ProgressWeeklyIntelligenceCard } from "@/components/progress/progress-w
 import { ProgressWeightHero } from "@/components/progress/progress-weight-hero";
 import { ProgressPhotosGallery } from "@/components/progress/progress-photos-gallery";
 import { WearableSeriesBoard } from "@/components/progress/wearable-series-chart";
+import { ExerciseProgressChart } from "@/components/progress/exercise-progress-chart";
 
 const ProgressChartsSection = dynamic(
   () =>
@@ -78,6 +79,7 @@ type ProgressPayload = {
     proteinTargetG: number;
     trainingVolumeTrend: { date: string; label: string; value: number }[];
     trainingFrequencyTrend: { date: string; label: string; value: number }[];
+    trainingDurationTrend?: { date: string; label: string; value: number }[];
     trainingHistory: {
       id: string;
       name: string;
@@ -138,14 +140,13 @@ export default function ProgressPage() {
   }, []);
 
   // Cache-first: if no cache, fetch immediately; otherwise show stale + revalidate in background
-  const hasCachedProgress = getCached(PROGRESS_CACHE_KEY, { allowStale: true }) != null;
   const { data: progressData, loading, reload } = useCachedFetch<ProgressPayload>(
     PROGRESS_CACHE_KEY,
     "/api/progress",
     600_000,
     8_000,
     {
-      revalidateOnMount: !hasCachedProgress,
+      revalidateOnMount: true,
       staleRatio: 0.9,
       cacheOnly: false,
     }
@@ -187,6 +188,13 @@ export default function ProgressPage() {
   const profile = displayData?.profile ?? null;
   const startWeightKg = displayData?.startWeightKg ?? null;
   const dashboard = displayData?.dashboard ?? null;
+
+  useEffect(() => {
+    if (!dashboard) return;
+    if (!("trainingDurationTrend" in dashboard)) {
+      reload();
+    }
+  }, [dashboard, reload]);
   const transformation = displayData?.transformation ?? null;
 
   const readHomeIntelligence = useCallback(() => {
@@ -312,12 +320,6 @@ export default function ProgressPage() {
   const showSkeleton = loading && !displayData;
   const lastWeight = analytics.currentKg ?? profile?.weightKg;
 
-  const homeStreak =
-    getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
-      ?.nutritionStreak?.currentDays ??
-    dashboard?.streaks?.active?.currentDays ??
-    dashboard?.streaks?.training?.currentDays ??
-    0;
   const latestBody = entries[0];
   const bodyFat =
     latestBody?.bodyFatPct != null ? Number(latestBody.bodyFatPct) : null;
@@ -367,15 +369,6 @@ export default function ProgressPage() {
 
       {tab === "overview" ? (
         <>
-          <div className="rounded-2xl border border-zinc-200/90 bg-white px-4 py-3.5 shadow-sm dark:border-white/[0.08] dark:bg-white/[0.02] dark:shadow-none">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              Aktueller Streak
-            </p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-zinc-900 dark:text-white">
-              🔥 {homeStreak} {homeStreak === 1 ? "Tag" : "Tage"}
-            </p>
-          </div>
-
           <ProgressOverviewCards
             currentKg={lastWeight ?? null}
             targetKg={profile?.targetWeightKg ?? null}
@@ -414,9 +407,12 @@ export default function ProgressPage() {
               weightChartPoints={analytics.chartPoints}
               trainingVolumeTrend={dashboard.trainingVolumeTrend ?? []}
               trainingFrequencyTrend={dashboard.trainingFrequencyTrend ?? []}
+              trainingDurationTrend={dashboard.trainingDurationTrend ?? []}
               showWeightChart={false}
             />
           )}
+
+          {!showSkeleton && <ExerciseProgressChart />}
 
           {!showSkeleton && <WearableSeriesBoard />}
 
@@ -431,7 +427,6 @@ export default function ProgressPage() {
             <>
               <ProgressStatsSection
                 trainingHistory={dashboard.trainingHistory ?? []}
-                streaks={dashboard.streaks ?? { training: null, active: null }}
                 personalRecords={dashboard.personalRecords ?? []}
               />
               <TrainingHistorySection sessions={dashboard.trainingHistory ?? []} />

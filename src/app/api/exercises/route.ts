@@ -101,7 +101,10 @@ export async function GET(req: NextRequest) {
         isCompound: true,
         usageCount: true,
       },
-      orderBy: sort === "popularity" ? { usageCount: "desc" } : { name: "asc" },
+      orderBy:
+        sort === "popularity"
+          ? [{ usageCount: "desc" }, { id: "asc" }]
+          : [{ name: "asc" }, { id: "asc" }],
       skip,
       take,
     });

@@ -86,6 +86,11 @@ function RecoveryRow({
           {row.label} voraussichtlich vollständig regeneriert in {hrs} h
         </p>
       )}
+      {(row.workingSets7d ?? 0) > 0 ? (
+        <p className="text-[10px] text-zinc-500">
+          {row.workingSets7d} Arbeitssätze · {row.loadPoints7d ?? row.volume7d} Belastungspunkte in 7 Tagen
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -170,9 +175,9 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
           </Link>
         )}
       </div>
-      <p className="text-[10px] text-zinc-500 mb-3 leading-relaxed">
-        Dynamisch aus deinen abgeschlossenen Sätzen (Muskelgruppen, Volumen,
-        Intensität) — stärkere Belastung = längere Erholung.
+        <p className="text-[10px] text-zinc-500 mb-3 leading-relaxed">
+        Trainingsbasierte Schätzung aus abgeschlossenen Arbeitssätzen.
+        Primärmuskel 1,0 · Sekundärmuskel 0,5 · Aufwärmen 0. Keine medizinische Aussage.
       </p>
       <div
         className={cn(

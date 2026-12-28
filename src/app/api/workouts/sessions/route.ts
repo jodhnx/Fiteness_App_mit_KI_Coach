@@ -36,7 +36,8 @@ type InitialSet = {
 };
 
 const resumeInclude = {
-  sets: { orderBy: [{ exerciseName: "asc" as const }, { setNumber: "asc" as const }] },
+  // Ids grow with creation time, so the exercise order survives an app restart.
+  sets: { orderBy: { id: "asc" as const } },
 };
 
 const activeSelect = {
@@ -119,7 +120,7 @@ export async function GET(req: NextRequest) {
         caloriesBurned: true,
         sets: {
           where: { completed: true },
-          select: { reps: true, weightKg: true },
+          select: { reps: true, weightKg: true, completed: true, setKind: true },
         },
       },
       orderBy: { completedAt: "desc" },
@@ -277,21 +278,32 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const workoutSession = await prisma.workoutSession.create({
-        data: {
-          userId: session.user.id,
-          workoutPlanId: planId,
-          workoutDayId: dayId,
-          name: parsed.data.name,
-          status: "IN_PROGRESS",
-          sets: initialSets.length
-            ? { create: initialSets.map((s) => ({ ...s, completed: false })) }
-            : undefined,
-        },
-        include: resumeInclude,
+      const userId = session.user.id;
+      const started = await prisma.$transaction(async (tx) => {
+        // Serialises parallel starts of one user, so a double tap opens one session.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`workout-start:${userId}`}))`;
+        const running = await tx.workoutSession.findFirst({
+          where: { userId, status: "IN_PROGRESS" },
+          include: resumeInclude,
+        });
+        if (running) return { session: running, resumed: true };
+        const created = await tx.workoutSession.create({
+          data: {
+            userId,
+            workoutPlanId: planId,
+            workoutDayId: dayId,
+            name: parsed.data.name,
+            status: "IN_PROGRESS",
+            sets: initialSets.length
+              ? { create: initialSets.map((s) => ({ ...s, completed: false })) }
+              : undefined,
+          },
+          include: resumeInclude,
+        });
+        return { session: created, resumed: false };
       });
 
-      return jsonOk({ session: workoutSession }, 201);
+      return jsonOk(started, started.resumed ? 200 : 201);
     }
 
     return jsonError("Unbekannte Aktion", 400);

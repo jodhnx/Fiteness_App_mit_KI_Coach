@@ -26,6 +26,13 @@ const MUSCLES = [
   { value: "ABS", label: "Bauch" },
 ] as const;
 
+const DIFFICULTY = [
+  { value: "", label: "Alle Level" },
+  { value: "BEGINNER", label: "Anfänger" },
+  { value: "INTERMEDIATE", label: "Fortgeschritten" },
+  { value: "ADVANCED", label: "Erfahren" },
+] as const;
+
 const EQUIPMENT = [
   { value: "", label: "Alles Equipment" },
   { value: "BARBELL", label: "Langhantel" },
@@ -127,6 +134,7 @@ export function ExercisePickerSheet({
   const [search, setSearch] = useState("");
   const [muscle, setMuscle] = useState("");
   const [equipment, setEquipment] = useState("");
+  const [difficulty, setDifficulty] = useState("");
   const [selected, setSelected] = useState<LibraryExercise[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const scrollTopRef = useRef(0);
@@ -144,16 +152,17 @@ export function ExercisePickerSheet({
 
   useBodyScrollLock(open);
 
-  const catalogEnabled = open && (tab === "all" || search.trim().length > 0 || Boolean(muscle) || Boolean(equipment));
+  const catalogEnabled = open && (tab === "all" || search.trim().length > 0 || Boolean(muscle) || Boolean(equipment) || Boolean(difficulty));
   const {
     exercises: catalogResults,
     loading: catalogLoading,
     loadMore,
     hasMore,
+    loadingMore,
   } = useExerciseLibrarySearch(
     search,
-    { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 80, enabled: catalogEnabled, debounceMs: 150, compact: true }
+    { muscle: muscle || undefined, equipment: equipment || undefined, difficulty: difficulty || undefined },
+    { limit: 40, enabled: catalogEnabled, debounceMs: 150, compact: true }
   );
 
   const loadLists = useCallback(async () => {
@@ -206,6 +215,7 @@ export function ExercisePickerSheet({
       setTab("all");
       setMuscle("");
       setEquipment("");
+      setDifficulty("");
       setSelected([]);
     }
   }, [open]);
@@ -236,9 +246,9 @@ export function ExercisePickerSheet({
 
   const isSearching = search.trim().length > 0;
   const source =
-    tab === "favorites" && !isSearching && !muscle && !equipment
+    tab === "favorites" && !isSearching && !muscle && !equipment && !difficulty
       ? favorites
-      : tab === "recent" && !isSearching && !muscle && !equipment
+      : tab === "recent" && !isSearching && !muscle && !equipment && !difficulty
         ? recent
         : catalogResults;
   const list = source.filter((ex) => matchesFilters(ex, tab === "all" ? "" : search, muscle, equipment));
@@ -323,6 +333,24 @@ export function ExercisePickerSheet({
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
+          {DIFFICULTY.map((item) => (
+            <button
+              key={item.value || "all-difficulty"}
+              type="button"
+              onClick={() => setDifficulty(item.value)}
+              className={cn(
+                "rounded-full px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0",
+                difficulty === item.value
+                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                  : "bg-white text-zinc-600 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800"
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
           {EQUIPMENT.map((item) => (
             <button
               key={item.value || "all-equipment"}
@@ -345,6 +373,10 @@ export function ExercisePickerSheet({
           className="flex-1 overflow-y-auto space-y-2 min-h-0 pb-2"
           onScroll={(event) => {
             scrollTopRef.current = event.currentTarget.scrollTop;
+            const el = event.currentTarget;
+            if (catalogEnabled && hasMore && !loadingMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
+              loadMore();
+            }
           }}
         >
           {loading && list.length === 0 && (
@@ -369,8 +401,9 @@ export function ExercisePickerSheet({
               type="button"
               className="w-full min-h-11 rounded-xl border border-zinc-200 text-sm dark:border-zinc-700"
               onClick={loadMore}
+              disabled={loadingMore}
             >
-              Weitere Übungen laden
+              {loadingMore ? "Lädt weitere Übungen…" : "Weitere Übungen laden"}
             </button>
           )}
         </div>
@@ -386,7 +419,7 @@ export function ExercisePickerSheet({
           >
             {selected.length === 0
               ? "Übungen auswählen"
-              : `${selected.length} ${selected.length === 1 ? "Übung" : "Übungen"} hinzufügen`}
+              : `+ ${selected.length} ${selected.length === 1 ? "Übung" : "Übungen"} hinzufügen`}
           </button>
         </div>
       )}

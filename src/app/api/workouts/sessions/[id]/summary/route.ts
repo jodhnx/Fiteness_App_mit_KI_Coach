@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { analyzeWorkoutSession } from "@/lib/workout-session-analysis";
-import { setVolume } from "@/lib/workout-metrics";
+import { sessionCompletedVolume } from "@/lib/workout-metrics";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { subDays } from "date-fns";
 
@@ -38,10 +38,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
         },
       },
     });
-    const recentWeeklyVolume = weekSets.reduce(
-      (a, s) => a + setVolume(s.reps, s.weightKg),
-      0
-    );
+    const recentWeeklyVolume = sessionCompletedVolume(weekSets);
 
     const analysis = analyzeWorkoutSession(
       workoutSession.sets,

@@ -54,19 +54,6 @@ export default function WorkoutsHubPage() {
     // Seed Training caches from Home bootstrap — paint without waiting on hub fetches.
     if (cached) {
       if (
-        cached.recovery?.muscles?.length &&
-        !getCached("workouts-recovery", { allowStale: true })
-      ) {
-        setCached(
-          "workouts-recovery",
-          {
-            recovery: cached.recovery.muscles,
-            highlights: cached.recovery.highlights ?? [],
-          },
-          90_000
-        );
-      }
-      if (
         cached.activeSession?.id &&
         !getCached(WORKOUT_ACTIVE_CACHE_KEY, { allowStale: true })
       ) {
@@ -90,7 +77,10 @@ export default function WorkoutsHubPage() {
   const { data: recoveryData } = useCachedFetch<{
     recovery: MuscleRecovery[];
     highlights?: string[];
-  }>("workouts-recovery", "/api/workouts/recovery", 90_000, 6_000, fetchOpts);
+  }>("workouts-recovery", "/api/workouts/recovery", 90_000, 6_000, {
+    revalidateOnMount: true,
+    staleRatio: 0.5,
+  });
 
   useEffect(() => {
     const routes = [
@@ -99,7 +89,7 @@ export default function WorkoutsHubPage() {
       "/workouts/quick",
       "/workouts/exercises",
       "/workouts/history",
-      "/workouts/generator",
+      "/workouts/discover",
       "/workouts/records",
       "/workouts/journey",
     ];
@@ -245,9 +235,9 @@ export default function WorkoutsHubPage() {
           compact
         />
         <TrainingChoiceCard
-          href="/workouts/generator"
-          title="KI-Plan"
-          description="Persönlicher Vorschlag"
+          href="/workouts/discover"
+          title="Trainingsplan entdecken"
+          description="KI oder Vorlagen"
           icon={Sparkles}
           iconClassName={iconTone}
           compact
@@ -296,7 +286,7 @@ export default function WorkoutsHubPage() {
           compact
         />
         <TrainingChoiceCard
-          href="/workouts/catalog"
+          href="/workouts/discover?tab=templates"
           title="Vorlagen"
           description="Fertige Pläne"
           icon={BookOpen}

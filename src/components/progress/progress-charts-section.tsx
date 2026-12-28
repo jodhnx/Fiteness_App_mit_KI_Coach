@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from "react";
 import { LazyStatChart } from "@/components/charts/lazy-stat-chart";
 import { LazyWeightTrendChart } from "@/components/progress/lazy-weight-trend-chart";
-import { Flame, Beef, Dumbbell, Calendar } from "lucide-react";
+import { Flame, Beef, Dumbbell, Calendar, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   aggregateNutrition,
@@ -25,6 +25,7 @@ type Props = {
   weightChartPoints: { label: string; value: number; trend: number }[];
   trainingVolumeTrend: TrendPoint[];
   trainingFrequencyTrend: TrendPoint[];
+  trainingDurationTrend?: TrendPoint[];
   /** When false, weight chart is omitted (shown elsewhere on the page). */
   showWeightChart?: boolean;
 };
@@ -76,6 +77,7 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
   weightChartPoints,
   trainingVolumeTrend,
   trainingFrequencyTrend,
+  trainingDurationTrend = [],
   showWeightChart = true,
 }: Props) {
   const { locale, units, t } = useLocaleUnits();
@@ -83,32 +85,34 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
   const [proteinPeriod, setProteinPeriod] = useState<ChartRange>("week");
   const [volumePeriod, setVolumePeriod] = useState<ChartRange>("week");
   const [frequencyPeriod, setFrequencyPeriod] = useState<ChartRange>("week");
+  const [durationPeriod, setDurationPeriod] = useState<ChartRange>("week");
 
   const prefetched = useMemo(() => getPrefetchedCharts(), []);
 
   const calorieData = useMemo(() => {
-    const hit = prefetched?.calories[caloriePeriod];
-    if (hit?.length) return hit;
-    return aggregateNutrition(nutritionTrend, caloriePeriod, "calories");
+    if (nutritionTrend.length) return aggregateNutrition(nutritionTrend, caloriePeriod, "calories");
+    return prefetched?.calories[caloriePeriod] ?? [];
   }, [prefetched, nutritionTrend, caloriePeriod]);
 
   const proteinData = useMemo(() => {
-    const hit = prefetched?.protein[proteinPeriod];
-    if (hit?.length) return hit;
-    return aggregateNutrition(nutritionTrend, proteinPeriod, "proteinG");
+    if (nutritionTrend.length) return aggregateNutrition(nutritionTrend, proteinPeriod, "proteinG");
+    return prefetched?.protein[proteinPeriod] ?? [];
   }, [prefetched, nutritionTrend, proteinPeriod]);
 
   const volumeData = useMemo(() => {
-    const hit = prefetched?.volume[volumePeriod];
-    if (hit?.length) return hit;
-    return aggregateSumByRange(trainingVolumeTrend, volumePeriod);
+    if (trainingVolumeTrend.length) return aggregateSumByRange(trainingVolumeTrend, volumePeriod);
+    return prefetched?.volume[volumePeriod] ?? [];
   }, [prefetched, trainingVolumeTrend, volumePeriod]);
 
   const frequencyData = useMemo(() => {
-    const hit = prefetched?.frequency[frequencyPeriod];
-    if (hit?.length) return hit;
-    return aggregateSumByRange(trainingFrequencyTrend, frequencyPeriod);
+    if (trainingFrequencyTrend.length) return aggregateSumByRange(trainingFrequencyTrend, frequencyPeriod);
+    return prefetched?.frequency[frequencyPeriod] ?? [];
   }, [prefetched, trainingFrequencyTrend, frequencyPeriod]);
+
+  const durationData = useMemo(
+    () => aggregateSumByRange(trainingDurationTrend, durationPeriod),
+    [trainingDurationTrend, durationPeriod]
+  );
 
   return (
     <div className="space-y-4">
@@ -224,6 +228,23 @@ export const ProgressChartsSection = memo(function ProgressChartsSection({
         ) : (
           <p className="py-4 text-center text-sm text-zinc-500">
             Noch keine Workouts.
+          </p>
+        )}
+      </div>
+
+      <div className="card-premium space-y-3 p-4">
+        <div className="flex items-center gap-2">
+          <Clock className="h-4 w-4 shrink-0 text-emerald-400" />
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
+            Trainingsdauer
+          </h2>
+        </div>
+        <ChartPeriodBar value={durationPeriod} onChange={setDurationPeriod} />
+        {durationData.length > 0 ? (
+          <LazyStatChart data={durationData} type="bar" color="#34d399" unit="min" integers />
+        ) : (
+          <p className="py-4 text-center text-sm text-zinc-500">
+            Noch keine Trainingsdauer erfasst.
           </p>
         )}
       </div>

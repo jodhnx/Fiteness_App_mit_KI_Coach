@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/workouts", label: "Übersicht", match: (p: string) => p === "/workouts" },
-  { href: "/workouts/catalog", label: "Plan-Bibliothek", match: (p: string) => p.startsWith("/workouts/catalog") },
+  { href: "/workouts/discover", label: "Entdecken", match: (p: string) => p.startsWith("/workouts/discover") || p.startsWith("/workouts/catalog") || p.startsWith("/workouts/generator") },
   { href: "/workouts/my-plans", label: "Meine Pläne", match: (p: string) => p.startsWith("/workouts/plans") || p === "/workouts/my-plans" },
   { href: "/workouts/exercises", label: "Übungen", match: (p: string) => p.startsWith("/workouts/exercises") },
   { href: "/workouts/analytics", label: "Statistik", match: (p: string) => p === "/workouts/analytics" },

@@ -1,5 +1,5 @@
 import type { MuscleGroup, PersonalRecord, WorkoutSet } from "@prisma/client";
-import { setVolume } from "@/lib/workout-metrics";
+import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 
 const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   CHEST: "Brust",
@@ -37,7 +37,8 @@ export function analyzeWorkoutSession(
   let completedSets = 0;
   const muscleVol: Record<string, number> = {};
 
-  for (const set of sets) {
+  const workingSets = sets.filter((set) => isWorkingSet(set.setKind));
+  for (const set of workingSets) {
     if (set.completed) {
       completedSets++;
       const v = setVolume(set.reps, set.weightKg);
@@ -47,7 +48,7 @@ export function analyzeWorkoutSession(
     }
   }
 
-  const completionRate = sets.length ? completedSets / sets.length : 0;
+  const completionRate = workingSets.length ? completedSets / workingSets.length : 0;
   const volumePerMin = durationSec > 0 ? totalVolumeKg / (durationSec / 60) : 0;
   const effectivenessScore = Math.min(
     100,
@@ -62,7 +63,7 @@ export function analyzeWorkoutSession(
   const deloadSuggested =
     recentWeeklyVolume > 0 &&
     totalVolumeKg > recentWeeklyVolume * 1.35 &&
-    completedSets < sets.length * 0.7;
+    completedSets < workingSets.length * 0.7;
 
   const notes: string[] = [];
   if (newPRs.length > 0) notes.push(`${newPRs.length} neue Personal Records!`);
@@ -80,7 +81,7 @@ export function analyzeWorkoutSession(
   return {
     totalVolumeKg: Math.round(totalVolumeKg),
     completedSets,
-    totalSets: sets.length,
+    totalSets: workingSets.length,
     durationSec,
     effectivenessScore,
     effectivenessLabel,
