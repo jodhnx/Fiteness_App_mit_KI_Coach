@@ -27,7 +27,22 @@ export type ExtendedHealthDashboard = {
     waterGoalMl: number;
     weightKg: number | null;
     bmi: number | null;
+    restingEnergy: number | null;
+    hrvSdnn: number | null;
+    hrvRmssd: number | null;
+    respiratoryRate: number | null;
+    vo2Max: number | null;
+    bodyFatPct: number | null;
   };
+  diagnostics: {
+    connected: boolean;
+    lastSyncAt: string | null;
+    receivedTypes: string[];
+    storedCount: number;
+    skipped: { invalid: number; duplicates: number; reason: string | null } | null;
+    source: string | null;
+    lastMeasurementAt: string | null;
+  } | null;
   connections: {
     provider: string;
     name: string;
@@ -83,6 +98,7 @@ function computeRecoveryScore(metric: {
   sleepQuality: string | null;
 } | null): number | null {
   if (!metric) return null;
+  if (metric.sleepHours == null && metric.restingHeartRate == null) return null;
   let score = 50;
   if (metric.sleepHours != null) {
     if (metric.sleepHours >= 7.5) score += 25;
@@ -103,7 +119,8 @@ function computeTrainingReadiness(
   sleepHours: number | null
 ): number | null {
   if (recoveryScore == null && sleepHours == null) return null;
-  let score = recoveryScore ?? 50;
+  if (recoveryScore == null) return null;
+  let score = recoveryScore;
   if (sleepHours != null && sleepHours < 5) score = Math.min(score, 35);
   if (sleepHours != null && sleepHours >= 8) score = Math.min(100, score + 10);
   return Math.max(0, Math.min(100, score));
@@ -114,6 +131,10 @@ export async function loadExtendedHealthDashboard(
 ): Promise<ExtendedHealthDashboard> {
   const today = startOfDay(new Date());
   const yesterday = subDays(today, 1);
+  const { rollupWearableDay } = await import("@/lib/wearables/rollup-daily");
+  const { loadWearableImportDiagnostics } = await import("@/lib/wearables/day-snapshot");
+  const wearable = await rollupWearableDay(userId).catch(() => null);
+  const diagnostics = await loadWearableImportDiagnostics(userId).catch(() => null);
 
   const [base, nutrition, profile, connections, todayMetric, sleepMetric] =
     await Promise.all([
@@ -129,14 +150,17 @@ export async function loadExtendedHealthDashboard(
         .catch(() => null),
     ]);
 
+  const sleepHours = wearable?.sleepHours ?? (sleepMetric?.sleepHours != null ? sleepMetric.sleepHours : todayMetric?.sleepHours) ?? null;
+  const restingHeartRate =
+    wearable?.metrics.RESTING_HEART_RATE.value != null
+      ? Math.round(wearable.metrics.RESTING_HEART_RATE.value)
+      : todayMetric?.restingHeartRate ?? null;
   const sleepSource = sleepMetric?.sleepHours != null ? sleepMetric : todayMetric;
-  const recoveryScore =
-    todayMetric?.recoveryScore ??
-    computeRecoveryScore({
-      sleepHours: sleepSource?.sleepHours ?? null,
-      restingHeartRate: todayMetric?.restingHeartRate ?? null,
-      sleepQuality: sleepSource?.sleepQuality ?? null,
-    });
+  const recoveryScore = computeRecoveryScore({
+    sleepHours,
+    restingHeartRate,
+    sleepQuality: sleepSource?.sleepQuality ?? null,
+  });
 
   const trainingReadiness =
     todayMetric?.trainingReadiness ??
@@ -158,31 +182,54 @@ export async function loadExtendedHealthDashboard(
 
   return {
     today: {
-      steps: base?.today.steps ?? todayMetric?.steps ?? 0,
+      steps: wearable?.metrics.STEPS.value != null ? Math.round(wearable.metrics.STEPS.value) : base?.today.steps ?? todayMetric?.steps ?? 0,
       stepGoal: base?.today.stepGoal ?? 10000,
-      sleepHours: sleepSource?.sleepHours ?? null,
+      sleepHours,
       sleepQuality: sleepSource?.sleepQuality ?? null,
-      restingHeartRate: todayMetric?.restingHeartRate ?? null,
-      avgHeartRate: todayMetric?.avgHeartRate ?? null,
+      restingHeartRate,
+      avgHeartRate:
+        wearable?.metrics.HEART_RATE.value != null
+          ? Math.round(wearable.metrics.HEART_RATE.value)
+          : todayMetric?.avgHeartRate ?? null,
       maxHeartRate: todayMetric?.maxHeartRate ?? null,
-      caloriesBurned: base?.today.caloriesBurned ?? todayMetric?.caloriesBurned ?? 0,
-      activeCalories: todayMetric?.activeCalories ?? null,
-      activeMinutes: base?.today.activeMinutes ?? todayMetric?.activeMinutes ?? 0,
+      caloriesBurned:
+        wearable?.metrics.ACTIVE_ENERGY.value != null
+          ? Math.round(wearable.metrics.ACTIVE_ENERGY.value)
+          : base?.today.caloriesBurned ?? todayMetric?.caloriesBurned ?? 0,
+      activeCalories:
+        wearable?.metrics.ACTIVE_ENERGY.value != null
+          ? Math.round(wearable.metrics.ACTIVE_ENERGY.value)
+          : todayMetric?.activeCalories ?? null,
+      activeMinutes:
+        wearable?.metrics.EXERCISE_DURATION.value != null
+          ? Math.round(wearable.metrics.EXERCISE_DURATION.value / 60)
+          : base?.today.activeMinutes ?? todayMetric?.activeMinutes ?? 0,
       activeMinuteGoal: base?.goals.activeMinuteGoal ?? 30,
-      distanceM: base?.today.distanceM ?? todayMetric?.distanceM ?? 0,
-      floorsClimbed: todayMetric?.floorsClimbed ?? null,
-      bloodOxygen: todayMetric?.bloodOxygen ?? null,
+      distanceM:
+        wearable?.metrics.DISTANCE.value ?? base?.today.distanceM ?? todayMetric?.distanceM ?? 0,
+      floorsClimbed:
+        wearable?.metrics.FLOORS_CLIMBED.value != null
+          ? Math.round(wearable.metrics.FLOORS_CLIMBED.value)
+          : todayMetric?.floorsClimbed ?? null,
+      bloodOxygen: wearable?.metrics.BLOOD_OXYGEN.value ?? todayMetric?.bloodOxygen ?? null,
       recoveryScore,
       trainingReadiness,
       waterMl: nutrition?.water.consumedMl ?? 0,
       waterGoalMl: nutrition?.water.targetMl ?? 2500,
-      weightKg,
+      weightKg: wearable?.metrics.BODY_WEIGHT.value ?? weightKg,
       bmi,
+      restingEnergy: wearable?.metrics.RESTING_ENERGY.value ?? null,
+      hrvSdnn: wearable?.metrics.HRV_SDNN.value ?? null,
+      hrvRmssd: wearable?.metrics.HRV_RMSSD.value ?? null,
+      respiratoryRate: wearable?.metrics.RESPIRATORY_RATE.value ?? null,
+      vo2Max: wearable?.metrics.VO2_MAX.value ?? null,
+      bodyFatPct: wearable?.metrics.BODY_FAT_PERCENTAGE.value ?? null,
     },
+    diagnostics,
     connections: connections.map((c) => ({
       provider: c.provider,
       name: getProviderMeta(c.provider)?.name ?? c.provider,
-      isActive: c.isActive,
+      isActive: c.status === "CONNECTED" || (c.isActive && c.status !== "DISCONNECTED"),
       lastSyncAt: c.lastSyncAt?.toISOString() ?? null,
       lastSyncError: c.lastSyncError ?? null,
     })),
@@ -193,17 +240,20 @@ export async function loadExtendedHealthDashboard(
       steps: { value: 0, goal: 10000, pct: 0 },
     },
     sleepLastNight: {
-      hours: sleepSource?.sleepHours ?? null,
-      deepHours: sleepSource?.sleepDeepHours ?? null,
-      remHours: sleepSource?.sleepRemHours ?? null,
-      lightHours: sleepSource?.sleepLightHours ?? null,
+      hours: sleepHours,
+      deepHours: wearable?.sleepDeepHours ?? sleepSource?.sleepDeepHours ?? null,
+      remHours: wearable?.sleepRemHours ?? sleepSource?.sleepRemHours ?? null,
+      lightHours: wearable?.sleepLightHours ?? sleepSource?.sleepLightHours ?? null,
       bedtime: sleepSource?.sleepBedtime?.toISOString() ?? null,
       wakeTime: sleepSource?.sleepWakeTime?.toISOString() ?? null,
       quality: sleepSource?.sleepQuality ?? null,
     },
     heartRate: {
-      resting: todayMetric?.restingHeartRate ?? null,
-      avg: todayMetric?.avgHeartRate ?? null,
+      resting: restingHeartRate,
+      avg:
+        wearable?.metrics.HEART_RATE.value != null
+          ? Math.round(wearable.metrics.HEART_RATE.value)
+          : todayMetric?.avgHeartRate ?? null,
       max: todayMetric?.maxHeartRate ?? null,
     },
     regeneration: {

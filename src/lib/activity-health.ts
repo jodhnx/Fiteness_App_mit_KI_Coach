@@ -260,7 +260,15 @@ export async function getCalorieBurnBreakdown(userId: string): Promise<CalorieBu
       .catch(() => []),
   ]);
 
-  const steps = metric?.steps ?? 0;
+  let wearableStepsBoot: number | null = null;
+  try {
+    const { loadWearableDaySnapshot } = await import("@/lib/wearables/day-snapshot");
+    const snapshot = await loadWearableDaySnapshot(userId);
+    wearableStepsBoot = snapshot.metrics.STEPS.value;
+  } catch {
+    wearableStepsBoot = null;
+  }
+  const steps = wearableStepsBoot != null ? Math.round(wearableStepsBoot) : metric?.steps ?? 0;
   const stepCalories = estimateStepCalories(steps, profile?.weightKg ?? null);
   const loggedActivityCal = weekActivities.reduce(
     (s, a) => s + (a.caloriesBurned ?? Math.round(a.durationSec / 60 * 7)),
@@ -381,7 +389,15 @@ export async function loadHealthDashboard(
       0
     );
 
-  const steps = metric?.steps ?? 0;
+  let wearableSteps: number | null = null;
+  try {
+    const { loadWearableDaySnapshot } = await import("@/lib/wearables/day-snapshot");
+    const snapshot = await loadWearableDaySnapshot(userId);
+    wearableSteps = snapshot.metrics.STEPS.value;
+  } catch {
+    wearableSteps = null;
+  }
+  const steps = wearableSteps != null ? Math.round(wearableSteps) : metric?.steps ?? 0;
   const activeMinutes = Math.max(metric?.activeMinutes ?? 0, todayActivityMin);
   const distanceM = (metric?.distanceM ?? 0) + todayActivityDist;
   const stepCal = estimateStepCalories(steps, profile?.weightKg ?? null);

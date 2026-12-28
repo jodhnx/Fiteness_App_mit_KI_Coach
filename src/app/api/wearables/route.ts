@@ -57,12 +57,14 @@ export async function GET() {
         } else if (c.lastSyncError) syncStatus = "error";
         else if (meta.status === "native_bridge" || meta.status === "native_bridge_pending")
           syncStatus = meta.lastIngestAt ? "connected" : "pending_companion";
+        else if (c.status === "CONNECTED" && c.lastSyncAt) syncStatus = "connected";
         else if (c.accessToken || meta.lastIngestAt) syncStatus = "connected";
 
         const fullyConnected =
-          Boolean(c.isActive) &&
-          syncStatus === "connected" &&
-          Boolean(c.accessToken || meta.lastIngestAt);
+          (c.provider === "HEALTH_AUTO_EXPORT" && c.status === "CONNECTED") ||
+          (Boolean(c.isActive) &&
+            syncStatus === "connected" &&
+            Boolean(c.accessToken || meta.lastIngestAt || c.lastSyncAt));
 
         return {
           id: c.id,

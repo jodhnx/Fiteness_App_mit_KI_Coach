@@ -33,7 +33,10 @@ import { HEALTH_CATEGORY_LABELS, type HealthMetricCategory } from "@/lib/health/
 import type { ExtendedHealthDashboard } from "@/lib/health/health-dashboard";
 import { PhoneSensorPanel } from "@/components/health/phone-sensor-panel";
 import { PageIntro } from "@/components/guide/page-intro";
-import { getCached, setCached } from "@/lib/client-cache";
+import { getCached, setCached, invalidateCache } from "@/lib/client-cache";
+import { WEARABLE_REFRESH_EVENT } from "@/lib/wearables/day-client";
+import { WearableSeriesChart } from "@/components/progress/wearable-series-chart";
+import type { WearableMetric } from "@/lib/wearables/constants";
 
 type ProviderAvailability = ProviderMeta & {
   connectable?: boolean;
@@ -98,14 +101,20 @@ function MetricTile({
   label,
   value,
   icon: Icon,
+  onClick,
 }: {
   label: string;
   value: string;
   icon: typeof Footprints;
+  onClick?: () => void;
 }) {
   const unavailable = value === "Nicht verfügbar";
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white px-3 py-3 dark:border-white/[0.06] dark:bg-white/[0.02] min-h-[72px]">
+    <button
+      type="button"
+      onClick={onClick}
+      className="rounded-2xl border border-zinc-200 bg-white px-3 py-3 text-left dark:border-white/[0.06] dark:bg-white/[0.02] min-h-[72px]"
+    >
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
         <Icon className="h-3 w-3" />
         {label}
@@ -118,7 +127,7 @@ function MetricTile({
       >
         {value}
       </p>
-    </div>
+    </button>
   );
 }
 
@@ -162,6 +171,7 @@ function GeraetePageInner() {
     () => cachedHealth
   );
   const [syncing, setSyncing] = useState<string | null>(null);
+  const [openMetric, setOpenMetric] = useState<WearableMetric | null>(null);
 
   const loadWearables = useCallback(async () => {
     const res = await fetch("/api/wearables", { credentials: "include" });
@@ -191,6 +201,14 @@ function GeraetePageInner() {
   useEffect(() => {
     void loadWearables();
     void loadHealth();
+    const refresh = () => {
+      invalidateCache(WEARABLES_CACHE);
+      invalidateCache(HEALTH_CACHE);
+      void loadWearables();
+      void loadHealth();
+    };
+    window.addEventListener(WEARABLE_REFRESH_EVENT, refresh);
+    return () => window.removeEventListener(WEARABLE_REFRESH_EVENT, refresh);
   }, [loadWearables, loadHealth]);
 
   useEffect(() => {
@@ -207,7 +225,12 @@ function GeraetePageInner() {
       ),
     [connections]
   );
-  const hasWearable = activeConnections.length > 0;
+  const hasWearable =
+    activeConnections.length > 0 ||
+    Boolean(health?.diagnostics?.connected) ||
+    connections.some(
+      (c) => c.provider === "HEALTH_AUTO_EXPORT" && (c.isActive || c.syncStatus === "connected")
+    );
 
   const lastSync = activeConnections
     .map((c) => c.lastSyncAt)
@@ -268,26 +291,13 @@ function GeraetePageInner() {
   async function syncOne(providerId?: string) {
     setSyncing(providerId ?? "all");
     try {
-      const res = await fetch("/api/wearables/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(providerId ? { provider: providerId } : {}),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error();
-      const total =
-        (data.results ?? []).reduce(
-          (s: number, r: { importedDays: number; importedWorkouts: number }) =>
-            s + r.importedDays + r.importedWorkouts,
-          0
-        ) ?? 0;
-      toast.success(
-        total > 0 ? `${total} Datensätze synchronisiert` : "Synchronisation abgeschlossen"
-      );
-      void loadWearables();
-      void loadHealth();
+      invalidateCache(WEARABLES_CACHE);
+      invalidateCache(HEALTH_CACHE);
+      await Promise.all([loadWearables(), loadHealth()]);
+      window.dispatchEvent(new Event(WEARABLE_REFRESH_EVENT));
+      toast.success("Empfangene Gesundheitsdaten aktualisiert");
     } catch {
-      toast.error("Sync fehlgeschlagen");
+      toast.error("Aktualisierung fehlgeschlagen");
     } finally {
       setSyncing(null);
     }
@@ -308,13 +318,17 @@ function GeraetePageInner() {
     {
       label: "Schritte",
       value:
-        t && t.steps > 0 ? t.steps.toLocaleString("de-DE") : "Nicht verfügbar",
+        health?.diagnostics?.receivedTypes.includes("STEPS") || (t && t.steps > 0)
+          ? (t?.steps ?? 0).toLocaleString("de-DE")
+          : "Nicht verfügbar",
       icon: Footprints,
+      metric: "STEPS" as WearableMetric,
     },
     {
       label: "Schlaf",
       value: formatSleep(t?.sleepHours) ?? "Nicht verfügbar",
       icon: Moon,
+      metric: "SLEEP_DURATION" as WearableMetric,
     },
     {
       label: "Ruhepuls",
@@ -323,14 +337,17 @@ function GeraetePageInner() {
           ? `${t.restingHeartRate} bpm`
           : "Nicht verfügbar",
       icon: Heart,
+      metric: "RESTING_HEART_RATE" as WearableMetric,
     },
     {
       label: "Aktivität",
       value:
-        t && (t.activeCalories != null || t.caloriesBurned > 0)
-          ? `${Math.round(t.activeCalories ?? t.caloriesBurned).toLocaleString("de-DE")} kcal`
+        health?.diagnostics?.receivedTypes.includes("ACTIVE_ENERGY") ||
+        (t && (t.activeCalories != null || t.caloriesBurned > 0))
+          ? `${Math.round(t?.activeCalories ?? t?.caloriesBurned ?? 0).toLocaleString("de-DE")} kcal`
           : "Nicht verfügbar",
       icon: Flame,
+      metric: "ACTIVE_ENERGY" as WearableMetric,
     },
     {
       label: "Regeneration",
@@ -339,14 +356,40 @@ function GeraetePageInner() {
           ? `${Math.round(t.recoveryScore)} %`
           : "Nicht verfügbar",
       icon: Activity,
+      metric: "SLEEP_DURATION" as WearableMetric,
     },
     {
       label: "Trainingszeit",
       value:
-        t && t.activeMinutes > 0
-          ? `${t.activeMinutes} min`
+        health?.diagnostics?.receivedTypes.includes("EXERCISE_DURATION") || (t && t.activeMinutes > 0)
+          ? `${t?.activeMinutes ?? 0} min`
           : "Nicht verfügbar",
       icon: Clock,
+      metric: "EXERCISE_DURATION" as WearableMetric,
+    },
+    {
+      label: "HRV",
+      value: t?.hrvSdnn != null ? `${Math.round(t.hrvSdnn)} ms` : t?.hrvRmssd != null ? `${Math.round(t.hrvRmssd)} ms` : "Nicht verfügbar",
+      icon: Heart,
+      metric: (t?.hrvSdnn != null ? "HRV_SDNN" : "HRV_RMSSD") as WearableMetric,
+    },
+    {
+      label: "SpO₂",
+      value: t?.bloodOxygen != null ? `${t.bloodOxygen} %` : "Nicht verfügbar",
+      icon: Activity,
+      metric: "BLOOD_OXYGEN" as WearableMetric,
+    },
+    {
+      label: "Distanz",
+      value: t && t.distanceM > 0 ? `${(t.distanceM / 1000).toFixed(2)} km` : "Nicht verfügbar",
+      icon: Footprints,
+      metric: "DISTANCE" as WearableMetric,
+    },
+    {
+      label: "Gewicht",
+      value: t?.weightKg != null ? `${t.weightKg} kg` : "Nicht verfügbar",
+      icon: Activity,
+      metric: "BODY_WEIGHT" as WearableMetric,
     },
   ];
 
@@ -365,7 +408,7 @@ function GeraetePageInner() {
           disabled={syncing !== null || !hasWearable}
         >
           <RefreshCw className={cn("h-4 w-4 mr-1", syncing === "all" && "animate-spin")} />
-          Sync
+          Aktualisieren
         </Button>
       }
     >
@@ -395,10 +438,33 @@ function GeraetePageInner() {
         </h2>
         <div className="grid grid-cols-2 gap-2">
           {metrics.map((m) => (
-            <MetricTile key={m.label} {...m} />
+            <MetricTile key={m.label} {...m} onClick={() => setOpenMetric(m.metric)} />
           ))}
         </div>
+        {openMetric ? (
+          <WearableSeriesChart
+            metric={openMetric}
+            title="Verlauf"
+            color="#6366f1"
+            emptyLabel="Keine importierten Werte in diesem Zeitraum."
+          />
+        ) : null}
       </section>
+
+      {health?.diagnostics ? (
+        <section className="rounded-2xl border border-zinc-200 bg-white p-4 text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.02] dark:text-zinc-300 space-y-1">
+          <p className="font-semibold uppercase tracking-wide text-zinc-500">Importdiagnose</p>
+          <p>Letzte Synchronisierung: {formatDate(health.diagnostics.lastSyncAt)}</p>
+          <p>Messwerttypen: {health.diagnostics.receivedTypes.join(", ") || "keine"}</p>
+          <p>Gespeicherte Messwerte: {health.diagnostics.storedCount}</p>
+          <p>
+            Nicht übernommen: {health.diagnostics.skipped?.invalid ?? 0}
+            {health.diagnostics.skipped?.reason ? ` · ${health.diagnostics.skipped.reason}` : ""}
+          </p>
+          <p>Datenquelle: {health.diagnostics.source ?? "—"}</p>
+          <p>Letzter Messwert: {formatDate(health.diagnostics.lastMeasurementAt)}</p>
+        </section>
+      ) : null}
 
       {activeConnections.length > 0 && (
         <section className="space-y-3">

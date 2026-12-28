@@ -172,6 +172,8 @@ Konvertierungen zentral: km/mi/cm→m, min/h→s, kJ→kcal, lb/g→kg; Verhält
 
 23.12.2026: Zielwechsel und „Neu berechnen“ schreiben bestehende Profile per Update statt Upsert und nur in vorhandene Spalten. Dadurch schlägt das Speichern nicht mehr fehl, wenn Prisma beim Upsert fehlende Default-Spalten einfügen würde. Cache-Sync behält konsumierte Kalorien.
 
+28.12.2026: Gesundheitsdashboard liest importierte Wearable-Messwerte, nicht nur `dailyHealthMetric`. HEALTH_AUTO_EXPORT mit Status CONNECTED gilt als verbundene Smartwatch. Regeneration bleibt leer ohne Schlaf- oder Ruhepulsdaten.
+
 28.12.2026: Übungsbilder liegen lokal unter `public/exercises/images/{slug}/`. Die Seed-Pfade `/exercises/{slug}.jpg` existierten nicht; die API löst Bilder über `src/data/exercise-image-map.json` auf, ohne Datenbankmigration. 533 Übungen, 100 % lokale Vorschaubilder.
 
 28.12.2026: Final Premium Update lokal fortgesetzt. Quick Workout startet ohne Übungen. Recovery zählt nur abgeschlossene Arbeitssätze. Ernährung hat Wochenleiste, keine Plan-CTA. Fortschritt zeigt eigene Diagrammfilter und Übungsfortschritt, ohne Streak-Kachel. Support-Adresse `streitriegl.benjamin@gmail.com`. Passwort-Reset erzeugt Token; Mailversand braucht `RESEND_API_KEY` oder SMTP. Tests nur gegen `127.0.0.1:55432` / `nexform_wearable_test`. Hardware und Produktion nicht verifiziert.

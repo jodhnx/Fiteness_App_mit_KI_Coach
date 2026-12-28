@@ -338,6 +338,14 @@ export async function importHealthAutoExport(input: {
   }
 
   const stored = created + updated + duplicate > 0;
+  if (stored) {
+    try {
+      const { rollupWearableDay } = await import("@/lib/wearables/rollup-daily");
+      await rollupWearableDay(identity.userId);
+    } catch {
+      /* Dashboard liest die Messwerte beim nächsten Abruf erneut. */
+    }
+  }
   return {
     status: stored ? "SUCCESS" : "FAILED",
     created,

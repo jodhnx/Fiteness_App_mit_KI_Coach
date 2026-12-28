@@ -296,17 +296,20 @@ export async function buildPersonalCoachContext(
           .catch(() => null)
       : Promise.resolve(null),
     needs.activity
-      ? prisma.dailyHealthMetric
-          .findFirst({
-            where: { userId, date: today },
-            select: {
-              steps: true,
-              sleepHours: true,
-              restingHeartRate: true,
-              recoveryScore: true,
-              trainingReadiness: true,
-            },
-          })
+      ? import("@/lib/wearables/rollup-daily")
+          .then(({ rollupWearableDay }) => rollupWearableDay(userId))
+          .then(() =>
+            prisma.dailyHealthMetric.findFirst({
+              where: { userId, date: today },
+              select: {
+                steps: true,
+                sleepHours: true,
+                restingHeartRate: true,
+                recoveryScore: true,
+                trainingReadiness: true,
+              },
+            })
+          )
           .catch(() => null)
       : Promise.resolve(null),
     needs.prs

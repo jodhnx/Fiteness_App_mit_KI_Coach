@@ -21,7 +21,11 @@ const measurementSelect = {
 
 async function displayFilters(userId: string, metricType?: WearableMetric) {
   const connections = await prisma.wearableConnection.findMany({
-    where: { userId, isActive: true, status: { not: "DISCONNECTED" } },
+    where: {
+      userId,
+      status: { not: "DISCONNECTED" },
+      OR: [{ isActive: true }, { status: "CONNECTED" }],
+    },
     select: {
       id: true,
       status: true,

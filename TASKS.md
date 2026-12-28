@@ -753,6 +753,18 @@ Browser: Übungsbibliothek, Picker, Detail Start/Ende.
 Einschränkung: 169 Foto-Zuordnungen, 364 fachliche Start-/End-Illustrationen. 40 unsichere Treffer nicht verwendet.
 ```
 
+## Smartwatch Data Display – 28.12.2026
+- [x] **WEAR-DISPLAY-001 – Importierte Messwerte im Gesundheitsmenü.** Dashboard, Home und Verbindungstatus lesen WearableMeasurement. Keine produktive Datenänderung.
+
+```text
+28.12.2026 / WEAR-DISPLAY-001 / ABGESCHLOSSEN (lokal)
+Ursache: Import schrieb wearableMeasurement, Anzeige las dailyHealthMetric; /api/wearables erkannte HAE nicht als verbunden.
+Tests: test-wearable-dashboard-flow.ts ok (4321 Schritte, verbunden, Regeneration leer); test-wearable-foundation.ts ok.
+Typecheck: npx --no-install tsc --noEmit → Exit 0
+Build: npm run build → Exit 0
+Browser: /geraete zeigte 4.321 Schritte, Verbunden, Importdiagnose, Diagrammfilter.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

@@ -223,11 +223,11 @@ export function summarizeSummableDay(
 function summarizeConnectionDay(rows: DayReading[]): { value: number | null; limitation: string | null } {
   const daily = rows.filter((row) => row.aggregationType === "DAILY");
   if (daily.length > 0) {
-    const value = daily[0]?.value;
-    if (value == null || daily.some((row) => row.value !== value)) {
-      return { value: null, limitation: "Tageswerte derselben Verbindung widersprechen sich." };
+    const latest = [...daily].sort((a, b) => a.startAt.getTime() - b.startAt.getTime()).at(-1);
+    if (latest?.value == null) {
+      return { value: null, limitation: "Tageswert fehlt." };
     }
-    return { value, limitation: null };
+    return { value: latest.value, limitation: null };
   }
   if (rows.some((row) => row.endAt == null)) {
     return { value: null, limitation: "Ohne Intervallende ist eine Summe nicht belegt." };

@@ -80,7 +80,7 @@ export async function loadInternalCoachHealth(userId: string) {
       sessions.map((row) => ({
         ...row,
         kind: inferSleepKind(row),
-        timeZone: row.sourceTimezone || "UTC",
+        timeZone: row.sourceTimezone || "Europe/Vienna",
       }))
     );
     const latest = nights.filter((night) => night.durationSec != null).at(-1);
