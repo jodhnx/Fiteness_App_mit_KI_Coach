@@ -64,11 +64,12 @@ export default function WorkoutSummaryPage() {
     <div className="space-y-6 max-w-lg mx-auto pb-28">
       <div>
         <p className={cn("text-[10px] font-semibold uppercase tracking-[0.16em]", wMuted)}>
-          Workout
+          Workout abgeschlossen
         </p>
         <h1 className={cn("text-2xl font-semibold mt-1", wTitle)}>
-          {session?.name ?? "Training"}
+          Du hast dein Workout abgeschlossen
         </h1>
+        <p className={cn("text-sm mt-1", wMuted)}>{session?.name ?? "Training"}</p>
       </div>
 
       <div className={cn(wCard, "px-5 py-6 text-center")}>

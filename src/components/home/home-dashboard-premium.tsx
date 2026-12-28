@@ -41,7 +41,7 @@ type WeekPulse = {
 type Props = {
   nutrition: NutritionDashboardPayload;
   loading?: boolean;
-  steps: number;
+  steps: number | null;
   stepGoal: number;
   sleepHours: number | null;
   weightKg: number | null;
@@ -88,7 +88,7 @@ export const HomeDashboardPremium = memo(function HomeDashboardPremium({
   const cal = ready ? displayState.cal : null;
   const intakePct =
     targetCal > 0 ? Math.min(100, Math.round((consumedCal / targetCal) * 100)) : 0;
-  const stepPct = stepGoal > 0 ? Math.min(100, Math.round((steps / stepGoal) * 100)) : 0;
+  const stepPct = stepGoal > 0 && steps != null ? Math.min(100, Math.round((steps / stepGoal) * 100)) : 0;
   const waterPct =
     waterTarget > 0 ? Math.min(100, Math.round((waterConsumed / waterTarget) * 100)) : 0;
 
@@ -280,7 +280,7 @@ export const HomeDashboardPremium = memo(function HomeDashboardPremium({
             <span className="text-[10px] font-medium uppercase text-zinc-400">Schritte</span>
           </div>
           <p className="text-base font-bold tabular-nums text-white">
-            {steps.toLocaleString("de-DE")}
+            {steps == null ? "—" : steps.toLocaleString("de-DE")}
           </p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-zinc-800">
             <div

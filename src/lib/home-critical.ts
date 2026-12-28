@@ -66,11 +66,12 @@ export async function loadHomeCriticalData(
       prisma.trainingStreak
         .findUnique({ where: { userId }, select: { currentDays: true } })
         .catch(() => null),
-      loadNutritionStreak(userId, { skipBackfill: true }).catch(() => ({
+      loadNutritionStreak(userId).catch(() => ({
         currentDays: 0,
         longestDays: 0,
         lastTrackedAt: null,
         effectiveDays: 0,
+        pendingToday: false,
       })),
       prisma.workoutSession
         .findMany({
@@ -139,6 +140,7 @@ export async function loadHomeCriticalData(
       nutritionStreak: {
         currentDays: nutritionStreakRow.effectiveDays,
         longestDays: nutritionStreakRow.longestDays,
+        pendingToday: nutritionStreakRow.pendingToday,
       },
       activeSession: training?.activeSession ?? null,
       nextWorkout: training?.nextWorkout ?? null,

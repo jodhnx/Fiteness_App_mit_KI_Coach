@@ -336,6 +336,7 @@ export async function loadHomeData(
           longestDays: 0,
           lastTrackedAt: null,
           effectiveDays: 0,
+          pendingToday: false,
         })),
         prisma.workoutSession
           .findMany({
@@ -470,6 +471,7 @@ export async function loadHomeData(
       nutritionStreak: {
         currentDays: nutritionStreakRow.effectiveDays,
         longestDays: nutritionStreakRow.longestDays,
+        pendingToday: nutritionStreakRow.pendingToday,
       },
       activeSession: training?.activeSession ?? null,
       nextWorkout: training?.nextWorkout ?? null,

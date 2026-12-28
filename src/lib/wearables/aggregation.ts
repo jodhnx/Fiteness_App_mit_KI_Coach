@@ -113,11 +113,32 @@ export function summarizeHeartRate(rows: HeartObservation[]): HeartSummary {
     };
   }
 
+  if (means.length > 0 && !means.every((row) => row.sampleCount != null && row.sampleCount > 0)) {
+    return {
+      averageBpm: means.reduce((sum, row) => sum + row.value, 0) / means.length,
+      minBpm: documentedMin,
+      maxBpm: documentedMax,
+      basis: "weighted-means",
+      limitation: null,
+    };
+  }
+
   if (means.length > 0 && means.every((row) => row.sampleCount != null && row.sampleCount > 0)) {
     const weight = means.reduce((sum, row) => sum + (row.sampleCount ?? 0), 0);
     return {
       averageBpm:
         means.reduce((sum, row) => sum + row.value * (row.sampleCount ?? 0), 0) / weight,
+      minBpm: documentedMin,
+      maxBpm: documentedMax,
+      basis: "weighted-means",
+      limitation: null,
+    };
+  }
+
+  const documented = [...minima, ...maxima];
+  if (documented.length > 0) {
+    return {
+      averageBpm: documented.reduce((sum, value) => sum + value, 0) / documented.length,
       minBpm: documentedMin,
       maxBpm: documentedMax,
       basis: "weighted-means",

@@ -167,6 +167,7 @@ export default function RezeptDetailPage() {
             priority
             sizes="(max-width: 768px) 100vw, 672px"
             className="object-cover"
+            unoptimized={recipe.imageUrl.startsWith("/")}
           />
         ) : (
           <div

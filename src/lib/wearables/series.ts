@@ -61,7 +61,10 @@ function dayValue(metric: WearableMetric, rows: SeriesRow[]): number | null {
 }
 
 function plottable(rows: SeriesRow[]): SeriesRow[] {
-  return rows.filter((row) => row.externalSampleId !== "stat:min" && row.externalSampleId !== "stat:max");
+  const filtered = rows.filter(
+    (row) => row.externalSampleId !== "stat:min" && row.externalSampleId !== "stat:max"
+  );
+  return filtered.length > 0 ? filtered : rows;
 }
 
 function localTime(instant: Date, timeZone: string): string {

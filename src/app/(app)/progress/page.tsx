@@ -107,7 +107,7 @@ type ProgressPayload = {
 export default function ProgressPage() {
   const logRef = useRef<HTMLDivElement>(null);
   const [period, setPeriod] = useState<WeightPeriod>("30d");
-  const [chartsReady, setChartsReady] = useState(false);
+  const [chartsReady, setChartsReady] = useState(true);
   const [tab, setTab] = useState<"overview" | "weight" | "photos" | "body">(
     "overview"
   );

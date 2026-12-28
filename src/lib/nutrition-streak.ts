@@ -7,6 +7,7 @@ export type NutritionStreakSnapshot = {
   currentDays: number;
   longestDays: number;
   lastTrackedAt: Date | null;
+  pendingToday?: boolean;
 };
 
 /** Calendar YMD for a meal date stored as UTC midnight of that day. */
@@ -37,6 +38,17 @@ export function effectiveNutritionStreakDays(
   const gap = gapBetweenYmd(todayYmd, lastYmd);
   if (gap <= 1) return row.currentDays;
   return 0;
+}
+
+/** True when yesterday was tracked and today is still open. */
+export function nutritionStreakPendingToday(
+  row: NutritionStreakSnapshot | null | undefined,
+  now = new Date(),
+  todayYmd = nutritionDayKey(now)
+): boolean {
+  if (!row?.lastTrackedAt) return false;
+  const lastYmd = mealDayYmd(row.lastTrackedAt);
+  return gapBetweenYmd(todayYmd, lastYmd) === 1 && row.currentDays > 0;
 }
 
 /**
@@ -100,6 +112,10 @@ async function updateNutritionStreakUnsafe(
   trackedAt: Date
 ): Promise<NutritionStreakSnapshot> {
   const todayYmd = mealDayYmd(trackedAt);
+  if (todayYmd > nutritionDayKey()) {
+    const existing = await prisma.nutritionStreak.findUnique({ where: { userId } });
+    return existing ?? EMPTY_STREAK;
+  }
   const today = ymdToUtcDate(todayYmd);
   let row = await prisma.nutritionStreak.findUnique({ where: { userId } });
 
@@ -157,7 +173,8 @@ async function listTrackedDayKeys(userId: string): Promise<string[]> {
     orderBy: { date: "asc" },
   });
 
-  return [...new Set(meals.map((m) => mealDayYmd(m.date)))].sort();
+  const today = nutritionDayKey();
+  return [...new Set(meals.map((m) => mealDayYmd(m.date)).filter((ymd) => ymd <= today))].sort();
 }
 
 /**
@@ -246,23 +263,39 @@ export async function updateNutritionStreak(
 async function loadNutritionStreakUnsafe(
   userId: string,
   opts?: { skipBackfill?: boolean; todayYmd?: string }
-): Promise<NutritionStreakSnapshot & { effectiveDays: number }> {
+): Promise<NutritionStreakSnapshot & { effectiveDays: number; pendingToday: boolean }> {
+  const todayYmd = opts?.todayYmd ?? nutritionDayKey();
   let row = await prisma.nutritionStreak.findUnique({ where: { userId } });
-  if (!row && !opts?.skipBackfill) {
+  if (!opts?.skipBackfill) {
+    const recomputed = await recomputeNutritionStreakUnsafe(userId).catch(() => null);
+    if (recomputed) {
+      row = {
+        id: row?.id ?? userId,
+        userId,
+        currentDays: recomputed.currentDays,
+        longestDays: recomputed.longestDays,
+        lastTrackedAt: recomputed.lastTrackedAt,
+      };
+    }
+  } else if (!row) {
     row = await backfillNutritionStreakFromMeals(userId).catch(() => null);
   }
   if (!row) {
-    return { currentDays: 0, longestDays: 0, lastTrackedAt: null, effectiveDays: 0 };
+    return {
+      currentDays: 0,
+      longestDays: 0,
+      lastTrackedAt: null,
+      effectiveDays: 0,
+      pendingToday: false,
+    };
   }
+  const effectiveDays = effectiveNutritionStreakDays(row, new Date(), todayYmd);
   return {
     currentDays: row.currentDays,
     longestDays: row.longestDays,
     lastTrackedAt: row.lastTrackedAt,
-    effectiveDays: effectiveNutritionStreakDays(
-      row,
-      new Date(),
-      opts?.todayYmd
-    ),
+    effectiveDays,
+    pendingToday: effectiveDays > 0 && nutritionStreakPendingToday(row, new Date(), todayYmd),
   };
 }
 
@@ -272,7 +305,7 @@ export async function loadNutritionStreak(
 ): Promise<NutritionStreakSnapshot & { effectiveDays: number }> {
   return safePrisma(
     () => loadNutritionStreakUnsafe(userId, opts),
-    { ...EMPTY_STREAK, effectiveDays: 0 },
+    { ...EMPTY_STREAK, effectiveDays: 0, pendingToday: false },
     { logLabel: "loadNutritionStreak" }
   );
 }

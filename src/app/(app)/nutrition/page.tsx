@@ -18,6 +18,7 @@ import {
 } from "@/lib/nutrition-sync";
 import { getCached } from "@/lib/client-cache";
 import type { HomeDataPayload } from "@/lib/home-defaults";
+import { NutritionStreakBadge } from "@/components/nutrition/nutrition-streak-badge";
 import { getCachedSavedMeals } from "@/lib/saved-meals-cache";
 import { PageShell } from "@/components/layout/page-shell";
 import { NutritionOrbitOverview } from "@/components/nutrition/nutrition-orbit-overview";
@@ -92,6 +93,7 @@ function NutritionPageInner() {
     label: string;
   } | null>(null);
   const [streakDays, setStreakDays] = useState(0);
+  const [streakPending, setStreakPending] = useState(false);
   const [selectedDay, setSelectedDay] = useState(() => {
     if (typeof window === "undefined") return nutritionDayKey();
     return sessionStorage.getItem("nexform:nutrition-day") || nutritionDayKey();
@@ -105,6 +107,11 @@ function NutritionPageInner() {
         getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
           ?.nutritionStreak?.currentDays;
       if (typeof days === "number") setStreakDays(days);
+      const pending =
+        home?.nutritionStreak?.pendingToday ??
+        getCached<HomeDataPayload>(HOME_DATA_CACHE_KEY, { allowStale: true })
+          ?.nutritionStreak?.pendingToday;
+      if (typeof pending === "boolean") setStreakPending(pending);
     };
     syncStreak();
     const onHome = (e: Event) => {
@@ -264,6 +271,7 @@ function NutritionPageInner() {
     dashboard,
     applyDashboard,
     onSuccess: onFoodAdded,
+    date: selectedDay,
   });
 
   const openFoodSearch = useCallback((meal?: MealType) => {
@@ -388,7 +396,7 @@ function NutritionPageInner() {
       const res = await fetch("/api/nutrition/water", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amountMl }),
+        body: JSON.stringify({ amountMl, date: selectedDay }),
       });
       if (!res.ok) {
         reload();
@@ -399,7 +407,7 @@ function NutritionPageInner() {
       if (!updated) reload();
       else dashboardRef.current = updated;
     },
-    [applyOptimistic, reload]
+    [applyOptimistic, reload, selectedDay]
   );
 
   const handleToggleFavorite = useCallback(
@@ -462,7 +470,7 @@ function NutritionPageInner() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
-            body: JSON.stringify({ mealType: logMealType }),
+            body: JSON.stringify({ mealType: logMealType, date: selectedDay }),
           });
           if (!res.ok) {
             reload();
@@ -486,7 +494,7 @@ function NutritionPageInner() {
         }
       })();
     },
-    [applyOptimistic, closeSearchPopup, reload]
+    [applyOptimistic, closeSearchPopup, reload, selectedDay]
   );
 
   const foodAiSaveLockRef = useRef(false);
@@ -524,7 +532,7 @@ function NutritionPageInner() {
         }
       }
       try {
-        const day = nutritionDayKey();
+        const day = selectedDay;
         const res = await fetch("/api/nutrition/log", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -570,7 +578,7 @@ function NutritionPageInner() {
       if (typeof days === "number") setStreakDays(days);
       toast.success("Mahlzeit hinzugefügt ✓", { duration: 2000 });
     },
-    [applyOptimistic, applyDashboard, reload]
+    [applyOptimistic, applyDashboard, reload, selectedDay]
   );
 
   return (
@@ -587,7 +595,7 @@ function NutritionPageInner() {
           <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
             {viewingToday ? (
               streakDays > 0 ? (
-                <>🔥 {streakDays} {streakDays === 1 ? "Tag" : "Tage"}</>
+                <NutritionStreakBadge days={streakDays} pendingToday={streakPending} />
               ) : (
                 "Heute"
               )
@@ -678,7 +686,7 @@ function NutritionPageInner() {
             </>
           ) : (
             <p className="text-xs text-zinc-500 px-0.5">
-              Mahlzeiten dieses Tages (nur Anzeige)
+              Mahlzeiten dieses Tages
             </p>
           )}
         </div>

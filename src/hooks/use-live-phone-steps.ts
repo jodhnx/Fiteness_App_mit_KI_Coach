@@ -41,7 +41,7 @@ function releaseTimer() {
 }
 
 /** Live phone-step overlay — subscribers re-render independently of Home. */
-export function useLivePhoneSteps(serverSteps: number): number {
+export function useLivePhoneSteps(serverSteps: number | null): number | null {
   const [phoneSteps, setPhoneSteps] = useState(() => {
     if (typeof window === "undefined") return 0;
     return readSteps();
@@ -59,5 +59,6 @@ export function useLivePhoneSteps(serverSteps: number): number {
     };
   }, []);
 
-  return Math.max(serverSteps, phoneSteps);
+  if (serverSteps == null && phoneSteps <= 0) return null;
+  return Math.max(serverSteps ?? 0, phoneSteps);
 }

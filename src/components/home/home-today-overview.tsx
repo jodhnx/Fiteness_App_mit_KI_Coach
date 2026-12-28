@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type Props = {
   nutrition: NutritionDashboardPayload;
   loading?: boolean;
-  steps?: number;
+  steps?: number | null;
   stepGoal?: number;
   trainingHint?: string | null;
 };

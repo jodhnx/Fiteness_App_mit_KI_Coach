@@ -170,14 +170,14 @@ export const NutritionDayCalendar = memo(function NutritionDayCalendar({
     });
   }, [year]);
 
-  const maxDay = today;
+  const maxDay = nutritionDayKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
 
   return (
     <MobileBottomSheet
       open={open}
       onClose={onClose}
       title="Ernährungstag"
-      subtitle="Vergangene Tage anzeigen"
+      subtitle="Tag wählen, auch für Meal Prep"
       variant="compact"
     >
       <div className="space-y-3 px-1 pb-2">

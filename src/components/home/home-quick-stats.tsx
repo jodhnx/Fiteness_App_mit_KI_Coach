@@ -11,7 +11,7 @@ type Props = {
   /** Short nutrition status — not a second calorie hero (Today card owns that). */
   nutritionLabel: string;
   nutritionHref?: string;
-  steps: number;
+  steps: number | null;
   stepGoal: number;
   waterMl: number;
   waterTargetMl: number;
@@ -72,7 +72,7 @@ export const HomeQuickStats = memo(function HomeQuickStats({
           Schritte
         </p>
         <p className="mt-1.5 text-[13px] font-semibold tabular-nums text-zinc-900 dark:text-white">
-          {steps.toLocaleString("de-DE")}
+          {steps == null ? "—" : steps.toLocaleString("de-DE")}
           <span className="text-[11px] font-medium text-zinc-500">
             {" "}
             / {stepGoal.toLocaleString("de-DE")}

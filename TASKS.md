@@ -780,6 +780,17 @@ Browser: Bibliothek, Suche Bench Press, Detail Bankdrücken, Picker-Mehrfachausw
 Einschränkung: Latissimus erscheint auf der Körperkarte als oberer Rücken, weil react-body-highlighter keine eigene Lat-Fläche hat. Produktion braucht Freigabe.
 ```
 
+## Abschluss 28.12.2026 – Sofortdaten, Streak, Training, Bilder
+```text
+Datum / Task-ID: ABSCHLUSS-SOFORTDATEN
+Status: ABGESCHLOSSEN (lokal)
+Implementiert / geänderte Dateien: Home zeigt fehlende Schritte als —, nicht 0. Streak rechnet aus Mahlzeiten, graue Flamme am offenen Folgetag. Kalender erlaubt den Folgetag für Meal Prep. Training Heute zeigt Abschluss. Regeneration nutzt deutsche Muskelaliase. Rezeptbilder lokal, inkl. Porridge/Smoothie/Pancakes. Herzfrequenz-Serie zeichnet vorhandene Min/Max/Mittel. Kurzhantelcurls → bicep-curl Frames.
+Typecheck: npx --no-install tsc --noEmit → grün
+Build: npm run build → grün
+Weitere Tests: test-nutrition-streak.ts 18/18, test-wearable-foundation.ts grün, test-recipe-local-images.mjs 300/300 lokal
+Einschränkungen: echte Nutzer-Importe für Ruhepuls/HRV/Schlaf nur am jeweiligen Konto bestätigbar. Kein Commit/Push/Deployment.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

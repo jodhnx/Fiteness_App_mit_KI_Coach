@@ -3,10 +3,8 @@
  * Stable CDN URLs — Next/Image optimizes + caches.
  */
 
-const q = "auto=format&fit=crop&w=800&q=75";
-
 function u(photoPath: string) {
-  return `https://images.unsplash.com/${photoPath}?${q}`;
+  return `/recipes/stock/${photoPath}.jpg`;
 }
 
 /** Map FitnessRecipe.id → food photo URL */
@@ -20,7 +18,7 @@ export const RECIPE_IMAGE_BY_ID: Record<string, string> = {
   "egg-wrap": u("photo-1626700051175-6818013e1d4f"),
   "yogurt-bowl": u("photo-1488477181946-6428a0291777"),
   "smoothie-bowl": u("photo-1590301157890-4810ed352733"),
-  "protein-porridge": u("photo-1571197119809-5ac9e1bb6f6b"),
+  "protein-porridge": "/recipes/protein-porridge.jpg",
   "eggs-toast": u("photo-1525351484163-7529414344d8"),
   "cottage-cheese-bowl": u("photo-1626074353765-517a681e40be"),
   "chia-pudding": u("photo-1490474418585-ba9bad8fd0ea"),
@@ -60,16 +58,16 @@ export const RECIPE_IMAGE_BY_ID: Record<string, string> = {
   "protein-shake": u("photo-1577803645773-f96470509666"),
   "protein-pudding": u("photo-1488477181946-6428a0291777"),
   "fruit-yogurt": u("photo-1488477181946-6428a0291777"),
-  "protein-smoothie-snack": u("photo-1505252585461-04db1eb85825"),
-  "rice-cakes-skyr": u("photo-1606312619070-d48b4cbc6b04"),
+  "protein-smoothie-snack": "/recipes/protein-smoothie.jpg",
+  "rice-cakes-skyr": "/recipes/rice-cakes-skyr.jpg",
   "edamame-snack": u("photo-1582515073490-39981397c445"),
-  "mini-pancakes-snack": u("photo-1567620905732-2d1ec7ab7445"),
+  "mini-pancakes-snack": "/recipes/mini-protein-pancakes.jpg",
   "cottage-snack": u("photo-1626074353765-517a681e40be"),
 
   // Extra
   "avocado-toast-egg": u("photo-1525351484163-7529414344d8"),
   "bircher-muesli": u("photo-1517673400267-0251440c45dc"),
-  "shakshuka-light": u("photo-1590412203988-a76024f22763"),
+  "shakshuka-light": "/recipes/shakshuka-light.jpg",
   "chicken-quinoa": u("photo-1546069901-ba9599a7e63c"),
   "poke-bowl-light": u("photo-1546069901-ba9599a7e63c"),
   "lentil-dal": u("photo-1546833999-b9f581a1996d"),

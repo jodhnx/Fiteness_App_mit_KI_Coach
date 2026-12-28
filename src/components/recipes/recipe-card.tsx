@@ -66,6 +66,7 @@ export const RecipeCard = memo(function RecipeCard({
               className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               priority={priority}
               loading={priority ? "eager" : "lazy"}
+              unoptimized={recipe.imageUrl.startsWith("/")}
             />
           ) : (
             <div

@@ -140,6 +140,7 @@ export default function HomePage() {
 
   const activeSessionId = workoutCleared ? null : data.activeSession?.id ?? null;
   const nutritionStreakDays = data.nutritionStreak?.currentDays ?? 0;
+  const nutritionStreakPending = Boolean(data.nutritionStreak?.pendingToday);
 
   const recoveryMuscles: MuscleRecovery[] = useMemo(
     () => filterDisplayMuscles((data.recovery?.muscles ?? []) as MuscleRecovery[]),
@@ -215,7 +216,7 @@ export default function HomePage() {
     };
   }, [data.weeklyReport, data.activityWeek, nutrition]);
 
-  const serverSteps = data.healthToday?.steps ?? 0;
+  const serverSteps = data.healthToday?.steps ?? null;
   const stepGoal = data.healthToday?.stepGoal ?? 10_000;
   // Prefer known targets from any cache source — never treat "still booting" as missing.
   const homeHasTarget =
@@ -274,6 +275,7 @@ export default function HomePage() {
         name={displayName}
         image={data.userImage}
         streakDays={nutritionStreakDays}
+        streakPendingToday={nutritionStreakPending}
         cue={greetingCue}
       />
 

@@ -60,6 +60,10 @@ export function getExerciseImages(input: {
   if (input.name) {
     const guide = GUIDE_BY_NAME.get(input.name.trim().toLowerCase());
     if (guide) return fromGuide(guide);
+    if (input.name.toLowerCase().includes("kurzhantelcurl")) {
+      const curl = GUIDE_BY_SLUG.get("bicep-curl");
+      if (curl) return fromGuide(curl);
+    }
   }
   if (input.slug && BY_SLUG[input.slug]) return BY_SLUG[input.slug];
   if (input.name) {

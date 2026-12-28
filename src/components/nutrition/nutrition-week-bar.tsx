@@ -33,6 +33,7 @@ export const NutritionWeekBar = memo(function NutritionWeekBar({
   onOpenMonth,
 }: Props) {
   const today = nutritionDayKey();
+  const maxDay = nutritionDayKey(new Date(Date.now() + 24 * 60 * 60 * 1000));
   const days = useMemo(() => weekDays(selectedDay), [selectedDay]);
   const touchX = useRef<number | null>(null);
 
@@ -50,7 +51,7 @@ export const NutritionWeekBar = memo(function NutritionWeekBar({
         const delta = end - start;
         if (Math.abs(delta) < 40) return;
         const next = shiftYmd(selectedDay, delta < 0 ? 1 : -1);
-        if (next <= today) onSelectDay(next);
+        if (next <= maxDay) onSelectDay(next);
       }}
     >
       <div className="flex items-center gap-1">
@@ -58,13 +59,13 @@ export const NutritionWeekBar = memo(function NutritionWeekBar({
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-zinc-500"
           aria-label="Vorherige Woche"
-          onClick={() => onSelectDay(shiftYmd(selectedDay, -7) > today ? today : shiftYmd(selectedDay, -7))}
+          onClick={() => onSelectDay(shiftYmd(selectedDay, -7) > maxDay ? maxDay : shiftYmd(selectedDay, -7))}
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
         <div className="grid flex-1 grid-cols-7 gap-1">
           {days.map((ymd, index) => {
-            const future = ymd > today;
+            const future = ymd > maxDay;
             const selected = ymd === selectedDay;
             const isToday = ymd === today;
             const dayNum = Number(ymd.slice(8, 10));
@@ -96,7 +97,7 @@ export const NutritionWeekBar = memo(function NutritionWeekBar({
           aria-label="Nächste Woche"
           onClick={() => {
             const next = shiftYmd(selectedDay, 7);
-            onSelectDay(next > today ? today : next);
+            onSelectDay(next > maxDay ? maxDay : next);
           }}
         >
           <ChevronRight className="h-5 w-5" />

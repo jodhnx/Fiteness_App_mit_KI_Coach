@@ -17,9 +17,10 @@ type Options = {
   dashboard: NutritionDashboardPayload | null | undefined;
   applyDashboard: (next: NutritionDashboardPayload) => void;
   onSuccess?: () => void;
+  date?: string;
 };
 
-export function useFoodQuickAdd({ dashboard, applyDashboard, onSuccess }: Options) {
+export function useFoodQuickAdd({ dashboard, applyDashboard, onSuccess, date }: Options) {
   const inflight = useRef(0);
   const [adding, setAdding] = useState(false);
 
@@ -60,6 +61,7 @@ export function useFoodQuickAdd({ dashboard, applyDashboard, onSuccess }: Option
           offCode: product.offCode,
           quantityG: grams,
           mealType: targetMeal,
+          date,
           confirmed: {
             ...confirmed,
             name: product.name,
@@ -81,7 +83,7 @@ export function useFoodQuickAdd({ dashboard, applyDashboard, onSuccess }: Option
       const updated = await applyNutritionMutationResponse(res);
       if (!updated) applyDashboard(snapshot);
     },
-    [applyDashboard]
+    [applyDashboard, date]
   );
 
   const quickAdd = useCallback(

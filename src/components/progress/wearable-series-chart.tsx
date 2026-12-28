@@ -57,7 +57,7 @@ export function WearableSeriesChart({
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const params = new URLSearchParams({ metric, range: period, timeZone });
     let cancelled = false;
-    setStatus("loading");
+    setStatus((prev) => (prev === "ready" ? "ready" : "loading"));
     void loadSeries(`/api/wearables/series?${params}`)
       .then((data) => {
         if (cancelled) return;

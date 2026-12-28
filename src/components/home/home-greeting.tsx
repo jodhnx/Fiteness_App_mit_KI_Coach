@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { NutritionStreakBadge } from "@/components/nutrition/nutrition-streak-badge";
 
 function greetingPart(): string {
   const h = new Date().getHours();
@@ -13,11 +14,13 @@ function greetingPart(): string {
 export const HomeGreeting = memo(function HomeGreeting({
   name,
   streakDays = 0,
+  streakPendingToday = false,
 }: {
   name?: string | null;
   /** @deprecated unused — avatar is only in Header */
   image?: string | null;
   streakDays?: number;
+  streakPendingToday?: boolean;
   /** @deprecated unused — kept for call-site compatibility */
   cue?: string | null;
 }) {
@@ -33,10 +36,10 @@ export const HomeGreeting = memo(function HomeGreeting({
         {first ? first : "Willkommen zurück"}
       </h1>
       {streakDays > 0 ? (
-        <p className="mt-1.5 text-[12px] font-semibold tabular-nums text-amber-600 dark:text-amber-400/95">
-          🔥 {streakDays} {streakDays === 1 ? "Tag" : "Tage"}
-          {streakDays >= 2 ? (
-            <span className="ml-2 font-medium text-zinc-500">Stark!</span>
+        <p className="mt-1.5">
+          <NutritionStreakBadge days={streakDays} pendingToday={streakPendingToday} />
+          {streakDays >= 2 && !streakPendingToday ? (
+            <span className="ml-2 text-[12px] font-medium text-zinc-500">Stark!</span>
           ) : null}
         </p>
       ) : null}

@@ -70,12 +70,27 @@ function resolveBootHome(): HomeDataPayload {
   });
 
   if (nutrition) {
-    const macroSlice = nutritionDashboardToHomeMacros(nutrition);
+    const burned = withIdentity.healthToday?.caloriesBurned ?? 0;
+    const nutritionWithBurn =
+      (nutrition.exerciseBurned?.calories ?? 0) > 0 || burned <= 0
+        ? nutrition
+        : {
+            ...nutrition,
+            exerciseBurned: { calories: burned, estimated: false },
+            remaining: {
+              ...nutrition.remaining,
+              calories: Math.max(
+                0,
+                (nutrition.targets?.calories ?? 0) - (nutrition.consumed?.calories ?? 0) + burned
+              ),
+            },
+          };
+    const macroSlice = nutritionDashboardToHomeMacros(nutritionWithBurn);
     const merged = normalizeHomeData({
       ...withIdentity,
       ...macroSlice,
-      nutrition,
-      coach: buildHomeCoachFromNutrition(nutrition),
+      nutrition: nutritionWithBurn,
+      coach: buildHomeCoachFromNutrition(nutritionWithBurn),
     });
     if (hasClientIntelligenceLayers(merged)) {
       return merged;
@@ -83,7 +98,7 @@ function resolveBootHome(): HomeDataPayload {
     const emptyShell =
       (merged.calorieTarget ?? 0) <= 0 && !merged.nextWorkout;
     if (emptyShell) return merged;
-    return mergeHomeWithNutrition(withIdentity, nutrition);
+    return mergeHomeWithNutrition(withIdentity, nutritionWithBurn);
   }
 
   if (hasClientIntelligenceLayers(withIdentity)) {

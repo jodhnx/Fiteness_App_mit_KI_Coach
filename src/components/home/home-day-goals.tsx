@@ -22,7 +22,7 @@ type Props = {
   caloriesConsumed: number;
   calorieTarget: number;
   caloriesRemaining?: number;
-  steps: number;
+  steps: number | null;
   stepGoal: number;
   waterMl: number;
   waterTargetMl: number;
@@ -92,7 +92,7 @@ export const HomeDayGoals = memo(function HomeDayGoals({
     {
       id: "steps",
       label: "Schritte",
-      current: steps,
+      current: steps ?? 0,
       target: stepGoal || 10000,
       unit: "",
       color: "bg-cyan-400",
@@ -141,6 +141,8 @@ export const HomeDayGoals = memo(function HomeDayGoals({
                     ? trainingDone
                       ? "Erledigt"
                       : "Offen"
+                    : id === "steps" && steps == null
+                      ? "—"
                     : id === "kcal" && loading
                       ? "…"
                     : id === "kcal" && !cal

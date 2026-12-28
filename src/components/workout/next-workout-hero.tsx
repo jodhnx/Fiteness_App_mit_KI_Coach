@@ -21,6 +21,10 @@ const CARD =
 export const NextWorkoutHero = memo(function NextWorkoutHero({ home, hasPlans }: Props) {
   const router = useRouter();
   const next = home?.nextWorkout;
+  const completedToday = Boolean(
+    home?.lastCompletedWorkout?.completedAt &&
+      new Date(home.lastCompletedWorkout.completedAt).toDateString() === new Date().toDateString()
+  );
   const [starting, setStarting] = useState(false);
   const startLock = useRef(false);
 
@@ -50,6 +54,30 @@ export const NextWorkoutHero = memo(function NextWorkoutHero({ home, hasPlans }:
       setStarting(false);
     }
   }, [next, router, starting]);
+
+  if (completedToday) {
+    return (
+      <section className={CARD}>
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+          Heutiges Training
+        </p>
+        <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
+          Training abgeschlossen
+        </h2>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          Du hast dein heutiges Training schon abgeschlossen.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-14 w-full rounded-2xl text-base font-semibold"
+          onClick={() => router.push("/workouts/quick")}
+        >
+          Weiteres Training
+        </Button>
+      </section>
+    );
+  }
 
   if (!hasPlans && !next?.dayId) {
     return (

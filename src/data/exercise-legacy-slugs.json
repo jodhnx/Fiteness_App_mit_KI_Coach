@@ -4,6 +4,8 @@
   "barbell-deadlift": "deadlift",
   "bent-over-barbell-row": "barbell-row",
   "barbell-curl": "ez-bar-curl",
+  "dumbbell-curl": "bicep-curl",
+  "dumbbell-bicep-curl": "bicep-curl",
   "dumbbell-shoulder-press": "seated-dumbbell-press",
   "chest-press-machine": "machine-chest-press",
   "seated-cable-row": "seated-row",

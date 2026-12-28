@@ -9,7 +9,7 @@ type Props = {
   caloriesLeft: number | null;
   proteinG: number;
   proteinTarget: number;
-  steps: number;
+  steps: number | null;
   stepGoal: number;
   sleepHours: number | null;
   streakDays: number;
@@ -34,7 +34,9 @@ export const HomeDaySummary = memo(function HomeDaySummary({
     proteinTarget > 0
       ? `Protein ${Math.round(proteinG)}/${Math.round(proteinTarget)} g`
       : null,
-    `Schritte ${steps.toLocaleString("de-DE")} von ${stepGoal.toLocaleString("de-DE")}`,
+    steps == null
+      ? "Schritte noch nicht geladen"
+      : `Schritte ${steps.toLocaleString("de-DE")} von ${stepGoal.toLocaleString("de-DE")}`,
     sleepHours != null ? `Schlaf ${sleepHours.toFixed(1)} h` : null,
     streakDays > 0 ? `Streak ${streakDays} Tage` : null,
     trainingLabel ? `Training: ${trainingLabel}` : null,
