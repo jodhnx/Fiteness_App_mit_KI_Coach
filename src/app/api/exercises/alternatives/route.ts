@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
 
     const staticAlts = await getExerciseAlternatives(exerciseLibraryId, 5);
     const candidates = await prisma.exerciseLibrary.findMany({
-      where: { muscleGroup: exercise.muscleGroup },
+      where: { muscleGroup: exercise.muscleGroup, isArchived: false },
       orderBy: { usageCount: "desc" },
       take: 80,
       select: { slug: true },

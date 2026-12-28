@@ -765,6 +765,21 @@ Build: npm run build → Exit 0
 Browser: /geraete zeigte 4.321 Schritte, Verbunden, Importdiagnose, Diagrammfilter.
 ```
 
+## Workout Guide Catalog – 28.12.2026
+- [x] **EXLIB-001 – Standardkatalog durch Workout Guide ersetzt.** 302 Übungen, lokale Frames, deutsche Namen, sichere Archivierung. Produktive DB unverändert.
+
+```text
+28.12.2026 / EXLIB-001 / ABGESCHLOSSEN (lokal)
+Vorher: 533 sichtbare Übungen. Nachher lokal: 302 aktiv, 342 archiviert, 191 IDs erhalten, 111 neu.
+Illustrationen: 906 PNGs unter public/exercises/workout-guide/. Direkt eingefärbte Figuren: 0, weil die Frames keine adressierbaren Muskelflächen haben.
+Migration nur auf 127.0.0.1:55432/nexform_wearable_test. SQL: prisma/migrations/20261228_workout_guide_catalog/migration.sql
+Tests: node scripts/test-workout-guide-catalog.mjs ok; validate-workout-guide-migration.ts ok; Import zweimal idempotent.
+Typecheck: npx --no-install tsc --noEmit → Exit 0
+Build: npm run build → Exit 0
+Browser: Bibliothek, Suche Bench Press, Detail Bankdrücken, Picker-Mehrfachauswahl, Lizenzen, 360/390/430.
+Einschränkung: Latissimus erscheint auf der Körperkarte als oberer Rücken, weil react-body-highlighter keine eigene Lat-Fläche hat. Produktion braucht Freigabe.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

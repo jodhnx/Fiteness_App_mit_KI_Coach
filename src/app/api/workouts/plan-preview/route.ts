@@ -24,6 +24,7 @@ const schema = z.object({
 
 async function loadExercises(): Promise<PlanBuilderExercise[]> {
   const rows = await prisma.exerciseLibrary.findMany({
+    where: { isArchived: false },
     select: {
       id: true,
       slug: true,

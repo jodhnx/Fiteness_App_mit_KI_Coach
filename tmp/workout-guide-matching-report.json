@@ -1,0 +1,2168 @@
+{
+  "previous": 644,
+  "catalog": 302,
+  "matched": 302,
+  "created": 0,
+  "archived": 342,
+  "customKept": 0,
+  "matches": [
+    {
+      "oldId": "cmxncd09t00014svj3nuto8hx",
+      "oldSlug": "bench-press",
+      "newSlug": "bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9hd0000s8vjla3f7ci5",
+      "oldSlug": "incline-bench-press",
+      "newSlug": "incline-bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0b900064svjmeho3e9f",
+      "oldSlug": "incline-dumbbell-press",
+      "newSlug": "incline-dumbbell-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbchm0001nwvj7hhq4ih5",
+      "oldSlug": "dumbbell-bench-press",
+      "newSlug": "dumbbell-bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9j70001s8vjwwhytrje",
+      "oldSlug": "decline-bench-press",
+      "newSlug": "decline-bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcjr000bnwvjfjossy50",
+      "oldSlug": "machine-chest-press",
+      "newSlug": "machine-chest-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbck3000dnwvjc43pihgh",
+      "oldSlug": "pec-deck",
+      "newSlug": "pec-deck",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcj60008nwvjaa81vieb",
+      "oldSlug": "cable-fly",
+      "newSlug": "cable-fly",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbck9000enwvjrxhc4gh6",
+      "oldSlug": "push-up",
+      "newSlug": "push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9l50002s8vjxzbt44md",
+      "oldSlug": "weighted-push-up",
+      "newSlug": "weighted-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0ad00034svj2ucbfm5z",
+      "oldSlug": "overhead-press",
+      "newSlug": "overhead-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdqg007hnwvjqqiad42v",
+      "oldSlug": "seated-dumbbell-press",
+      "newSlug": "seated-dumbbell-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdqp007jnwvjux5vnq2u",
+      "oldSlug": "arnold-press",
+      "newSlug": "arnold-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0d3000c4svj2oxg5l7a",
+      "oldSlug": "lateral-raise",
+      "newSlug": "lateral-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdra007onwvjj1ar035a",
+      "oldSlug": "cable-lateral-raise",
+      "newSlug": "cable-lateral-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdrr007snwvjb449eh35",
+      "oldSlug": "front-raise",
+      "newSlug": "front-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbds4007vnwvjft2dvqxm",
+      "oldSlug": "rear-delt-fly",
+      "newSlug": "rear-delt-fly",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbds8007wnwvj6rni8bcb",
+      "oldSlug": "reverse-pec-deck",
+      "newSlug": "reverse-pec-deck",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdsc007xnwvjgaf291zj",
+      "oldSlug": "face-pull",
+      "newSlug": "face-pull",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdsk007znwvjei7bihwo",
+      "oldSlug": "upright-row",
+      "newSlug": "upright-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0b000054svjofxlgsyv",
+      "oldSlug": "deadlift",
+      "newSlug": "deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0db000d4svj1jl4vky4",
+      "oldSlug": "romanian-deadlift",
+      "newSlug": "romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0a400024svjvjmh5lio",
+      "oldSlug": "barbell-row",
+      "newSlug": "barbell-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdoa0070nwvjj0nhnbb8",
+      "oldSlug": "t-bar-row",
+      "newSlug": "t-bar-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9qq0003s8vjwaifj64b",
+      "oldSlug": "dumbbell-bent-over-row",
+      "newSlug": "dumbbell-bent-over-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdnj006unwvjd3vu3ze1",
+      "oldSlug": "one-arm-dumbbell-row",
+      "newSlug": "one-arm-dumbbell-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdns006wnwvjsx135kx9",
+      "oldSlug": "chest-supported-row",
+      "newSlug": "chest-supported-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdnx006xnwvjq5trkit0",
+      "oldSlug": "seated-row",
+      "newSlug": "seated-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdoj0072nwvjotxu19f8",
+      "oldSlug": "machine-row",
+      "newSlug": "machine-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0bk00074svjtkfv0es9",
+      "oldSlug": "lat-pulldown",
+      "newSlug": "lat-pulldown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdma006knwvjul1gfxtv",
+      "oldSlug": "close-grip-lat-pulldown",
+      "newSlug": "close-grip-lat-pulldown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdmt006onwvjre66ytdx",
+      "oldSlug": "straight-arm-pulldown",
+      "newSlug": "straight-arm-pulldown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0ct000b4svjt49m4fzz",
+      "oldSlug": "pull-up",
+      "newSlug": "pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9tx0004s8vj6afpbpss",
+      "oldSlug": "assisted-pull-up",
+      "newSlug": "assisted-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdm1006inwvji3tbql7d",
+      "oldSlug": "weighted-pull-up",
+      "newSlug": "weighted-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdlj006enwvj08ym6u9q",
+      "oldSlug": "chin-up",
+      "newSlug": "chin-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7ta9uz0005s8vjftycb537",
+      "oldSlug": "shrug",
+      "newSlug": "shrug",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd08q00004svjgt117g1a",
+      "oldSlug": "squat",
+      "newSlug": "squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdxl0094nwvj4om5wa3n",
+      "oldSlug": "front-squat",
+      "newSlug": "front-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdy10098nwvj9evw4ur5",
+      "oldSlug": "hack-squat",
+      "newSlug": "hack-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0ch000a4svjgz0wnmif",
+      "oldSlug": "leg-press",
+      "newSlug": "leg-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdzw009nnwvj1q71ztj0",
+      "oldSlug": "bulgarian-split-squat",
+      "newSlug": "bulgarian-split-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0bu00084svj4wav9xfv",
+      "oldSlug": "walking-lunge",
+      "newSlug": "walking-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe00009onwvjefu3o9jj",
+      "oldSlug": "step-up",
+      "newSlug": "step-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdye009bnwvjrb593g4x",
+      "oldSlug": "leg-extension",
+      "newSlug": "leg-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taa090006s8vjhgc52hnr",
+      "oldSlug": "leg-curl",
+      "newSlug": "leg-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdyo009dnwvjkkggfs6w",
+      "oldSlug": "seated-leg-curl",
+      "newSlug": "seated-leg-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdz5009hnwvj7e1k3ebc",
+      "oldSlug": "hip-thrust",
+      "newSlug": "hip-thrust",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdz9009inwvjgsrgdzrv",
+      "oldSlug": "glute-bridge",
+      "newSlug": "glute-bridge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdpu007cnwvjrtseqx8c",
+      "oldSlug": "good-morning",
+      "newSlug": "good-morning",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2w00acnwvj5k9lafhj",
+      "oldSlug": "standing-calf-raise",
+      "newSlug": "standing-calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe3100adnwvjs617h2u8",
+      "oldSlug": "seated-calf-raise",
+      "newSlug": "seated-calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdts0089nwvj4za59uqb",
+      "oldSlug": "bicep-curl",
+      "newSlug": "bicep-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdtx008anwvjczf1pgiz",
+      "oldSlug": "hammer-curl",
+      "newSlug": "hammer-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbduc008cnwvjynax2rh9",
+      "oldSlug": "preacher-curl",
+      "newSlug": "preacher-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdux008hnwvjl6wpca2p",
+      "oldSlug": "cable-curl",
+      "newSlug": "cable-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taa470007s8vjjfev4y8p",
+      "oldSlug": "reverse-curl",
+      "newSlug": "reverse-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe3f00agnwvjlb1c38p0",
+      "oldSlug": "wrist-curl",
+      "newSlug": "wrist-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0dj000e4svj1fs69eop",
+      "oldSlug": "tricep-pushdown",
+      "newSlug": "tricep-pushdown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdwk008vnwvj8ank43l9",
+      "oldSlug": "overhead-tricep-extension",
+      "newSlug": "overhead-tricep-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdw5008snwvjhwggkoky",
+      "oldSlug": "skull-crusher",
+      "newSlug": "skull-crusher",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdvl008nnwvjebef546s",
+      "oldSlug": "close-grip-bench-press",
+      "newSlug": "close-grip-bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdwt008xnwvjaz4axyzz",
+      "oldSlug": "dip",
+      "newSlug": "dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taa6m0008s8vj3kuq05jw",
+      "oldSlug": "assisted-dip",
+      "newSlug": "assisted-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxncd0ar00044svjfpcd7uu9",
+      "oldSlug": "plank",
+      "newSlug": "plank",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe1j00a1nwvj6uagyotc",
+      "oldSlug": "side-plank",
+      "newSlug": "side-plank",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe0y009wnwvjtcxpxko6",
+      "oldSlug": "hanging-leg-raise",
+      "newSlug": "hanging-leg-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe1w00a4nwvjwrmkgee6",
+      "oldSlug": "cable-crunch",
+      "newSlug": "cable-crunch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe1n00a2nwvjt4egppjk",
+      "oldSlug": "ab-wheel",
+      "newSlug": "ab-wheel",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe4100alnwvj7he8zkoa",
+      "oldSlug": "running",
+      "newSlug": "running",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe4a00annwvjwpzzmp6e",
+      "oldSlug": "walking",
+      "newSlug": "walking",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taa9s0009s8vj7hyahsgl",
+      "oldSlug": "cycling",
+      "newSlug": "cycling",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe4w00asnwvjxa224wh4",
+      "oldSlug": "rowing",
+      "newSlug": "rowing",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5500aunwvj0rj5gn1k",
+      "oldSlug": "stair-climber",
+      "newSlug": "stair-climber",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbciq0006nwvjk7qz6boh",
+      "oldSlug": "dumbbell-fly",
+      "newSlug": "dumbbell-fly",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaba000as8vjmuqrc06c",
+      "oldSlug": "incline-cable-fly",
+      "newSlug": "incline-cable-fly",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcii0005nwvj21kvi588",
+      "oldSlug": "decline-dumbbell-press",
+      "newSlug": "decline-dumbbell-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcmm000snwvjx9n2wzfp",
+      "oldSlug": "smith-machine-bench-press",
+      "newSlug": "smith-machine-bench-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcn9000wnwvjd83m3skh",
+      "oldSlug": "landmine-press",
+      "newSlug": "landmine-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcm3000pnwvjxzb3xljs",
+      "oldSlug": "chest-dip",
+      "newSlug": "chest-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcmh000rnwvjw2srses6",
+      "oldSlug": "weighted-dip",
+      "newSlug": "weighted-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdqk007inwvjiz5i0066",
+      "oldSlug": "machine-shoulder-press",
+      "newSlug": "machine-shoulder-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taad3000bs8vj3z6r5a4v",
+      "oldSlug": "standing-dumbbell-press",
+      "newSlug": "standing-dumbbell-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdqt007knwvj5gjtw9z7",
+      "oldSlug": "push-press",
+      "newSlug": "push-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdre007pnwvjfha5qxwa",
+      "oldSlug": "machine-lateral-raise",
+      "newSlug": "machine-lateral-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbds0007unwvj6uwkmrp1",
+      "oldSlug": "cable-front-raise",
+      "newSlug": "cable-front-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdrv007tnwvjr8lg93um",
+      "oldSlug": "plate-front-raise",
+      "newSlug": "plate-front-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaeg000cs8vjl5ijno3i",
+      "oldSlug": "bent-over-rear-delt-raise",
+      "newSlug": "bent-over-rear-delt-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbege00d6nwvjfmecrgs2",
+      "oldSlug": "cable-rear-delt-fly",
+      "newSlug": "cable-rear-delt-fly",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdn6006rnwvj7dqmo2z8",
+      "oldSlug": "pendlay-row",
+      "newSlug": "pendlay-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdou0074nwvj3t1lokh6",
+      "oldSlug": "inverted-row",
+      "newSlug": "inverted-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdop0073nwvj0oyu9brr",
+      "oldSlug": "meadows-row",
+      "newSlug": "meadows-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdip005ynwvjzzz0vosg",
+      "oldSlug": "single-arm-cable-row",
+      "newSlug": "single-arm-cable-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taagg000ds8vj37t6g47v",
+      "oldSlug": "wide-grip-lat-pulldown",
+      "newSlug": "wide-grip-lat-pulldown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taagq000es8vjgqzl71gc",
+      "oldSlug": "neutral-grip-pull-up",
+      "newSlug": "neutral-grip-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taah1000fs8vjuh0ko497",
+      "oldSlug": "assisted-chin-up",
+      "newSlug": "assisted-chin-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taahf000gs8vjcs2nrgca",
+      "oldSlug": "weighted-chin-up",
+      "newSlug": "weighted-chin-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdoy0075nwvj149kafe1",
+      "oldSlug": "rack-pull",
+      "newSlug": "rack-pull",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taai1000hs8vjm8ukpqfw",
+      "oldSlug": "back-extension",
+      "newSlug": "back-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdq2007enwvjw7ku62p0",
+      "oldSlug": "dumbbell-shrug",
+      "newSlug": "dumbbell-shrug",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdxp0095nwvjk7hg4oar",
+      "oldSlug": "goblet-squat",
+      "newSlug": "goblet-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9500bnnwvjqw12mwyh",
+      "oldSlug": "smith-machine-squat",
+      "newSlug": "smith-machine-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9a00bonwvjmyy4sah6",
+      "oldSlug": "belt-squat",
+      "newSlug": "belt-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdpg0079nwvjui1tgs1r",
+      "oldSlug": "sumo-deadlift",
+      "newSlug": "sumo-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdp70077nwvjlwdx0jjk",
+      "oldSlug": "trap-bar-deadlift",
+      "newSlug": "trap-bar-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdyi009cnwvjthx319uz",
+      "oldSlug": "lying-leg-curl",
+      "newSlug": "lying-leg-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe04009pnwvjazcjno26",
+      "oldSlug": "nordic-hamstring-curl",
+      "newSlug": "nordic-hamstring-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdz1009gnwvj7jkms5tt",
+      "oldSlug": "single-leg-romanian-deadlift",
+      "newSlug": "single-leg-romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdzo009lnwvji9qpecjy",
+      "oldSlug": "reverse-lunge",
+      "newSlug": "reverse-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdzs009mnwvjwxghgvhe",
+      "oldSlug": "split-squat",
+      "newSlug": "split-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taalo000is8vjkvlyfpb9",
+      "oldSlug": "cable-kickback",
+      "newSlug": "cable-kickback",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe0c009rnwvjzwxafdnp",
+      "oldSlug": "hip-abduction-machine",
+      "newSlug": "hip-abduction-machine",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdze009jnwvj268m35cs",
+      "oldSlug": "single-leg-glute-bridge",
+      "newSlug": "single-leg-glute-bridge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdh7005nnwvjyezhnzxs",
+      "oldSlug": "barbell-glute-bridge",
+      "newSlug": "barbell-glute-bridge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taan0000js8vj54owbida",
+      "oldSlug": "dumbbell-glute-bridge",
+      "newSlug": "dumbbell-glute-bridge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbeib00dmnwvjw3u1es5f",
+      "oldSlug": "dumbbell-hip-thrust",
+      "newSlug": "dumbbell-hip-thrust",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdhd005onwvjkfqtbnyo",
+      "oldSlug": "smith-machine-hip-thrust",
+      "newSlug": "smith-machine-hip-thrust",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taany000ks8vjfyej9vuc",
+      "oldSlug": "smith-machine-romanian-deadlift",
+      "newSlug": "smith-machine-romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdyx009fnwvjml681491",
+      "oldSlug": "dumbbell-romanian-deadlift",
+      "newSlug": "dumbbell-romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaok000ls8vjz5wgwsyn",
+      "oldSlug": "kettlebell-romanian-deadlift",
+      "newSlug": "kettlebell-romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9x00btnwvj8s9fcltj",
+      "oldSlug": "cable-pull-through",
+      "newSlug": "cable-pull-through",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taap7000ms8vjig5d0ti3",
+      "oldSlug": "machine-glute-kickback",
+      "newSlug": "machine-glute-kickback",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taapj000ns8vjn8uxs7ey",
+      "oldSlug": "cable-standing-hip-abduction",
+      "newSlug": "cable-standing-hip-abduction",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taapu000os8vjfe7kfp10",
+      "oldSlug": "cable-standing-hip-adduction",
+      "newSlug": "cable-standing-hip-adduction",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe08009qnwvjievhb0wb",
+      "oldSlug": "hip-adduction-machine",
+      "newSlug": "hip-adduction-machine",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaqg000ps8vjfdqrl0fb",
+      "oldSlug": "smith-machine-bulgarian-split-squat",
+      "newSlug": "smith-machine-bulgarian-split-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaqr000qs8vj1sjbde6g",
+      "oldSlug": "smith-machine-reverse-lunge",
+      "newSlug": "smith-machine-reverse-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taar2000rs8vjj8qpofo6",
+      "oldSlug": "smith-machine-split-squat",
+      "newSlug": "smith-machine-split-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbeho00dgnwvj2745vkoa",
+      "oldSlug": "heel-elevated-goblet-squat",
+      "newSlug": "heel-elevated-goblet-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdhn005qnwvj0u66b7nu",
+      "oldSlug": "dumbbell-sumo-squat",
+      "newSlug": "dumbbell-sumo-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taas3000ss8vjoukvryzu",
+      "oldSlug": "dumbbell-sumo-deadlift",
+      "newSlug": "dumbbell-sumo-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdif005wnwvjiwv1c9s2",
+      "oldSlug": "front-foot-elevated-split-squat",
+      "newSlug": "front-foot-elevated-split-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taasp000ts8vjnfvc4og5",
+      "oldSlug": "deficit-reverse-lunge",
+      "newSlug": "deficit-reverse-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taat0000us8vjr82fb7kg",
+      "oldSlug": "dumbbell-lateral-lunge",
+      "newSlug": "dumbbell-lateral-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taatb000vs8vjwlhpkxsv",
+      "oldSlug": "dumbbell-curtsy-lunge",
+      "newSlug": "dumbbell-curtsy-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taatm000ws8vjnzzfwcp4",
+      "oldSlug": "landmine-squat",
+      "newSlug": "landmine-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taatx000xs8vjprmb386t",
+      "oldSlug": "landmine-romanian-deadlift",
+      "newSlug": "landmine-romanian-deadlift",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe6900b3nwvjb8f8sfqz",
+      "oldSlug": "kettlebell-swing",
+      "newSlug": "kettlebell-swing",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taauk000ys8vjuqr6g1vo",
+      "oldSlug": "glute-focused-back-extension",
+      "newSlug": "glute-focused-back-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbefq00d1nwvjyzlf1tsw",
+      "oldSlug": "reverse-hyperextension",
+      "newSlug": "reverse-hyperextension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbedd00cjnwvjttuk3s0v",
+      "oldSlug": "donkey-calf-raise",
+      "newSlug": "donkey-calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbedh00cknwvjcav097gd",
+      "oldSlug": "leg-press-calf-raise",
+      "newSlug": "leg-press-calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe8q00bknwvjcvppavv2",
+      "oldSlug": "wall-sit",
+      "newSlug": "wall-sit",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbedu00cnnwvjpe6dguj7",
+      "oldSlug": "jump-squat",
+      "newSlug": "jump-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbduo008fnwvjzefuor9z",
+      "oldSlug": "incline-dumbbell-curl",
+      "newSlug": "incline-dumbbell-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbduk008enwvjbje9v3mg",
+      "oldSlug": "concentration-curl",
+      "newSlug": "concentration-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdto0088nwvjk1v3ql4x",
+      "oldSlug": "ez-bar-curl",
+      "newSlug": "ez-bar-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdut008gnwvjx6opf34t",
+      "oldSlug": "spider-curl",
+      "newSlug": "spider-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaxq000zs8vj8bqen9wu",
+      "oldSlug": "rope-hammer-curl",
+      "newSlug": "rope-hammer-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdv5008jnwvjs5iwb75s",
+      "oldSlug": "drag-curl",
+      "newSlug": "drag-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdvt008pnwvj35lsfdlo",
+      "oldSlug": "rope-tricep-pushdown",
+      "newSlug": "rope-tricep-pushdown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdwg008unwvjut68hvzv",
+      "oldSlug": "dumbbell-skull-crusher",
+      "newSlug": "dumbbell-skull-crusher",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taaz00010s8vjw5zu7hk4",
+      "oldSlug": "single-dumbbell-skullcrusher",
+      "newSlug": "single-dumbbell-skullcrusher",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taazb0011s8vj6wa6gnke",
+      "oldSlug": "dumbbell-overhead-tricep-extension",
+      "newSlug": "dumbbell-overhead-tricep-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taazm0012s8vjgabcqekg",
+      "oldSlug": "single-arm-dumbbell-tricep-extension",
+      "newSlug": "single-arm-dumbbell-tricep-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdwx008ynwvj3uvwldd9",
+      "oldSlug": "bench-dip",
+      "newSlug": "bench-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdx1008znwvjextgbc1l",
+      "oldSlug": "tricep-kickback",
+      "newSlug": "tricep-kickback",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab0i0013s8vj67g5a8u2",
+      "oldSlug": "wrist-extension",
+      "newSlug": "wrist-extension",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe3o00ainwvj9ua7zxkn",
+      "oldSlug": "farmer-carry",
+      "newSlug": "farmer-carry",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe0l009tnwvj0daqlu0y",
+      "oldSlug": "crunch",
+      "newSlug": "crunch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe0q009unwvjq7w5i9bb",
+      "oldSlug": "reverse-crunch",
+      "newSlug": "reverse-crunch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2e00a8nwvjwaolnnet",
+      "oldSlug": "russian-twist",
+      "newSlug": "russian-twist",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe0u009vnwvjnvxnfjkk",
+      "oldSlug": "bicycle-crunch",
+      "newSlug": "bicycle-crunch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2s00abnwvjugp2a6k1",
+      "oldSlug": "mountain-climber",
+      "newSlug": "mountain-climber",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2000a5nwvjjngfqpea",
+      "oldSlug": "dead-bug",
+      "newSlug": "dead-bug",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2500a6nwvjcwqzgmoo",
+      "oldSlug": "bird-dog",
+      "newSlug": "bird-dog",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2900a7nwvjcaahi2ax",
+      "oldSlug": "pallof-press",
+      "newSlug": "pallof-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab3k0014s8vju9cq30wu",
+      "oldSlug": "cable-woodchop",
+      "newSlug": "cable-woodchop",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbctf001znwvjflsexugr",
+      "oldSlug": "half-kneeling-pallof-press",
+      "newSlug": "half-kneeling-pallof-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab490015s8vjfg6x00gn",
+      "oldSlug": "cable-pallof-hold",
+      "newSlug": "cable-pallof-hold",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe12009xnwvjr465b2ue",
+      "oldSlug": "hanging-knee-raise",
+      "newSlug": "hanging-knee-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcx9002mnwvj4kslyp8m",
+      "oldSlug": "captains-chair-knee-raise",
+      "newSlug": "captains-chair-knee-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbej500dtnwvjmvo6jd3k",
+      "oldSlug": "decline-sit-up",
+      "newSlug": "decline-sit-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab5o0016s8vjtogwsfjw",
+      "oldSlug": "weighted-crunch",
+      "newSlug": "weighted-crunch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab610017s8vjc2psfuqd",
+      "oldSlug": "weighted-russian-twist",
+      "newSlug": "weighted-russian-twist",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcwx002knwvjnz2pqp8k",
+      "oldSlug": "dumbbell-side-bend",
+      "newSlug": "dumbbell-side-bend",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5000atnwvjn36ok7w9",
+      "oldSlug": "elliptical",
+      "newSlug": "elliptical",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab6z0018s8vjp88k3f7s",
+      "oldSlug": "swimming",
+      "newSlug": "swimming",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5900avnwvj4mpvx074",
+      "oldSlug": "jump-rope",
+      "newSlug": "jump-rope",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe4r00arnwvjtvp9bw1v",
+      "oldSlug": "assault-bike",
+      "newSlug": "assault-bike",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe6400b2nwvjdo8o6g8k",
+      "oldSlug": "skierg",
+      "newSlug": "skierg",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5z00b1nwvj09spusqq",
+      "oldSlug": "hiking",
+      "newSlug": "hiking",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tab8e0019s8vj083p35aj",
+      "oldSlug": "treadmill-incline-walk",
+      "newSlug": "treadmill-incline-walk",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5n00aynwvjue6mjjsk",
+      "oldSlug": "battle-ropes",
+      "newSlug": "battle-ropes",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbckk000gnwvji5xsfz10",
+      "oldSlug": "incline-push-up",
+      "newSlug": "incline-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcke000fnwvjtz0dn5d3",
+      "oldSlug": "knee-push-up",
+      "newSlug": "knee-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcle000lnwvjc35txuyz",
+      "oldSlug": "wide-push-up",
+      "newSlug": "wide-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcl2000jnwvjmfikjey3",
+      "oldSlug": "diamond-push-up",
+      "newSlug": "diamond-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbckw000inwvjol40prfb",
+      "oldSlug": "decline-push-up",
+      "newSlug": "decline-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbclx000onwvjz5h7o6iw",
+      "oldSlug": "pike-push-up",
+      "newSlug": "pike-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabas001as8vjjsfp9y58",
+      "oldSlug": "feet-elevated-pike-push-up",
+      "newSlug": "feet-elevated-pike-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcll000mnwvjnjq1ww9z",
+      "oldSlug": "archer-push-up",
+      "newSlug": "archer-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabbd001bs8vj9m1lk34o",
+      "oldSlug": "typewriter-push-up",
+      "newSlug": "typewriter-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabbo001cs8vj4nex3l1x",
+      "oldSlug": "explosive-push-up",
+      "newSlug": "explosive-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdk40065nwvjbrqft8pm",
+      "oldSlug": "hindu-push-up",
+      "newSlug": "hindu-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdiv005znwvjjxremh9l",
+      "oldSlug": "scapular-push-up",
+      "newSlug": "scapular-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabcl001ds8vjjm52jr5x",
+      "oldSlug": "push-up-shoulder-tap",
+      "newSlug": "push-up-shoulder-tap",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbckq000hnwvjxcedhp8u",
+      "oldSlug": "wall-push-up",
+      "newSlug": "wall-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabd9001es8vjtyyogh2j",
+      "oldSlug": "wall-walk",
+      "newSlug": "wall-walk",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabdl001fs8vjiujvcyl1",
+      "oldSlug": "wall-handstand-push-up",
+      "newSlug": "wall-handstand-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe8800bgnwvjxc0m8onp",
+      "oldSlug": "handstand-push-up",
+      "newSlug": "handstand-push-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabe6001gs8vjn9vpb8u8",
+      "oldSlug": "chair-dip",
+      "newSlug": "chair-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabeh001hs8vj5mv8wx1e",
+      "oldSlug": "doorway-row",
+      "newSlug": "doorway-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabes001is8vjb8g4sgog",
+      "oldSlug": "towel-row",
+      "newSlug": "towel-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabf3001js8vjmt9gv87c",
+      "oldSlug": "prone-y-raise",
+      "newSlug": "prone-y-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabff001ks8vjpttuzgrc",
+      "oldSlug": "prone-t-raise",
+      "newSlug": "prone-t-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdpp007bnwvjdbw7ixju",
+      "oldSlug": "superman",
+      "newSlug": "superman",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabg4001ls8vj1tamzrp1",
+      "oldSlug": "superman-hold",
+      "newSlug": "superman-hold",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabgf001ms8vju7bdbcvv",
+      "oldSlug": "reverse-snow-angel",
+      "newSlug": "reverse-snow-angel",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe3s00ajnwvjhdotqguq",
+      "oldSlug": "dead-hang",
+      "newSlug": "dead-hang",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabh0001ns8vj7dyr13z1",
+      "oldSlug": "active-hang",
+      "newSlug": "active-hang",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbeb300c2nwvjq8oi87bc",
+      "oldSlug": "scapular-pull-up",
+      "newSlug": "scapular-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdlw006hnwvj9h70xmk1",
+      "oldSlug": "negative-pull-up",
+      "newSlug": "negative-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdj70061nwvj53qxom5q",
+      "oldSlug": "commando-pull-up",
+      "newSlug": "commando-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabi7001os8vjzfj9ux8h",
+      "oldSlug": "l-sit-pull-up",
+      "newSlug": "l-sit-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbed800cinwvjxaaatrsr",
+      "oldSlug": "towel-pull-up",
+      "newSlug": "towel-pull-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdxt0096nwvjm9yjnd2m",
+      "oldSlug": "bodyweight-squat",
+      "newSlug": "bodyweight-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe8h00binwvj0yy39u1x",
+      "oldSlug": "pistol-squat",
+      "newSlug": "pistol-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabje001ps8vjl2xu10ax",
+      "oldSlug": "assisted-pistol-squat",
+      "newSlug": "assisted-pistol-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdkq0069nwvjcdoq5qsc",
+      "oldSlug": "shrimp-squat",
+      "newSlug": "shrimp-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9o00brnwvjqt6c8sdm",
+      "oldSlug": "cossack-squat",
+      "newSlug": "cossack-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe8m00bjnwvj4mgccfde",
+      "oldSlug": "sissy-squat",
+      "newSlug": "sissy-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabkm001qs8vjt41ajf9n",
+      "oldSlug": "forward-lunge",
+      "newSlug": "forward-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9j00bqnwvjuhdesvow",
+      "oldSlug": "lateral-lunge",
+      "newSlug": "lateral-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9f00bpnwvjpz8pvbgp",
+      "oldSlug": "curtsy-lunge",
+      "newSlug": "curtsy-lunge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdkl0068nwvjgu1xg013",
+      "oldSlug": "skater-squat",
+      "newSlug": "skater-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tablt001rs8vjz4x1h5j8",
+      "oldSlug": "single-leg-box-squat",
+      "newSlug": "single-leg-box-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdi1005tnwvjpx2anz87",
+      "oldSlug": "step-down",
+      "newSlug": "step-down",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabmf001ss8vj3dn7etg1",
+      "oldSlug": "calf-raise",
+      "newSlug": "calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe3600aenwvjs00z73bw",
+      "oldSlug": "single-leg-calf-raise",
+      "newSlug": "single-leg-calf-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabn0001ts8vjcptf44kw",
+      "oldSlug": "glute-bridge-march",
+      "newSlug": "glute-bridge-march",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbea600bvnwvjmlqyodii",
+      "oldSlug": "frog-pump",
+      "newSlug": "frog-pump",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdgu005lnwvjelgjd4lu",
+      "oldSlug": "donkey-kick",
+      "newSlug": "donkey-kick",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdgm005knwvj1zbaca9z",
+      "oldSlug": "fire-hydrant",
+      "newSlug": "fire-hydrant",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdh2005mnwvjs9064i7m",
+      "oldSlug": "clamshell",
+      "newSlug": "clamshell",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taboj001us8vjwl5ess6i",
+      "oldSlug": "hip-airplane",
+      "newSlug": "hip-airplane",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbeij00donwvjxq8rs40l",
+      "oldSlug": "side-lying-hip-abduction",
+      "newSlug": "side-lying-hip-abduction",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabp5001vs8vjb62df09q",
+      "oldSlug": "side-lying-leg-raise",
+      "newSlug": "side-lying-leg-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabpg001ws8vj1d8ybiqt",
+      "oldSlug": "lying-hamstring-walkout",
+      "newSlug": "lying-hamstring-walkout",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabps001xs8vjccjdckge",
+      "oldSlug": "towel-hamstring-curl",
+      "newSlug": "towel-hamstring-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabq2001ys8vj1eox4nzh",
+      "oldSlug": "stability-ball-hamstring-curl",
+      "newSlug": "stability-ball-hamstring-curl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdci0057nwvj5c8sakvz",
+      "oldSlug": "banded-glute-bridge",
+      "newSlug": "banded-glute-bridge",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabqr001zs8vju1hh4fos",
+      "oldSlug": "banded-hip-thrust",
+      "newSlug": "banded-hip-thrust",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabr20020s8vjlz5pd8dz",
+      "oldSlug": "banded-frog-pump",
+      "newSlug": "banded-frog-pump",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabrc0021s8vjtcddvncv",
+      "oldSlug": "banded-clamshell",
+      "newSlug": "banded-clamshell",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabrn0022s8vj7c4z4opu",
+      "oldSlug": "banded-lateral-walk",
+      "newSlug": "banded-lateral-walk",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabry0023s8vjzpfijv6b",
+      "oldSlug": "banded-monster-walk",
+      "newSlug": "banded-monster-walk",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabs90024s8vjmsc98buu",
+      "oldSlug": "banded-squat",
+      "newSlug": "banded-squat",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabsk0025s8vj0batnnex",
+      "oldSlug": "banded-donkey-kick",
+      "newSlug": "banded-donkey-kick",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabsv0026s8vju0g5ybx7",
+      "oldSlug": "banded-fire-hydrant",
+      "newSlug": "banded-fire-hydrant",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabt90027s8vjit32hxjo",
+      "oldSlug": "banded-kickback",
+      "newSlug": "banded-kickback",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabtl0028s8vjb0llftqu",
+      "oldSlug": "banded-standing-hip-abduction",
+      "newSlug": "banded-standing-hip-abduction",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabtw0029s8vj6y33sl2g",
+      "oldSlug": "banded-seated-hip-abduction",
+      "newSlug": "banded-seated-hip-abduction",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbdq7007fnwvjuaw4wr28",
+      "oldSlug": "band-pull-apart",
+      "newSlug": "band-pull-apart",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabui002as8vje5jlxwvr",
+      "oldSlug": "banded-face-pull",
+      "newSlug": "banded-face-pull",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabuw002bs8vjcdhwdv79",
+      "oldSlug": "banded-row",
+      "newSlug": "banded-row",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabv8002cs8vjpyovxn08",
+      "oldSlug": "banded-lat-pulldown",
+      "newSlug": "banded-lat-pulldown",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabvj002ds8vju4c7too5",
+      "oldSlug": "banded-pallof-press",
+      "newSlug": "banded-pallof-press",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabvu002es8vjzikg8bhf",
+      "oldSlug": "banded-woodchop",
+      "newSlug": "banded-woodchop",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabw5002fs8vjx98jgcid",
+      "oldSlug": "banded-dead-bug",
+      "newSlug": "banded-dead-bug",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2i00a9nwvjuqatvvo6",
+      "oldSlug": "hollow-body-hold",
+      "newSlug": "hollow-body-hold",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabwr002gs8vj17q7wbo8",
+      "oldSlug": "hollow-rock",
+      "newSlug": "hollow-rock",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe2n00aanwvj3lconvlo",
+      "oldSlug": "v-up",
+      "newSlug": "v-up",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabxc002hs8vjw2o5a4az",
+      "oldSlug": "flutter-kick",
+      "newSlug": "flutter-kick",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe17009ynwvjftaq52ex",
+      "oldSlug": "lying-leg-raise",
+      "newSlug": "lying-leg-raise",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabxy002is8vjgn5l8xdj",
+      "oldSlug": "toe-touch",
+      "newSlug": "toe-touch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7taby9002js8vjh4r0x32h",
+      "oldSlug": "heel-tap",
+      "newSlug": "heel-tap",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbeiw00drnwvji8fxopg8",
+      "oldSlug": "plank-shoulder-tap",
+      "newSlug": "plank-shoulder-tap",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd3n003knwvjc7jkhwf5",
+      "oldSlug": "plank-jack",
+      "newSlug": "plank-jack",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabzb002ks8vjnn8zr4v6",
+      "oldSlug": "bear-plank",
+      "newSlug": "bear-plank",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd3s003lnwvj1sjosklb",
+      "oldSlug": "bear-crawl",
+      "newSlug": "bear-crawl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tabzx002ls8vj3kf50qel",
+      "oldSlug": "crab-walk",
+      "newSlug": "crab-walk",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd6y0045nwvjoxoom4pe",
+      "oldSlug": "inchworm",
+      "newSlug": "inchworm",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac0j002ms8vju1bsgn4o",
+      "oldSlug": "l-sit-hold",
+      "newSlug": "l-sit-hold",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac0u002ns8vjj4ffq4mv",
+      "oldSlug": "seated-knee-tuck",
+      "newSlug": "seated-knee-tuck",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcu90024nwvjb233issm",
+      "oldSlug": "side-plank-hip-dip",
+      "newSlug": "side-plank-hip-dip",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe9t00bsnwvjip5ievot",
+      "oldSlug": "copenhagen-plank",
+      "newSlug": "copenhagen-plank",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbcvq002dnwvj4fr16hni",
+      "oldSlug": "dragon-flag",
+      "newSlug": "dragon-flag",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbe5e00awnwvjwl2cff0q",
+      "oldSlug": "burpee",
+      "newSlug": "burpee",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac2f002os8vj57hyu8pw",
+      "oldSlug": "half-burpee",
+      "newSlug": "half-burpee",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac2p002ps8vjdjp9ysa7",
+      "oldSlug": "squat-thrust",
+      "newSlug": "squat-thrust",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbedz00conwvjx7frno1x",
+      "oldSlug": "high-knees",
+      "newSlug": "high-knees",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac3b002qs8vjl0r3vwo2",
+      "oldSlug": "jumping-jack",
+      "newSlug": "jumping-jack",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac3o002rs8vjzsssfc2r",
+      "oldSlug": "skater-hop",
+      "newSlug": "skater-hop",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd36003hnwvjmyvtu0vv",
+      "oldSlug": "lateral-shuffle",
+      "newSlug": "lateral-shuffle",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac4a002ss8vj8xyxm45k",
+      "oldSlug": "fast-feet",
+      "newSlug": "fast-feet",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac4l002ts8vj4l7d8x2z",
+      "oldSlug": "sprawl",
+      "newSlug": "sprawl",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac4v002us8vjo9lcdt10",
+      "oldSlug": "seal-jack",
+      "newSlug": "seal-jack",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd49003onwvjv4r8494m",
+      "oldSlug": "cat-cow-stretch",
+      "newSlug": "cat-cow-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd5l003wnwvjkjz1hkrd",
+      "oldSlug": "arm-circles",
+      "newSlug": "arm-circles",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd4g003pnwvjbjik1ah9",
+      "oldSlug": "worlds-greatest-stretch",
+      "newSlug": "worlds-greatest-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac64002vs8vjnrxzpxvb",
+      "oldSlug": "leg-swings-stretch",
+      "newSlug": "leg-swings-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac6h002ws8vjxp6fevkd",
+      "oldSlug": "torso-twist-stretch",
+      "newSlug": "torso-twist-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd7g0048nwvj0ihyqdak",
+      "oldSlug": "doorway-chest-stretch",
+      "newSlug": "doorway-chest-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd6i0042nwvjzu3k12mo",
+      "oldSlug": "childs-pose",
+      "newSlug": "childs-pose",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac7e002xs8vjjscofonu",
+      "oldSlug": "kneeling-hip-flexor-stretch",
+      "newSlug": "kneeling-hip-flexor-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac7q002ys8vjbni27r1m",
+      "oldSlug": "hamstring-stretch",
+      "newSlug": "hamstring-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac80002zs8vjlvtb8y5k",
+      "oldSlug": "standing-quad-stretch",
+      "newSlug": "standing-quad-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac8b0030s8vjgzl3h21r",
+      "oldSlug": "seated-forward-fold-stretch",
+      "newSlug": "seated-forward-fold-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac8l0031s8vjbjtasc9r",
+      "oldSlug": "cross-body-shoulder-stretch",
+      "newSlug": "cross-body-shoulder-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmy7tac8w0032s8vjm97uagdd",
+      "oldSlug": "wall-calf-stretch",
+      "newSlug": "wall-calf-stretch",
+      "reason": "slug-or-external"
+    },
+    {
+      "oldId": "cmxxlbd82004cnwvj3tga77nt",
+      "oldSlug": "butterfly-stretch",
+      "newSlug": "butterfly-stretch",
+      "reason": "slug-or-external"
+    }
+  ],
+  "unmatchedCatalog": [],
+  "archivedSlugs": [
+    "wide-grip-bench-press",
+    "barbell-curl",
+    "incline-barbell-bench-press",
+    "decline-barbell-bench-press",
+    "incline-dumbbell-fly",
+    "cable-fly-mid",
+    "machine-incline-press",
+    "low-cable-crossover",
+    "close-grip-push-up",
+    "plyometric-push-up",
+    "assisted-dip-machine",
+    "floor-press",
+    "floor-press-dumbbell",
+    "landmine-chest-press",
+    "smith-machine-incline-press",
+    "svend-press",
+    "resistance-band-chest-press",
+    "single-arm-cable-press",
+    "dumbbell-pullover",
+    "hex-press-dumbbell",
+    "guillotine-press",
+    "barbell-21s",
+    "dumbbell-preacher-curl",
+    "cable-preacher-curl",
+    "high-cable-curl",
+    "lying-cable-curl",
+    "waiter-curl",
+    "kettlebell-curl",
+    "trx-bicep-curl",
+    "resistance-band-push-up",
+    "single-arm-cable-curl",
+    "plate-curl",
+    "wide-grip-barbell-curl",
+    "band-overhead-tricep-extension",
+    "cable-cross-body-tricep-extension",
+    "reverse-grip-tricep-pushdown",
+    "close-grip-dumbbell-press",
+    "trx-tricep-extension",
+    "cheat-curl",
+    "kettlebell-overhead-tricep-extension",
+    "single-arm-overhead-dumbbell-extension",
+    "lying-cable-tricep-extension",
+    "board-press",
+    "pallof-iso-hold",
+    "split-squat-iso-hold",
+    "tiger-bend-push-up",
+    "side-plank-reach-through",
+    "stir-the-pot",
+    "body-saw",
+    "stability-ball-rollout",
+    "long-lever-plank",
+    "hardstyle-plank",
+    "landmine-rotation",
+    "single-arm-plank",
+    "toes-to-bar",
+    "hollow-body-rock",
+    "windshield-wipers",
+    "flutter-kicks",
+    "scissor-kicks",
+    "heel-touches",
+    "sit-up",
+    "hanging-oblique-knee-raise",
+    "bear-plank-hold",
+    "low-to-high-cable-chop",
+    "jackknife-sit-up",
+    "ab-crunch-machine",
+    "stability-ball-crunch",
+    "tabata-intervals",
+    "low-impact-hiit",
+    "hiit-bodyweight-circuit",
+    "trx-knee-tuck",
+    "tempo-run",
+    "trail-running",
+    "power-walking",
+    "arm-ergometer",
+    "aqua-jogging",
+    "water-aerobics",
+    "swimming-breaststroke",
+    "swimming-backstroke",
+    "swimming-butterfly",
+    "fartlek-run",
+    "vertical-climber",
+    "a-skips",
+    "butt-kicks",
+    "low-impact-march",
+    "skater-jumps",
+    "mountain-biking",
+    "tuck-jumps",
+    "bayesian-curl",
+    "quadruped-thoracic-rotation",
+    "heavy-bag-boxing",
+    "open-book-stretch",
+    "hip-90-90-switch",
+    "hip-circles",
+    "leg-swings-front",
+    "leg-swings-lateral",
+    "couch-stretch",
+    "half-kneeling-hip-flexor-stretch",
+    "pigeon-stretch",
+    "downward-dog-calf-pedal",
+    "deep-squat-hold",
+    "ankle-wall-mobilization",
+    "thread-the-needle",
+    "cobra-stretch",
+    "wrist-mobility-circles",
+    "frog-stretch",
+    "foam-roll-quads",
+    "sleeper-stretch",
+    "kneeling-lat-stretch",
+    "shoulder-cars",
+    "hip-cars",
+    "seated-forward-fold",
+    "kettlebell-high-pull",
+    "kettlebell-thruster",
+    "kettlebell-sumo-deadlift",
+    "kettlebell-floor-press",
+    "kettlebell-reverse-lunge",
+    "kettlebell-gorilla-row",
+    "kettlebell-clean-and-press",
+    "kettlebell-single-leg-deadlift",
+    "kettlebell-front-squat",
+    "trx-y-raise",
+    "trx-face-pull",
+    "trx-push-up",
+    "trx-reverse-lunge",
+    "trx-t-raise",
+    "trx-chest-fly",
+    "trx-plank",
+    "band-squat",
+    "band-good-morning",
+    "trx-squat",
+    "band-reverse-fly",
+    "band-monster-walk",
+    "band-glute-kickback",
+    "band-straight-arm-pulldown",
+    "seated-band-hip-abduction",
+    "cable-hip-abduction",
+    "cable-hip-adduction",
+    "side-lying-hip-adduction",
+    "band-deadlift",
+    "band-front-raise",
+    "glute-kickback-machine",
+    "single-leg-hip-thrust",
+    "lateral-step-up",
+    "archer-pull-up",
+    "tuck-front-lever",
+    "single-arm-landmine-row",
+    "crow-pose",
+    "wall-handstand-hold",
+    "ring-push-up",
+    "support-hold",
+    "dumbbell-external-rotation-90-90",
+    "full-can-raise",
+    "assisted-pull-up-machine",
+    "band-assisted-pull-up",
+    "single-arm-cable-pulldown",
+    "cable-pullover",
+    "yates-row",
+    "neutral-grip-pulldown",
+    "kroc-row",
+    "band-row",
+    "chest-supported-t-bar-row",
+    "kettlebell-deadlift",
+    "wide-grip-seated-row",
+    "barbell-shrug",
+    "kettlebell-press",
+    "landmine-shoulder-press",
+    "band-face-pull",
+    "band-lateral-raise",
+    "cable-upright-row",
+    "y-raise",
+    "side-lying-external-rotation",
+    "cuban-rotation",
+    "cross-body-hammer-curl",
+    "machine-preacher-curl",
+    "band-external-rotation",
+    "band-curl",
+    "reverse-grip-barbell-curl",
+    "single-arm-tricep-pushdown",
+    "band-pushdown",
+    "ez-bar-skull-crusher",
+    "cable-overhead-tricep-extension",
+    "zottman-curl",
+    "machine-dip",
+    "box-squat-bodyweight",
+    "jm-press",
+    "pendulum-squat",
+    "cable-glute-kickback",
+    "knee-plank",
+    "ab-wheel-kneeling",
+    "tibialis-raise",
+    "wrist-roller",
+    "jogging",
+    "stationary-cycling",
+    "incline-walk-treadmill",
+    "jumping-jacks",
+    "sled-push",
+    "swimming-laps",
+    "kettlebell-goblet-squat",
+    "kettlebell-clean",
+    "turkish-get-up",
+    "trx-row",
+    "trx-chest-press",
+    "trx-pike",
+    "trx-hamstring-curl",
+    "ring-dip",
+    "muscle-up",
+    "l-sit",
+    "kettlebell-row",
+    "kettlebell-windmill",
+    "zercher-squat",
+    "glute-ham-raise",
+    "incline-bench-cable-fly",
+    "single-arm-dumbbell-press",
+    "renegade-row",
+    "prone-y-t-w",
+    "wall-slide",
+    "lat-pulldown-underhand",
+    "lu-raise",
+    "dumbbell-upright-row",
+    "smith-machine-shoulder-press",
+    "incline-hammer-curl",
+    "cable-hammer-curl",
+    "chin-up-negative",
+    "seal-row",
+    "bodyweight-tricep-extension",
+    "farmer-carry-trap-bar",
+    "suitcase-carry",
+    "plate-pinch",
+    "smith-machine-calf-raise",
+    "tate-press",
+    "box-jumps",
+    "shuttle-run",
+    "spin-bike",
+    "outdoor-cycling",
+    "cable-chest-press",
+    "band-chest-fly",
+    "lat-pulldown-single-arm-kneeling",
+    "dumbbell-pullover-lat",
+    "rope-straight-arm-pulldown",
+    "stair-climbing",
+    "snatch-grip-deadlift",
+    "dumbbell-shrug-incline",
+    "z-press",
+    "deficit-deadlift",
+    "half-kneeling-dumbbell-press",
+    "band-overhead-press",
+    "cable-y-raise",
+    "preacher-hammer-curl",
+    "reverse-cable-curl",
+    "dumbbell-wrist-rotation",
+    "single-leg-press",
+    "single-leg-extension",
+    "single-leg-curl-standing",
+    "band-lateral-walk",
+    "standing-hip-flexor-raise",
+    "woodchopper-cable",
+    "leg-press-narrow",
+    "farmer-walk-kettlebell",
+    "nordic-walking",
+    "step-aerobics",
+    "bodyweight-calf-raise",
+    "calf-raise-on-step",
+    "barbell-calf-raise",
+    "smith-machine-seated-calf-raise",
+    "tiptoe-walk",
+    "pogo-jumps",
+    "farmer-walk-on-toes",
+    "band-dorsiflexion",
+    "heel-walk",
+    "adductor-ball-squeeze",
+    "band-seated-calf-press",
+    "isometric-calf-raise-hold",
+    "dumbbell-reverse-wrist-curl",
+    "behind-the-back-wrist-curl",
+    "cable-wrist-curl",
+    "radial-deviation",
+    "ulnar-deviation",
+    "finger-curl",
+    "static-barbell-hold",
+    "band-internal-rotation",
+    "tib-bar-raise",
+    "band-finger-extension",
+    "reverse-dumbbell-curl",
+    "one-arm-dead-hang",
+    "pec-deck-fly",
+    "seated-alternating-dumbbell-curl",
+    "kettlebell-bottoms-up-carry",
+    "ez-bar-overhead-tricep-extension",
+    "bench-dip-feet-elevated",
+    "rolling-dumbbell-tricep-extension",
+    "band-pallof-press",
+    "weighted-dead-bug",
+    "trx-fallout",
+    "hill-sprints",
+    "recumbent-bike",
+    "inline-skating",
+    "cross-country-skiing",
+    "shadow-boxing",
+    "band-shoulder-dislocates",
+    "jefferson-curl",
+    "kettlebell-halo",
+    "kettlebell-single-arm-swing",
+    "kettlebell-push-press",
+    "trx-single-leg-squat",
+    "band-upright-row",
+    "kickstand-rdl",
+    "cable-internal-rotation",
+    "band-lat-pulldown",
+    "hyperextension",
+    "leaning-lateral-raise",
+    "external-rotation-cable",
+    "cable-kickback-tricep",
+    "reverse-wrist-curl",
+    "sprint-intervals",
+    "kettlebell-snatch",
+    "deficit-push-up",
+    "overhead-cable-curl",
+    "sled-pull",
+    "dumbbell-squeeze-press",
+    "back-extension-45",
+    "crush-gripper",
+    "overhead-squat",
+    "toe-touch-crunch",
+    "dumbbell-single-leg-calf-raise",
+    "hack-squat-calf-raise",
+    "single-leg-seated-calf-raise",
+    "seated-toe-raise",
+    "dumbbell-wrist-curl",
+    "towel-hang",
+    "sledgehammer-leverage",
+    "seated-dumbbell-calf-raise",
+    "seated-barbell-press",
+    "eccentric-calf-drop",
+    "band-hammer-curl",
+    "smith-machine-close-grip-bench-press",
+    "medicine-ball-slam",
+    "foam-roll-thoracic",
+    "reverse-grip-barbell-row",
+    "box-squat",
+    "pseudo-planche-push-up",
+    "stability-ball-leg-curl"
+  ],
+  "apply": true
+}

@@ -388,7 +388,7 @@ async function searchExercises(args: unknown) {
   ].filter((entry): entry is NonNullable<typeof entry> => entry != null);
 
   const rows = await prisma.exerciseLibrary.findMany({
-    where: filters.length > 0 ? { AND: filters } : undefined,
+    where: { AND: [{ isArchived: false }, ...(filters.length > 0 ? filters : [])] },
     select: {
       slug: true,
       name: true,

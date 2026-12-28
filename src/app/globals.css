@@ -28,6 +28,7 @@
   --nutrition-fat-soft: rgba(249, 115, 22, 0.12);
   --nutrition-water: #2dd4bf;
   --nutrition-water-soft: rgba(45, 212, 191, 0.12);
+  --muscle-idle: #cbd5e1;
   --training-accent: #6d5dfe;
   --progress-accent: #34d399;
   --ai-accent: #2dd4bf;
@@ -679,6 +680,7 @@ html[data-accent="teal"] {
 html[data-color-mode="dark"],
 html.dark {
   color-scheme: dark;
+  --muscle-idle: #475569;
   --background: #0a0a0f;
   --foreground: #ffffff;
   --card: #1a1a21;

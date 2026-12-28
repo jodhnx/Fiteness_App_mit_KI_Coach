@@ -5,6 +5,10 @@
 export const OPTIONAL_COLUMNS = {
   workoutSet: { table: "WorkoutSet", columns: ["setKind"] },
   progressPhoto: { table: "ProgressPhoto", columns: ["clientUploadId"] },
+  exerciseLibrary: {
+    table: "ExerciseLibrary",
+    columns: ["nameEn", "aliases", "externalId", "catalogSource", "isArchived"],
+  },
   profile: {
     table: "Profile",
     columns: [

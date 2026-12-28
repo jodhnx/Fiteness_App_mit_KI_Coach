@@ -25,8 +25,11 @@ const MUSCLES = [
   { id: "SHOULDERS", label: "Schultern" },
   { id: "BICEPS", label: "Bizeps" },
   { id: "TRICEPS", label: "Trizeps" },
-  { id: "LEGS", label: "Beine" },
+  { id: "FOREARMS", label: "Unterarme" },
   { id: "ABS", label: "Bauch" },
+  { id: "LEGS", label: "Beine" },
+  { id: "CALVES", label: "Waden" },
+  { id: "CARDIO", label: "Ganzkörper" },
 ] as const;
 
 const DIFFICULTY_DE: Record<string, string> = {
@@ -46,7 +49,7 @@ const EQUIPMENT_DE: Record<string, string> = {
   OTHER: "Sonstiges",
 };
 
-type Tab = "all" | "favorites" | "recent";
+type Tab = "all" | "favorites" | "recent" | "frequent" | "custom";
 
 export default function ExercisesPage() {
   const [search, setSearch] = useState("");
@@ -79,7 +82,7 @@ export default function ExercisesPage() {
   } = useExerciseLibrarySearch(
     "",
     { muscle: muscle || undefined, equipment: equipment || undefined },
-    { limit: 80, enabled: tab === "all" && !isSearching, debounceMs: 0 }
+    { limit: 80, enabled: (tab === "all" || tab === "frequent" || tab === "custom") && !isSearching, debounceMs: 0 }
   );
 
   const loadLists = useCallback(async () => {
@@ -143,6 +146,10 @@ export default function ExercisesPage() {
       rows = favorites;
     } else if (tab === "recent") {
       rows = recent;
+    } else if (tab === "frequent") {
+      rows = [...browseResults].sort((a, b) => b.popularity - a.popularity);
+    } else if (tab === "custom") {
+      rows = browseResults.filter((e) => (e.slug ?? "").startsWith("custom-"));
     } else {
       rows = browseResults;
     }
@@ -159,6 +166,8 @@ export default function ExercisesPage() {
     { id: "all", label: "Alle", icon: Dumbbell },
     { id: "favorites", label: "Favoriten", icon: Star },
     { id: "recent", label: "Zuletzt", icon: Clock },
+    { id: "frequent", label: "Häufig", icon: Dumbbell },
+    { id: "custom", label: "Eigene", icon: Star },
   ];
 
   return (
@@ -283,7 +292,9 @@ export default function ExercisesPage() {
                 <div className="min-w-0 flex-1">
                   <p className={cn("font-semibold truncate", wTitle)}>{ex.name}</p>
                   <p className="text-xs text-zinc-500 mt-0.5">
-                    {ex.muscleGroup} · {EQUIPMENT_DE[ex.equipment] ?? ex.equipment}
+                    {MUSCLES.find((m) => m.id === ex.muscleGroup)?.label ?? ex.muscleGroup}
+                    {" · "}
+                    {EQUIPMENT_DE[ex.equipment] ?? ex.equipment}
                   </p>
                 </div>
                 <ChevronRight className={cn("h-5 w-5 text-zinc-400 dark:text-zinc-600 shrink-0 transition-transform", open && "rotate-90")} />

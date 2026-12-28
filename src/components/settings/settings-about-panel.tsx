@@ -43,6 +43,11 @@ export function SettingsAboutPanel() {
             Nutzungsbedingungen / Support
           </Button>
         </Link>
+        <Link href="/settings/licenses" prefetch>
+          <Button variant="outline" className="w-full justify-start">
+            Lizenzen
+          </Button>
+        </Link>
       </div>
     </div>
   );

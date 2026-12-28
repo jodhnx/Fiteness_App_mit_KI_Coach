@@ -1,37 +1,57 @@
 import type { PrismaClient } from "@prisma/client";
-import { EXERCISE_LIBRARY } from "../src/data/exercise-library";
+import catalog from "../src/data/workout-guide-catalog.json";
+import { asDifficulty, asEquipment, asMuscleGroup } from "../src/lib/exercise-enums";
 import { disconnectSeedPrisma, getSeedPrisma } from "./seed-client";
+
+type CatalogExercise = (typeof catalog)[number];
 
 export async function seedExercises(prismaClient?: PrismaClient) {
   const prisma = prismaClient ?? getSeedPrisma();
-  console.log(`Seeding ${EXERCISE_LIBRARY.length} exercises...`);
+  console.log(`Seeding ${catalog.length} workout-guide exercises...`);
 
-  const batchSize = 100;
-  for (let i = 0; i < EXERCISE_LIBRARY.length; i += batchSize) {
-    const batch = EXERCISE_LIBRARY.slice(i, i + batchSize);
-    await prisma.exerciseLibrary.createMany({
-      data: batch.map((ex) => ({
+  for (const ex of catalog as CatalogExercise[]) {
+    await prisma.exerciseLibrary.upsert({
+      where: { slug: ex.slug },
+      create: {
         slug: ex.slug,
         name: ex.name,
-        muscleGroup: ex.muscleGroup,
-        difficulty: ex.difficulty,
+        nameEn: ex.nameEn,
+        aliases: ex.aliases,
+        externalId: ex.externalId,
+        catalogSource: "workout-guide",
+        isArchived: false,
+        muscleGroup: asMuscleGroup(ex.muscleGroup),
+        difficulty: asDifficulty(ex.difficulty),
         description: ex.description,
-        instructions: ex.instructions.join("\n"),
-        imageUrl: ex.imageUrl ?? null,
-        equipment: ex.equipment,
+        instructions: [...ex.instructions, "", "Typische Fehler:", ...ex.commonMistakes, "", "Sicherheit:", ...ex.safetyTips].join("\n"),
+        imageUrl: ex.thumb,
+        equipment: asEquipment(ex.equipment),
         primaryMuscles: ex.primaryMuscles,
         secondaryMuscles: ex.secondaryMuscles,
         isCompound: ex.isCompound,
-      })),
-      skipDuplicates: true,
+      },
+      update: {
+        name: ex.name,
+        nameEn: ex.nameEn,
+        aliases: ex.aliases,
+        externalId: ex.externalId,
+        catalogSource: "workout-guide",
+        isArchived: false,
+        muscleGroup: asMuscleGroup(ex.muscleGroup),
+        difficulty: asDifficulty(ex.difficulty),
+        description: ex.description,
+        instructions: [...ex.instructions, "", "Typische Fehler:", ...ex.commonMistakes, "", "Sicherheit:", ...ex.safetyTips].join("\n"),
+        imageUrl: ex.thumb,
+        equipment: asEquipment(ex.equipment),
+        primaryMuscles: ex.primaryMuscles,
+        secondaryMuscles: ex.secondaryMuscles,
+        isCompound: ex.isCompound,
+      },
     });
-    if (i % 500 === 0 && i > 0) {
-      console.log(`  ${Math.min(i + batchSize, EXERCISE_LIBRARY.length)} / ${EXERCISE_LIBRARY.length}`);
-    }
   }
 
-  const count = await prisma.exerciseLibrary.count();
-  console.log(`Exercise library seeded — ${count} rows in DB.`);
+  const count = await prisma.exerciseLibrary.count({ where: { isArchived: false } });
+  console.log(`Exercise library seeded — ${count} visible rows.`);
 }
 
 const isDirectRun =

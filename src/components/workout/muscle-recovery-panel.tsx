@@ -9,6 +9,7 @@ import {
 } from "@/lib/recovery-shared";
 import type { MuscleRecovery } from "@/lib/recovery-shared";
 import { Activity } from "lucide-react";
+import { MuscleMap } from "@/components/workout/muscle-map";
 
 type Props = {
   muscles: MuscleRecovery[];
@@ -104,6 +105,7 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
 }: Props) {
   const isSection = variant === "section";
   const [tick, setTick] = useState(0);
+  const [selectedMuscle, setSelectedMuscle] = useState<string | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setTick((n) => n + 1), 60_000);
@@ -179,6 +181,18 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
         Trainingsbasierte Schätzung aus abgeschlossenen Arbeitssätzen.
         Primärmuskel 1,0 · Sekundärmuskel 0,5 · Aufwärmen 0. Keine medizinische Aussage.
       </p>
+      <MuscleMap
+        mode="recovery"
+        recoveryByGroup={Object.fromEntries(
+          liveMuscles.map((row) => [row.muscle, row.lastTrainedAt ? row.live : null])
+        )}
+        onMuscleSelect={(label) => setSelectedMuscle(label)}
+      />
+      {selectedMuscle ? (
+        <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
+          {selectedMuscle}: Schätzung aus abgeschlossenen Arbeitssätzen. Tippe eine Gruppe unten für Sätze und Status.
+        </p>
+      ) : null}
       <div
         className={cn(
           "space-y-3",

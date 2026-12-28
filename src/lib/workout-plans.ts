@@ -34,10 +34,18 @@ async function materializePlan(userId: string, preset: CatalogPlan, customName?:
   const slugs = preset.days.flatMap((d) =>
     d.entries?.length ? d.entries.map((e) => e.slug) : d.exerciseSlugs
   );
+  const { catalogSlugCandidates } = await import("@/lib/exercise-slug");
+  const lookup = Array.from(new Set(slugs.flatMap((slug) => catalogSlugCandidates(slug))));
   const exercises = await prisma.exerciseLibrary.findMany({
-    where: { slug: { in: slugs } },
+    where: { slug: { in: lookup }, isArchived: false },
   });
   const bySlug = new Map(exercises.map((e) => [e.slug, e.id]));
+  for (const slug of slugs) {
+    if (bySlug.has(slug)) continue;
+    const resolved = catalogSlugCandidates(slug).find((candidate) => bySlug.has(candidate));
+    const id = resolved ? bySlug.get(resolved) : undefined;
+    if (id) bySlug.set(slug, id);
+  }
 
   return prisma.workoutPlan.create({
     data: {

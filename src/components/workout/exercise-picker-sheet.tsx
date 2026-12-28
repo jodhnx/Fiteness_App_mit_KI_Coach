@@ -7,12 +7,14 @@ import { useExerciseLibrarySearch, type LibraryExercise } from "@/hooks/use-exer
 import { cn } from "@/lib/utils";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { ExerciseVisual } from "@/components/workout/exercise-visual";
+import { MuscleMap } from "@/components/workout/muscle-map";
+import { FILTER_MUSCLE_TO_GROUP } from "@/lib/muscle-map";
 import {
   getExercisePickerListsCache,
   setExercisePickerListsCache,
 } from "@/lib/exercise-picker-cache";
 
-type Tab = "all" | "favorites" | "recent";
+type Tab = "all" | "favorites" | "recent" | "frequent" | "custom";
 
 const LISTS_TTL_MS = 120_000;
 
@@ -23,8 +25,11 @@ const MUSCLES = [
   { value: "SHOULDERS", label: "Schultern" },
   { value: "BICEPS", label: "Bizeps" },
   { value: "TRICEPS", label: "Trizeps" },
-  { value: "LEGS", label: "Beine" },
+  { value: "FOREARMS", label: "Unterarme" },
   { value: "ABS", label: "Bauch" },
+  { value: "LEGS", label: "Beine" },
+  { value: "CALVES", label: "Waden" },
+  { value: "CARDIO", label: "Ganzkörper" },
 ] as const;
 
 const DIFFICULTY = [
@@ -43,6 +48,7 @@ const EQUIPMENT = [
   { value: "BODYWEIGHT", label: "Körpergewicht" },
   { value: "KETTLEBELL", label: "Kettlebell" },
   { value: "BAND", label: "Band" },
+  { value: "OTHER", label: "Sonstiges" },
 ] as const;
 
 type Props = {
@@ -103,8 +109,8 @@ function ExerciseRow({
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-zinc-900 truncate dark:text-white">{ex.name}</p>
         <p className="text-xs text-zinc-500 mt-0.5 truncate">
-          {ex.muscleGroup}
-          {ex.equipment ? ` · ${ex.equipment}` : ""}
+          {MUSCLES.find((m) => m.value === ex.muscleGroup)?.label ?? ex.muscleGroup}
+          {ex.equipment ? ` · ${EQUIPMENT.find((item) => item.value === ex.equipment)?.label ?? ex.equipment}` : ""}
         </p>
       </div>
       {disabled ? (
@@ -150,13 +156,15 @@ export function ExercisePickerSheet({
   } | null;
   const [recent, setRecent] = useState<LibraryExercise[]>(seed?.recent ?? []);
   const [favorites, setFavorites] = useState<LibraryExercise[]>(seed?.favorites ?? []);
+  const [frequent, setFrequent] = useState<LibraryExercise[]>(seed?.frequent ?? []);
+  const [showBodyMap, setShowBodyMap] = useState(false);
 
   const exclude = useMemo(() => new Set(excludeIds), [excludeIds]);
   const selectedIds = useMemo(() => new Set(selected.map((ex) => ex.id)), [selected]);
 
   useBodyScrollLock(open);
 
-  const catalogEnabled = open && (tab === "all" || search.trim().length > 0 || Boolean(muscle) || Boolean(equipment) || Boolean(difficulty));
+  const catalogEnabled = open && (tab === "all" || tab === "custom" || tab === "frequent" || search.trim().length > 0 || Boolean(muscle) || Boolean(equipment) || Boolean(difficulty));
   const {
     exercises: catalogResults,
     loading: catalogLoading,
@@ -179,6 +187,7 @@ export function ExercisePickerSheet({
     if (listsCache && Date.now() - listsCache.loadedAt < LISTS_TTL_MS) {
       setRecent(listsCache.recent);
       setFavorites(listsCache.favorites);
+      setFrequent(listsCache.frequent ?? []);
       return;
     }
 
@@ -204,6 +213,7 @@ export function ExercisePickerSheet({
       });
       setRecent(nextRecent);
       setFavorites(nextFavorites);
+      setFrequent(nextFrequent);
     } catch {
       /* keep empty */
     }
@@ -254,7 +264,11 @@ export function ExercisePickerSheet({
       ? favorites
       : tab === "recent" && !isSearching && !muscle && !equipment && !difficulty
         ? recent
-        : catalogResults;
+        : tab === "frequent" && !isSearching && !muscle && !equipment && !difficulty
+          ? frequent
+          : tab === "custom" && !isSearching
+            ? catalogResults.filter((ex) => (ex.slug ?? "").startsWith("custom-"))
+            : catalogResults;
   const list = source.filter((ex) => matchesFilters(ex, tab === "all" ? "" : search, muscle, equipment));
   const loading = catalogEnabled ? catalogLoading : false;
 
@@ -269,6 +283,8 @@ export function ExercisePickerSheet({
     { id: "all", label: "Alle", icon: Dumbbell },
     { id: "favorites", label: "Favoriten", icon: Star },
     { id: "recent", label: "Zuletzt", icon: Clock },
+    { id: "frequent", label: "Häufig", icon: Dumbbell },
+    { id: "custom", label: "Eigene", icon: Star },
   ];
 
   return (
@@ -317,6 +333,32 @@ export function ExercisePickerSheet({
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          className="min-h-11 rounded-xl border border-zinc-200 px-3 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200"
+          onClick={() => setShowBodyMap((v) => !v)}
+        >
+          {showBodyMap ? "Körperkarte ausblenden" : "Muskel auf Körperkarte wählen"}
+        </button>
+        {showBodyMap ? (
+          <MuscleMap
+            mode="exercise"
+            onMuscleSelect={(label) => {
+              const group = FILTER_MUSCLE_TO_GROUP[label] ?? "";
+              if (label.includes("Brust")) setMuscle("CHEST");
+              else if (label.includes("Rücken") || label.includes("Latissimus") || label.includes("Trapez")) setMuscle("BACK");
+              else if (label.includes("Schulter")) setMuscle("SHOULDERS");
+              else if (label.includes("Bizeps")) setMuscle("BICEPS");
+              else if (label.includes("Trizeps")) setMuscle("TRICEPS");
+              else if (label.includes("Unterarm")) setMuscle("FOREARMS");
+              else if (label.includes("Bauch")) setMuscle("ABS");
+              else if (label.includes("Wade")) setMuscle("CALVES");
+              else if (group) setMuscle(group);
+              else setMuscle("LEGS");
+            }}
+          />
+        ) : null}
 
         <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
           {MUSCLES.map((item) => (

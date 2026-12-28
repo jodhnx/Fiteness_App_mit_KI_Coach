@@ -6,6 +6,7 @@ import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { withResolvedExerciseImage } from "@/lib/exercise-images";
 import type { EquipmentType, MuscleGroup } from "@prisma/client";
 import { ensureExerciseLibrarySeeded } from "@/lib/exercise-seed-runtime";
+import { VISIBLE_EXERCISE_WHERE, withVisibleExercises } from "@/lib/exercise-library-query";
 import { normalizeCatalogText } from "@/lib/catalog-search";
 import {
   exerciseCacheKey,
@@ -23,7 +24,9 @@ function buildSearchClause(q: string) {
     return {
       OR: [
         { name: { contains: raw, mode: "insensitive" as const } },
+        { nameEn: { contains: raw, mode: "insensitive" as const } },
         { slug: { contains: raw, mode: "insensitive" as const } },
+        { aliases: { has: raw } },
         { catalogMeta: { searchText: { contains: normalized } } },
       ],
     };
@@ -32,6 +35,7 @@ function buildSearchClause(q: string) {
     AND: tokens.map((t) => ({
       OR: [
         { name: { contains: t, mode: "insensitive" as const } },
+        { nameEn: { contains: t, mode: "insensitive" as const } },
         { slug: { contains: t, mode: "insensitive" as const } },
         { catalogMeta: { searchText: { contains: t } } },
       ],
@@ -44,7 +48,8 @@ export async function GET(req: NextRequest) {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
 
-    const dbCount = await ensureExerciseLibrarySeeded(prisma);
+    await ensureExerciseLibrarySeeded(prisma);
+    const dbCount = await prisma.exerciseLibrary.count({ where: VISIBLE_EXERCISE_WHERE });
 
     const cacheKey = exerciseCacheKey(req.nextUrl.searchParams, session.user.id);
     const cached = getExerciseCache<{
@@ -61,7 +66,7 @@ export async function GET(req: NextRequest) {
     const difficulty = req.nextUrl.searchParams.get("difficulty");
     const favorites = req.nextUrl.searchParams.get("favorites") === "1";
     const sort = req.nextUrl.searchParams.get("sort") ?? "name";
-    const take = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? 50), 200);
+    const take = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? 50), 400);
     const skip = Math.max(0, Number(req.nextUrl.searchParams.get("offset") ?? 0) || 0);
     const location = req.nextUrl.searchParams.get("location");
     const compact = req.nextUrl.searchParams.get("compact") === "1";
@@ -72,10 +77,10 @@ export async function GET(req: NextRequest) {
         include: { exercise: true },
         orderBy: { createdAt: "desc" },
       });
-      return jsonOk({ exercises: favs.map((f) => f.exercise) });
+      return jsonOk({ exercises: favs.map((f) => withResolvedExerciseImage(f.exercise)) });
     }
 
-    const where = {
+    const where = withVisibleExercises({
       AND: [
         muscle ? { muscleGroup: muscle } : {},
         equipment ? { equipment: equipment as EquipmentType } : {},
@@ -83,7 +88,7 @@ export async function GET(req: NextRequest) {
         location ? { catalogMeta: { trainingLocations: { has: location } } } : {},
         q ? buildSearchClause(q) : {},
       ],
-    };
+    });
     const matchedTotal = await prisma.exerciseLibrary.count({ where });
     const exercises = await prisma.exerciseLibrary.findMany({
       where,
@@ -210,6 +215,8 @@ export async function POST(req: NextRequest) {
         secondaryMuscles: [],
         isCompound: false,
         usageCount: 1,
+        catalogSource: "custom",
+        isArchived: false,
       },
     });
 

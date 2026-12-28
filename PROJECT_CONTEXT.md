@@ -1,6 +1,6 @@
 # NEXFORM – Projektgedächtnis
 
-Stand: 28.12.2026, Final Premium Update fortgesetzt. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
+Stand: 28.12.2026, Workout-Guide-Katalog lokal ersetzt. Branch `main`. Nichts veröffentlicht. Der Entwickler schätzte den Projektstand zuletzt auf ca. 85 %. Feature-Status bleibt durch die folgenden BASE-Tasks zu verifizieren; bereits fertige Features nicht neu implementieren. TASKS.md verwaltet den Fortschritt; AGENTS.md enthält verbindliche Regeln.
 
 ## Produkt und Stack (bestätigt)
 NEXFORM ist eine mobile-first Fitness-, Ernährungs- und Gesundheits-Web-App mit personalisiertem AI Coach als HTL-Diplomarbeit. Entwicklung auf Windows mit Cursor, GitHub und Vercel. Keine native App in diesem Release. `apps/companion` ist ein optionales Expo-Gerüst und nicht Teil des Release-Pfads.
@@ -175,6 +175,8 @@ Konvertierungen zentral: km/mi/cm→m, min/h→s, kJ→kcal, lb/g→kg; Verhält
 28.12.2026: Gesundheitsdashboard liest importierte Wearable-Messwerte, nicht nur `dailyHealthMetric`. HEALTH_AUTO_EXPORT mit Status CONNECTED gilt als verbundene Smartwatch. Regeneration bleibt leer ohne Schlaf- oder Ruhepulsdaten.
 
 28.12.2026: Übungsbilder liegen lokal unter `public/exercises/images/{slug}/`. Die Seed-Pfade `/exercises/{slug}.jpg` existierten nicht; die API löst Bilder über `src/data/exercise-image-map.json` auf, ohne Datenbankmigration. 533 Übungen, 100 % lokale Vorschaubilder.
+
+28.12.2026: Aktive Standardbibliothek lokal auf 302 Workout-Guide-Übungen umgestellt. Frames liegen unter `public/exercises/workout-guide/`. Alte Standardübungen sind archiviert, IDs bei Treffern erhalten. Migration nur auf `127.0.0.1:55432/nexform_wearable_test`. Produktion unverändert.
 
 28.12.2026: Final Premium Update lokal fortgesetzt. Quick Workout startet ohne Übungen. Recovery zählt nur abgeschlossene Arbeitssätze. Ernährung hat Wochenleiste, keine Plan-CTA. Fortschritt zeigt eigene Diagrammfilter und Übungsfortschritt, ohne Streak-Kachel. Support-Adresse `streitriegl.benjamin@gmail.com`. Passwort-Reset erzeugt Token; Mailversand braucht `RESEND_API_KEY` oder SMTP. Tests nur gegen `127.0.0.1:55432` / `nexform_wearable_test`. Hardware und Produktion nicht verifiziert.
 

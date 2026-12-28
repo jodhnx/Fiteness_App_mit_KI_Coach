@@ -26,6 +26,7 @@ function lastExerciseHint(history: { role: string; content: string }[]): string 
 
 async function loadPlanExercises(): Promise<PlanBuilderExercise[]> {
   const rows = await prisma.exerciseLibrary.findMany({
+    where: { isArchived: false },
     select: {
       id: true,
       slug: true,
@@ -180,11 +181,12 @@ export async function resolveCoachTurn(input: {
     const dumbbells = /kurzhantel/.test(text);
     const noMachine = /ohne maschine|keine maschine/.test(text) || dumbbells;
     const source = await prisma.exerciseLibrary.findFirst({
-      where: { name: { contains: "Bank", mode: "insensitive" } },
+      where: { name: { contains: "Bank", mode: "insensitive" }, isArchived: false },
       select: { id: true, name: true, muscleGroup: true },
     });
     const alternative = await prisma.exerciseLibrary.findFirst({
       where: {
+        isArchived: false,
         muscleGroup: source?.muscleGroup ?? "CHEST",
         ...(dumbbells ? { equipment: "DUMBBELL" } : {}),
         ...(noMachine && !dumbbells ? { equipment: { not: "MACHINE" } } : {}),

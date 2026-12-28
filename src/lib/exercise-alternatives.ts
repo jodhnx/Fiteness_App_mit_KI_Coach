@@ -1,8 +1,16 @@
 import type { EquipmentType, MuscleGroup } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { resolveCatalogSlug } from "@/lib/exercise-slug";
 
 /** Statische Alternativen nach Muskelgruppe und Bewegungsmuster */
 const PATTERN_ALTERNATIVES: Record<string, string[]> = {
+  "bench-press": [
+    "dumbbell-bench-press",
+    "incline-dumbbell-press",
+    "machine-chest-press",
+    "smith-machine-bench-press",
+    "push-up",
+  ],
   "barbell-bench-press": [
     "dumbbell-bench-press",
     "incline-dumbbell-press",
@@ -41,10 +49,12 @@ export async function getExerciseAlternatives(
   });
   if (!exercise) return [];
 
-  const slugAlts = PATTERN_ALTERNATIVES[exercise.slug] ?? [];
+  const slugAlts = (PATTERN_ALTERNATIVES[exercise.slug] ?? PATTERN_ALTERNATIVES[resolveCatalogSlug(exercise.slug)] ?? []).map(
+    resolveCatalogSlug
+  );
   const slugMatches = slugAlts.length
     ? await prisma.exerciseLibrary.findMany({
-        where: { slug: { in: slugAlts } },
+        where: { slug: { in: slugAlts }, isArchived: false },
         take: limit,
       })
     : [];
@@ -56,6 +66,7 @@ export async function getExerciseAlternatives(
       muscleGroup: exercise.muscleGroup,
       id: { not: exerciseLibraryId },
       slug: { notIn: slugMatches.map((e) => e.slug) },
+      isArchived: false,
     },
     orderBy: { usageCount: "desc" },
     take: limit - slugMatches.length,

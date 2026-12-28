@@ -30,10 +30,18 @@ export async function GET(req: NextRequest) {
       if (!plan) return jsonError("Plan nicht gefunden", 404);
 
       const slugs = plan.days.flatMap((d) => d.exerciseSlugs);
+      const { catalogSlugCandidates } = await import("@/lib/exercise-slug");
+      const lookup = Array.from(new Set(slugs.flatMap((slug) => catalogSlugCandidates(slug))));
       const exercises = await prisma.exerciseLibrary.findMany({
-        where: { slug: { in: slugs } },
+        where: { slug: { in: lookup }, isArchived: false },
       });
       const bySlug = new Map(exercises.map((e) => [e.slug, e]));
+      for (const slug of slugs) {
+        if (bySlug.has(slug)) continue;
+        const resolved = catalogSlugCandidates(slug).find((candidate) => bySlug.has(candidate));
+        const row = resolved ? bySlug.get(resolved) : undefined;
+        if (row) bySlug.set(slug, row);
+      }
 
       const daysWithExercises = plan.days.map((day) => ({
         ...day,

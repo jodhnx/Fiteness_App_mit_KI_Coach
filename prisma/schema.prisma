@@ -200,6 +200,11 @@ model ExerciseLibrary {
   id               String             @id @default(cuid())
   slug             String             @unique
   name             String
+  nameEn           String?
+  aliases          String[]           @default([])
+  externalId       String?            @unique
+  catalogSource    String             @default("legacy")
+  isArchived       Boolean            @default(false)
   muscleGroup      MuscleGroup
   difficulty       ExerciseDifficulty
   description      String
@@ -224,6 +229,8 @@ model ExerciseLibrary {
   @@index([equipment])
   @@index([usageCount])
   @@index([name])
+  @@index([isArchived])
+  @@index([catalogSource])
 }
 
 model ExerciseCatalogMeta {
