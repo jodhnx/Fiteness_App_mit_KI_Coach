@@ -11,6 +11,7 @@ export type LibraryExercise = {
   equipment: string;
   ratingAvg: number | null;
   popularity: number;
+  slug?: string | null;
   imageUrl?: string | null;
   description?: string;
   instructions?: string;

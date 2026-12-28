@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
+import { withResolvedExerciseImage } from "@/lib/exercise-images";
 import type { EquipmentType, MuscleGroup } from "@prisma/client";
 import { ensureExerciseLibrarySeeded } from "@/lib/exercise-seed-runtime";
 import { normalizeCatalogText } from "@/lib/catalog-search";
@@ -128,13 +129,15 @@ export async function GET(req: NextRequest) {
       ).map((f) => f.exerciseLibraryId)
     );
 
-    const enriched = exercises.map((ex) => ({
-      ...ex,
-      ratingAvg: ratingMap.get(ex.id)?.avg ?? null,
-      ratingCount: ratingMap.get(ex.id)?.count ?? 0,
-      popularity: ex.usageCount,
-      isFavorite: favSet.has(ex.id),
-    }));
+    const enriched = exercises.map((ex) =>
+      withResolvedExerciseImage({
+        ...ex,
+        ratingAvg: ratingMap.get(ex.id)?.avg ?? null,
+        ratingCount: ratingMap.get(ex.id)?.count ?? 0,
+        popularity: ex.usageCount,
+        isFavorite: favSet.has(ex.id),
+      })
+    );
 
     const payload = {
       exercises: enriched,

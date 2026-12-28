@@ -12,6 +12,7 @@ import { invalidateCache } from "@/lib/client-cache";
 import { CACHE_KEYS } from "@/lib/cache-manager";
 import { TRAINING_WEEKDAYS } from "@/lib/workout-categories";
 import { ExercisePickerSheet } from "@/components/workout/exercise-picker-sheet";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
 import { startWorkoutAndNavigate } from "@/lib/workout-start";
 import {
@@ -247,7 +248,12 @@ export default function CreatePlanPage() {
             {day.exercises.map((exercise, exerciseIndex) => (
               <li key={exercise.tempId} className="rounded-2xl border border-zinc-200 p-3 dark:border-white/10">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                  <ExerciseVisual
+                    name={exercise.name}
+                    muscleGroup={exercise.muscleGroup ?? "CHEST"}
+                    variant="thumb"
+                  />
+                  <div className="min-w-0 flex-1">
                     <p className={cn("truncate font-semibold", wTitle)}>{exercise.name}</p>
                     <p className="text-xs text-zinc-500">
                       {exercise.setTargets.length} × {exercise.targetReps}

@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { WORKOUT_INPUT_PLACEHOLDERS } from "@/lib/workout-input-placeholders";
 import { parseReps, parseWeightKg, sanitizeRepsInput, sanitizeWeightInput } from "@/lib/workout-input";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 
 const PlanSetInputs = memo(function PlanSetInputs({
   weightKg,
@@ -203,6 +204,7 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
         >
           <GripVertical className="h-5 w-5" />
         </button>
+        <ExerciseVisual name={name} muscleGroup={muscleGroup} variant="thumb" />
         <div className="flex-1 min-w-0">
           <p className="text-base font-semibold text-zinc-900 truncate dark:text-white">
             {name}

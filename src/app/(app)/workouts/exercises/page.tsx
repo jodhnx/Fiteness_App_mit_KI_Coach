@@ -16,6 +16,7 @@ import {
   wTitle,
 } from "@/lib/workout-ui";
 import { ChevronRight, Dumbbell, Search, Star, Clock } from "lucide-react";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 
 const MUSCLES = [
   { id: "", label: "Alle" },
@@ -271,7 +272,14 @@ export default function ExercisesPage() {
                     : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
                 )}
               >
-                <ExerciseThumb imageUrl={ex.imageUrl} />
+                <ExerciseVisual
+                  name={ex.name}
+                  slug={ex.slug}
+                  muscleGroup={ex.muscleGroup}
+                  imageUrl={ex.imageUrl}
+                  equipment={ex.equipment}
+                  variant="thumb"
+                />
                 <div className="min-w-0 flex-1">
                   <p className={cn("font-semibold truncate", wTitle)}>{ex.name}</p>
                   <p className="text-xs text-zinc-500 mt-0.5">
@@ -282,14 +290,14 @@ export default function ExercisesPage() {
               </button>
               {open && (
                 <div className={cn(wCard, "p-4 space-y-3 border-zinc-200 dark:border-white/[0.1]")}>
-                  {ex.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={ex.imageUrl}
-                      alt={ex.name}
-                      className="w-full h-44 object-contain rounded-xl bg-zinc-950"
-                    />
-                  )}
+                  <ExerciseVisual
+                    name={ex.name}
+                    slug={ex.slug}
+                    muscleGroup={ex.muscleGroup}
+                    imageUrl={ex.imageUrl}
+                    equipment={ex.equipment}
+                    variant="detail"
+                  />
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <InfoRow label="Zielmuskel" value={ex.muscleGroup} />
                     <InfoRow
@@ -340,15 +348,6 @@ export default function ExercisesPage() {
   );
 }
 
-function ExerciseThumb({ imageUrl }: { imageUrl?: string | null }) {
-  if (!imageUrl) {
-    return <div className="h-14 w-14 shrink-0 rounded-xl bg-zinc-200 dark:bg-zinc-800" aria-hidden />;
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover bg-zinc-950" />
-  );
-}
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (

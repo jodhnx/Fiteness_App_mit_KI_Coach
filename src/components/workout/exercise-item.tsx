@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import { parsePlanSetTargets } from "@/lib/plan-exercise-sets";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 
 type Props = {
   name: string;
@@ -32,7 +33,9 @@ export const ExerciseItem = memo(function ExerciseItem({
   return (
     <article className="rounded-xl border border-zinc-200 bg-white overflow-hidden shadow-sm dark:border-zinc-800 dark:bg-zinc-950/80 dark:shadow-none">
       <div className="h-px bg-zinc-100 dark:bg-zinc-700/80" />
-      <div className="px-4 py-3.5 space-y-1">
+      <div className="flex items-center gap-3 px-4 py-3.5">
+        <ExerciseVisual name={name} muscleGroup="CHEST" variant="thumb" />
+        <div className="min-w-0 space-y-1">
         <h3 className="text-base font-bold text-zinc-900 uppercase tracking-wide dark:text-white">
           {name}
         </h3>
@@ -45,6 +48,7 @@ export const ExerciseItem = memo(function ExerciseItem({
           <span className="text-zinc-300 dark:text-zinc-600"> · </span>
           Pause: {restSeconds}s
         </p>
+        </div>
       </div>
       <div className="h-px bg-zinc-100 dark:bg-zinc-700/80" />
     </article>

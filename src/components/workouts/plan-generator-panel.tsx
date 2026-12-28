@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { wInput, wMuted } from "@/lib/workout-ui";
 import { cn } from "@/lib/utils";
 import { startWorkoutAndNavigate } from "@/lib/workout-start";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 
 const FOCUS_OPTIONS = [
   { id: "CHEST", label: "Brust" },
@@ -263,8 +264,11 @@ export function PlanGeneratorPanel() {
                 <p className="font-medium">{day.name} · ca. {day.estimatedMinutes} min</p>
                 <ul className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                   {day.exercises.map((exercise) => (
-                    <li key={`${day.name}-${exercise.name}`}>
-                      {exercise.name} · {exercise.targetSets} × {exercise.targetReps}
+                    <li key={`${day.name}-${exercise.name}`} className="flex items-center gap-2 py-1">
+                      <ExerciseVisual name={exercise.name} muscleGroup="CHEST" variant="thumb" />
+                      <span>
+                        {exercise.name} · {exercise.targetSets} × {exercise.targetReps}
+                      </span>
                     </li>
                   ))}
                 </ul>

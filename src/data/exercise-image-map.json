@@ -1,0 +1,4799 @@
+{
+  "decline-barbell-bench-press": {
+    "slug": "decline-barbell-bench-press",
+    "name": "Negativbankdrücken (Langhantel)",
+    "thumb": "/exercises/images/decline-barbell-bench-press/thumb.webp",
+    "start": "/exercises/images/decline-barbell-bench-press/start.webp",
+    "end": "/exercises/images/decline-barbell-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Decline Barbell Bench Press"
+  },
+  "decline-dumbbell-press": {
+    "slug": "decline-dumbbell-press",
+    "name": "Negativbankdrücken (Kurzhanteln)",
+    "thumb": "/exercises/images/decline-dumbbell-press/thumb.webp",
+    "start": "/exercises/images/decline-dumbbell-press/start.webp",
+    "end": "/exercises/images/decline-dumbbell-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Decline Dumbbell Bench Press"
+  },
+  "dumbbell-bench-press": {
+    "slug": "dumbbell-bench-press",
+    "name": "Bankdrücken (Kurzhanteln)",
+    "thumb": "/exercises/images/dumbbell-bench-press/thumb.webp",
+    "start": "/exercises/images/dumbbell-bench-press/start.webp",
+    "end": "/exercises/images/dumbbell-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dumbbell Bench Press"
+  },
+  "incline-barbell-bench-press": {
+    "slug": "incline-barbell-bench-press",
+    "name": "Schrägbankdrücken (Langhantel)",
+    "thumb": "/exercises/images/incline-barbell-bench-press/thumb.webp",
+    "start": "/exercises/images/incline-barbell-bench-press/start.webp",
+    "end": "/exercises/images/incline-barbell-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Incline Bench Press - Medium Grip"
+  },
+  "dumbbell-fly": {
+    "slug": "dumbbell-fly",
+    "name": "Kurzhantel-Flys",
+    "thumb": "/exercises/images/dumbbell-fly/thumb.webp",
+    "start": "/exercises/images/dumbbell-fly/start.webp",
+    "end": "/exercises/images/dumbbell-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "incline-dumbbell-press": {
+    "slug": "incline-dumbbell-press",
+    "name": "Schrägbankdrücken (Kurzhanteln)",
+    "thumb": "/exercises/images/incline-dumbbell-press/thumb.webp",
+    "start": "/exercises/images/incline-dumbbell-press/start.webp",
+    "end": "/exercises/images/incline-dumbbell-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Incline Dumbbell Press"
+  },
+  "incline-dumbbell-fly": {
+    "slug": "incline-dumbbell-fly",
+    "name": "Schrägbank-Flys (Kurzhanteln)",
+    "thumb": "/exercises/images/incline-dumbbell-fly/thumb.webp",
+    "start": "/exercises/images/incline-dumbbell-fly/start.webp",
+    "end": "/exercises/images/incline-dumbbell-fly/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cable-fly-mid": {
+    "slug": "cable-fly-mid",
+    "name": "Kabelzug-Flys (Brusthöhe)",
+    "thumb": "/exercises/images/cable-fly-mid/thumb.webp",
+    "start": "/exercises/images/cable-fly-mid/start.webp",
+    "end": "/exercises/images/cable-fly-mid/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "chest-press-machine": {
+    "slug": "chest-press-machine",
+    "name": "Brustpresse (Maschine)",
+    "thumb": "/exercises/images/chest-press-machine/thumb.webp",
+    "start": "/exercises/images/chest-press-machine/start.webp",
+    "end": "/exercises/images/chest-press-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-crossover": {
+    "slug": "cable-crossover",
+    "name": "Kabelzug-Crossover (oben)",
+    "thumb": "/exercises/images/cable-crossover/thumb.webp",
+    "start": "/exercises/images/cable-crossover/start.webp",
+    "end": "/exercises/images/cable-crossover/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Crossover"
+  },
+  "machine-incline-press": {
+    "slug": "machine-incline-press",
+    "name": "Schrägbankpresse (Maschine)",
+    "thumb": "/exercises/images/machine-incline-press/thumb.webp",
+    "start": "/exercises/images/machine-incline-press/start.webp",
+    "end": "/exercises/images/machine-incline-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pec-deck": {
+    "slug": "pec-deck",
+    "name": "Butterfly (Maschine)",
+    "thumb": "/exercises/images/pec-deck/thumb.webp",
+    "start": "/exercises/images/pec-deck/start.webp",
+    "end": "/exercises/images/pec-deck/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "low-cable-crossover": {
+    "slug": "low-cable-crossover",
+    "name": "Kabelzug-Flys von unten",
+    "thumb": "/exercises/images/low-cable-crossover/thumb.webp",
+    "start": "/exercises/images/low-cable-crossover/start.webp",
+    "end": "/exercises/images/low-cable-crossover/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Low Cable Crossover"
+  },
+  "knee-push-up": {
+    "slug": "knee-push-up",
+    "name": "Liegestütz auf den Knien",
+    "thumb": "/exercises/images/knee-push-up/thumb.webp",
+    "start": "/exercises/images/knee-push-up/start.webp",
+    "end": "/exercises/images/knee-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "push-up": {
+    "slug": "push-up",
+    "name": "Liegestütz",
+    "thumb": "/exercises/images/push-up/thumb.webp",
+    "start": "/exercises/images/push-up/start.webp",
+    "end": "/exercises/images/push-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "wall-push-up": {
+    "slug": "wall-push-up",
+    "name": "Liegestütz an der Wand",
+    "thumb": "/exercises/images/wall-push-up/thumb.webp",
+    "start": "/exercises/images/wall-push-up/start.webp",
+    "end": "/exercises/images/wall-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "diamond-push-up": {
+    "slug": "diamond-push-up",
+    "name": "Diamant-Liegestütz",
+    "thumb": "/exercises/images/diamond-push-up/thumb.webp",
+    "start": "/exercises/images/diamond-push-up/start.webp",
+    "end": "/exercises/images/diamond-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "close-grip-push-up": {
+    "slug": "close-grip-push-up",
+    "name": "Enger Liegestütz",
+    "thumb": "/exercises/images/close-grip-push-up/thumb.webp",
+    "start": "/exercises/images/close-grip-push-up/start.webp",
+    "end": "/exercises/images/close-grip-push-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "archer-push-up": {
+    "slug": "archer-push-up",
+    "name": "Archer-Liegestütz",
+    "thumb": "/exercises/images/archer-push-up/thumb.webp",
+    "start": "/exercises/images/archer-push-up/start.webp",
+    "end": "/exercises/images/archer-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-bench-press": {
+    "slug": "barbell-bench-press",
+    "name": "Bankdrücken (Langhantel)",
+    "thumb": "/exercises/images/barbell-bench-press/thumb.webp",
+    "start": "/exercises/images/barbell-bench-press/start.webp",
+    "end": "/exercises/images/barbell-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Bench Press - Medium Grip"
+  },
+  "decline-push-up": {
+    "slug": "decline-push-up",
+    "name": "Liegestütz mit erhöhten Füßen",
+    "thumb": "/exercises/images/decline-push-up/thumb.webp",
+    "start": "/exercises/images/decline-push-up/start.webp",
+    "end": "/exercises/images/decline-push-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Decline Push-Up"
+  },
+  "plyometric-push-up": {
+    "slug": "plyometric-push-up",
+    "name": "Plyometrischer Liegestütz",
+    "thumb": "/exercises/images/plyometric-push-up/thumb.webp",
+    "start": "/exercises/images/plyometric-push-up/start.webp",
+    "end": "/exercises/images/plyometric-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pike-push-up": {
+    "slug": "pike-push-up",
+    "name": "Pike-Liegestütz",
+    "thumb": "/exercises/images/pike-push-up/thumb.webp",
+    "start": "/exercises/images/pike-push-up/start.webp",
+    "end": "/exercises/images/pike-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "incline-push-up": {
+    "slug": "incline-push-up",
+    "name": "Erhöhter Liegestütz",
+    "thumb": "/exercises/images/incline-push-up/thumb.webp",
+    "start": "/exercises/images/incline-push-up/start.webp",
+    "end": "/exercises/images/incline-push-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Incline Push-Up"
+  },
+  "assisted-dip-machine": {
+    "slug": "assisted-dip-machine",
+    "name": "Unterstützte Dips (Maschine)",
+    "thumb": "/exercises/images/assisted-dip-machine/thumb.webp",
+    "start": "/exercises/images/assisted-dip-machine/start.webp",
+    "end": "/exercises/images/assisted-dip-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "weighted-dip-chest": {
+    "slug": "weighted-dip-chest",
+    "name": "Dips mit Zusatzgewicht",
+    "thumb": "/exercises/images/weighted-dip-chest/thumb.webp",
+    "start": "/exercises/images/weighted-dip-chest/start.webp",
+    "end": "/exercises/images/weighted-dip-chest/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dips-chest": {
+    "slug": "dips-chest",
+    "name": "Dips (Brustfokus)",
+    "thumb": "/exercises/images/dips-chest/thumb.webp",
+    "start": "/exercises/images/dips-chest/start.webp",
+    "end": "/exercises/images/dips-chest/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "wide-push-up": {
+    "slug": "wide-push-up",
+    "name": "Weiter Liegestütz",
+    "thumb": "/exercises/images/wide-push-up/thumb.webp",
+    "start": "/exercises/images/wide-push-up/start.webp",
+    "end": "/exercises/images/wide-push-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Push-Up Wide"
+  },
+  "landmine-press": {
+    "slug": "landmine-press",
+    "name": "Landmine Press (stehend)",
+    "thumb": "/exercises/images/landmine-press/thumb.webp",
+    "start": "/exercises/images/landmine-press/start.webp",
+    "end": "/exercises/images/landmine-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "landmine-chest-press": {
+    "slug": "landmine-chest-press",
+    "name": "Landmine-Brustdrücken",
+    "thumb": "/exercises/images/landmine-chest-press/thumb.webp",
+    "start": "/exercises/images/landmine-chest-press/start.webp",
+    "end": "/exercises/images/landmine-chest-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "smith-machine-bench-press": {
+    "slug": "smith-machine-bench-press",
+    "name": "Bankdrücken an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-bench-press/thumb.webp",
+    "start": "/exercises/images/smith-machine-bench-press/start.webp",
+    "end": "/exercises/images/smith-machine-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Bench Press"
+  },
+  "smith-machine-incline-press": {
+    "slug": "smith-machine-incline-press",
+    "name": "Schrägbankdrücken an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-incline-press/thumb.webp",
+    "start": "/exercises/images/smith-machine-incline-press/start.webp",
+    "end": "/exercises/images/smith-machine-incline-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Incline Bench Press"
+  },
+  "resistance-band-chest-press": {
+    "slug": "resistance-band-chest-press",
+    "name": "Brustdrücken mit Widerstandsband",
+    "thumb": "/exercises/images/resistance-band-chest-press/thumb.webp",
+    "start": "/exercises/images/resistance-band-chest-press/start.webp",
+    "end": "/exercises/images/resistance-band-chest-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "floor-press": {
+    "slug": "floor-press",
+    "name": "Floor Press (Langhantel)",
+    "thumb": "/exercises/images/floor-press/thumb.webp",
+    "start": "/exercises/images/floor-press/start.webp",
+    "end": "/exercises/images/floor-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Floor Press"
+  },
+  "single-arm-cable-press": {
+    "slug": "single-arm-cable-press",
+    "name": "Einarmiges Kabeldrücken",
+    "thumb": "/exercises/images/single-arm-cable-press/thumb.webp",
+    "start": "/exercises/images/single-arm-cable-press/start.webp",
+    "end": "/exercises/images/single-arm-cable-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-pullover": {
+    "slug": "dumbbell-pullover",
+    "name": "Kurzhantel-Pullover",
+    "thumb": "/exercises/images/dumbbell-pullover/thumb.webp",
+    "start": "/exercises/images/dumbbell-pullover/start.webp",
+    "end": "/exercises/images/dumbbell-pullover/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hex-press-dumbbell": {
+    "slug": "hex-press-dumbbell",
+    "name": "Hex Press (Kurzhanteln)",
+    "thumb": "/exercises/images/hex-press-dumbbell/thumb.webp",
+    "start": "/exercises/images/hex-press-dumbbell/start.webp",
+    "end": "/exercises/images/hex-press-dumbbell/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "guillotine-press": {
+    "slug": "guillotine-press",
+    "name": "Guillotine Press",
+    "thumb": "/exercises/images/guillotine-press/thumb.webp",
+    "start": "/exercises/images/guillotine-press/start.webp",
+    "end": "/exercises/images/guillotine-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pec-deck-fly": {
+    "slug": "pec-deck-fly",
+    "name": "Butterfly Reverse-Griff (Maschine, gestreckt)",
+    "thumb": "/exercises/images/pec-deck-fly/thumb.webp",
+    "start": "/exercises/images/pec-deck-fly/start.webp",
+    "end": "/exercises/images/pec-deck-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "resistance-band-push-up": {
+    "slug": "resistance-band-push-up",
+    "name": "Liegestütz mit Widerstandsband",
+    "thumb": "/exercises/images/resistance-band-push-up/thumb.webp",
+    "start": "/exercises/images/resistance-band-push-up/start.webp",
+    "end": "/exercises/images/resistance-band-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-hammer-curl": {
+    "slug": "band-hammer-curl",
+    "name": "Hammercurl mit Widerstandsband",
+    "thumb": "/exercises/images/band-hammer-curl/thumb.webp",
+    "start": "/exercises/images/band-hammer-curl/start.webp",
+    "end": "/exercises/images/band-hammer-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "svend-press": {
+    "slug": "svend-press",
+    "name": "Svend Press",
+    "thumb": "/exercises/images/svend-press/thumb.webp",
+    "start": "/exercises/images/svend-press/start.webp",
+    "end": "/exercises/images/svend-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Svend Press"
+  },
+  "barbell-21s": {
+    "slug": "barbell-21s",
+    "name": "21er Curls mit Langhantel",
+    "thumb": "/exercises/images/barbell-21s/thumb.webp",
+    "start": "/exercises/images/barbell-21s/start.webp",
+    "end": "/exercises/images/barbell-21s/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-preacher-curl": {
+    "slug": "dumbbell-preacher-curl",
+    "name": "Scott-Curl mit Kurzhantel einarmig",
+    "thumb": "/exercises/images/dumbbell-preacher-curl/thumb.webp",
+    "start": "/exercises/images/dumbbell-preacher-curl/start.webp",
+    "end": "/exercises/images/dumbbell-preacher-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "wide-grip-bench-press": {
+    "slug": "wide-grip-bench-press",
+    "name": "Bankdrücken (weiter Griff)",
+    "thumb": "/exercises/images/wide-grip-bench-press/thumb.webp",
+    "start": "/exercises/images/wide-grip-bench-press/start.webp",
+    "end": "/exercises/images/wide-grip-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Wide-Grip Barbell Bench Press"
+  },
+  "high-cable-curl": {
+    "slug": "high-cable-curl",
+    "name": "Bizepscurl am oberen Kabelzug",
+    "thumb": "/exercises/images/high-cable-curl/thumb.webp",
+    "start": "/exercises/images/high-cable-curl/start.webp",
+    "end": "/exercises/images/high-cable-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "waiter-curl": {
+    "slug": "waiter-curl",
+    "name": "Waiter Curl",
+    "thumb": "/exercises/images/waiter-curl/thumb.webp",
+    "start": "/exercises/images/waiter-curl/start.webp",
+    "end": "/exercises/images/waiter-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-curl": {
+    "slug": "kettlebell-curl",
+    "name": "Bizepscurl mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-curl/thumb.webp",
+    "start": "/exercises/images/kettlebell-curl/start.webp",
+    "end": "/exercises/images/kettlebell-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-preacher-curl": {
+    "slug": "cable-preacher-curl",
+    "name": "Scott-Curl am Kabelzug",
+    "thumb": "/exercises/images/cable-preacher-curl/thumb.webp",
+    "start": "/exercises/images/cable-preacher-curl/start.webp",
+    "end": "/exercises/images/cable-preacher-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Preacher Curl"
+  },
+  "lying-cable-curl": {
+    "slug": "lying-cable-curl",
+    "name": "Bizepscurl am Kabelzug liegend",
+    "thumb": "/exercises/images/lying-cable-curl/thumb.webp",
+    "start": "/exercises/images/lying-cable-curl/start.webp",
+    "end": "/exercises/images/lying-cable-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Lying Cable Curl"
+  },
+  "trx-bicep-curl": {
+    "slug": "trx-bicep-curl",
+    "name": "Bizepscurl am Schlingentrainer",
+    "thumb": "/exercises/images/trx-bicep-curl/thumb.webp",
+    "start": "/exercises/images/trx-bicep-curl/start.webp",
+    "end": "/exercises/images/trx-bicep-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cheat-curl": {
+    "slug": "cheat-curl",
+    "name": "Cheat Curl mit Langhantel",
+    "thumb": "/exercises/images/cheat-curl/thumb.webp",
+    "start": "/exercises/images/cheat-curl/start.webp",
+    "end": "/exercises/images/cheat-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-cable-curl": {
+    "slug": "single-arm-cable-curl",
+    "name": "Einarmiger Bizepscurl am Kabelzug",
+    "thumb": "/exercises/images/single-arm-cable-curl/thumb.webp",
+    "start": "/exercises/images/single-arm-cable-curl/start.webp",
+    "end": "/exercises/images/single-arm-cable-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plate-curl": {
+    "slug": "plate-curl",
+    "name": "Curl mit Hantelscheibe",
+    "thumb": "/exercises/images/plate-curl/thumb.webp",
+    "start": "/exercises/images/plate-curl/start.webp",
+    "end": "/exercises/images/plate-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-overhead-tricep-extension": {
+    "slug": "band-overhead-tricep-extension",
+    "name": "Trizepsstrecken über Kopf mit Band",
+    "thumb": "/exercises/images/band-overhead-tricep-extension/thumb.webp",
+    "start": "/exercises/images/band-overhead-tricep-extension/start.webp",
+    "end": "/exercises/images/band-overhead-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-cross-body-tricep-extension": {
+    "slug": "cable-cross-body-tricep-extension",
+    "name": "Trizepsstrecken über Kreuz am Kabelzug",
+    "thumb": "/exercises/images/cable-cross-body-tricep-extension/thumb.webp",
+    "start": "/exercises/images/cable-cross-body-tricep-extension/start.webp",
+    "end": "/exercises/images/cable-cross-body-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wide-grip-barbell-curl": {
+    "slug": "wide-grip-barbell-curl",
+    "name": "Langhantelcurl mit weitem Griff",
+    "thumb": "/exercises/images/wide-grip-barbell-curl/thumb.webp",
+    "start": "/exercises/images/wide-grip-barbell-curl/start.webp",
+    "end": "/exercises/images/wide-grip-barbell-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "floor-press-dumbbell": {
+    "slug": "floor-press-dumbbell",
+    "name": "Floor Press (Kurzhanteln)",
+    "thumb": "/exercises/images/floor-press-dumbbell/thumb.webp",
+    "start": "/exercises/images/floor-press-dumbbell/start.webp",
+    "end": "/exercises/images/floor-press-dumbbell/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dumbbell Floor Press"
+  },
+  "reverse-grip-tricep-pushdown": {
+    "slug": "reverse-grip-tricep-pushdown",
+    "name": "Trizepsdrücken im Untergriff",
+    "thumb": "/exercises/images/reverse-grip-tricep-pushdown/thumb.webp",
+    "start": "/exercises/images/reverse-grip-tricep-pushdown/start.webp",
+    "end": "/exercises/images/reverse-grip-tricep-pushdown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ez-bar-overhead-tricep-extension": {
+    "slug": "ez-bar-overhead-tricep-extension",
+    "name": "Trizepsstrecken über Kopf mit SZ-Stange",
+    "thumb": "/exercises/images/ez-bar-overhead-tricep-extension/thumb.webp",
+    "start": "/exercises/images/ez-bar-overhead-tricep-extension/start.webp",
+    "end": "/exercises/images/ez-bar-overhead-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-alternating-dumbbell-curl": {
+    "slug": "seated-alternating-dumbbell-curl",
+    "name": "Wechselseitiger Kurzhantelcurl sitzend",
+    "thumb": "/exercises/images/seated-alternating-dumbbell-curl/thumb.webp",
+    "start": "/exercises/images/seated-alternating-dumbbell-curl/start.webp",
+    "end": "/exercises/images/seated-alternating-dumbbell-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Seated Dumbbell Curl"
+  },
+  "trx-tricep-extension": {
+    "slug": "trx-tricep-extension",
+    "name": "Trizepsstrecken am Schlingentrainer",
+    "thumb": "/exercises/images/trx-tricep-extension/thumb.webp",
+    "start": "/exercises/images/trx-tricep-extension/start.webp",
+    "end": "/exercises/images/trx-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bench-dip-feet-elevated": {
+    "slug": "bench-dip-feet-elevated",
+    "name": "Bankdips mit erhöhten Füßen",
+    "thumb": "/exercises/images/bench-dip-feet-elevated/thumb.webp",
+    "start": "/exercises/images/bench-dip-feet-elevated/start.webp",
+    "end": "/exercises/images/bench-dip-feet-elevated/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tiger-bend-push-up": {
+    "slug": "tiger-bend-push-up",
+    "name": "Tiger-Bend-Liegestütz",
+    "thumb": "/exercises/images/tiger-bend-push-up/thumb.webp",
+    "start": "/exercises/images/tiger-bend-push-up/start.webp",
+    "end": "/exercises/images/tiger-bend-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-overhead-tricep-extension": {
+    "slug": "kettlebell-overhead-tricep-extension",
+    "name": "Trizepsstrecken über Kopf mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-overhead-tricep-extension/thumb.webp",
+    "start": "/exercises/images/kettlebell-overhead-tricep-extension/start.webp",
+    "end": "/exercises/images/kettlebell-overhead-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "rolling-dumbbell-tricep-extension": {
+    "slug": "rolling-dumbbell-tricep-extension",
+    "name": "Rollendes Kurzhantel-Trizepsstrecken",
+    "thumb": "/exercises/images/rolling-dumbbell-tricep-extension/thumb.webp",
+    "start": "/exercises/images/rolling-dumbbell-tricep-extension/start.webp",
+    "end": "/exercises/images/rolling-dumbbell-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-overhead-dumbbell-extension": {
+    "slug": "single-arm-overhead-dumbbell-extension",
+    "name": "Einarmiges Trizepsstrecken über Kopf",
+    "thumb": "/exercises/images/single-arm-overhead-dumbbell-extension/thumb.webp",
+    "start": "/exercises/images/single-arm-overhead-dumbbell-extension/start.webp",
+    "end": "/exercises/images/single-arm-overhead-dumbbell-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lying-cable-tricep-extension": {
+    "slug": "lying-cable-tricep-extension",
+    "name": "Liegendes Trizepsstrecken am Kabelzug",
+    "thumb": "/exercises/images/lying-cable-tricep-extension/thumb.webp",
+    "start": "/exercises/images/lying-cable-tricep-extension/start.webp",
+    "end": "/exercises/images/lying-cable-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pallof-iso-hold": {
+    "slug": "pallof-iso-hold",
+    "name": "Pallof-Halten isometrisch",
+    "thumb": "/exercises/images/pallof-iso-hold/thumb.webp",
+    "start": "/exercises/images/pallof-iso-hold/start.webp",
+    "end": "/exercises/images/pallof-iso-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "half-kneeling-pallof-press": {
+    "slug": "half-kneeling-pallof-press",
+    "name": "Pallof Press im Halbkniestand",
+    "thumb": "/exercises/images/half-kneeling-pallof-press/thumb.webp",
+    "start": "/exercises/images/half-kneeling-pallof-press/start.webp",
+    "end": "/exercises/images/half-kneeling-pallof-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "close-grip-dumbbell-press": {
+    "slug": "close-grip-dumbbell-press",
+    "name": "Enges Kurzhanteldrücken",
+    "thumb": "/exercises/images/close-grip-dumbbell-press/thumb.webp",
+    "start": "/exercises/images/close-grip-dumbbell-press/start.webp",
+    "end": "/exercises/images/close-grip-dumbbell-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Close-Grip Dumbbell Press"
+  },
+  "band-pallof-press": {
+    "slug": "band-pallof-press",
+    "name": "Pallof Press mit Widerstandsband",
+    "thumb": "/exercises/images/band-pallof-press/thumb.webp",
+    "start": "/exercises/images/band-pallof-press/start.webp",
+    "end": "/exercises/images/band-pallof-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "landmine-rotation": {
+    "slug": "landmine-rotation",
+    "name": "Landmine-Rotation",
+    "thumb": "/exercises/images/landmine-rotation/thumb.webp",
+    "start": "/exercises/images/landmine-rotation/start.webp",
+    "end": "/exercises/images/landmine-rotation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-plank": {
+    "slug": "single-arm-plank",
+    "name": "Einarmiger Unterarmstütz",
+    "thumb": "/exercises/images/single-arm-plank/thumb.webp",
+    "start": "/exercises/images/single-arm-plank/start.webp",
+    "end": "/exercises/images/single-arm-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "side-plank-hip-dip": {
+    "slug": "side-plank-hip-dip",
+    "name": "Seitstütz mit Hüftsenken",
+    "thumb": "/exercises/images/side-plank-hip-dip/thumb.webp",
+    "start": "/exercises/images/side-plank-hip-dip/start.webp",
+    "end": "/exercises/images/side-plank-hip-dip/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "side-plank-reach-through": {
+    "slug": "side-plank-reach-through",
+    "name": "Seitstütz mit Durchgreifen",
+    "thumb": "/exercises/images/side-plank-reach-through/thumb.webp",
+    "start": "/exercises/images/side-plank-reach-through/start.webp",
+    "end": "/exercises/images/side-plank-reach-through/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "stir-the-pot": {
+    "slug": "stir-the-pot",
+    "name": "Stir the Pot auf dem Gymnastikball",
+    "thumb": "/exercises/images/stir-the-pot/thumb.webp",
+    "start": "/exercises/images/stir-the-pot/start.webp",
+    "end": "/exercises/images/stir-the-pot/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "body-saw": {
+    "slug": "body-saw",
+    "name": "Body Saw",
+    "thumb": "/exercises/images/body-saw/thumb.webp",
+    "start": "/exercises/images/body-saw/start.webp",
+    "end": "/exercises/images/body-saw/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "smith-machine-close-grip-bench-press": {
+    "slug": "smith-machine-close-grip-bench-press",
+    "name": "Enges Bankdrücken an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-close-grip-bench-press/thumb.webp",
+    "start": "/exercises/images/smith-machine-close-grip-bench-press/start.webp",
+    "end": "/exercises/images/smith-machine-close-grip-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Close-Grip Bench Press"
+  },
+  "board-press": {
+    "slug": "board-press",
+    "name": "Board Press",
+    "thumb": "/exercises/images/board-press/thumb.webp",
+    "start": "/exercises/images/board-press/start.webp",
+    "end": "/exercises/images/board-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Board Press"
+  },
+  "stability-ball-rollout": {
+    "slug": "stability-ball-rollout",
+    "name": "Rollout auf dem Gymnastikball",
+    "thumb": "/exercises/images/stability-ball-rollout/thumb.webp",
+    "start": "/exercises/images/stability-ball-rollout/start.webp",
+    "end": "/exercises/images/stability-ball-rollout/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "long-lever-plank": {
+    "slug": "long-lever-plank",
+    "name": "Unterarmstütz mit langem Hebel",
+    "thumb": "/exercises/images/long-lever-plank/thumb.webp",
+    "start": "/exercises/images/long-lever-plank/start.webp",
+    "end": "/exercises/images/long-lever-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hardstyle-plank": {
+    "slug": "hardstyle-plank",
+    "name": "Hardstyle Plank",
+    "thumb": "/exercises/images/hardstyle-plank/thumb.webp",
+    "start": "/exercises/images/hardstyle-plank/start.webp",
+    "end": "/exercises/images/hardstyle-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "weighted-dead-bug": {
+    "slug": "weighted-dead-bug",
+    "name": "Dead Bug mit Zusatzgewicht",
+    "thumb": "/exercises/images/weighted-dead-bug/thumb.webp",
+    "start": "/exercises/images/weighted-dead-bug/start.webp",
+    "end": "/exercises/images/weighted-dead-bug/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hollow-body-rock": {
+    "slug": "hollow-body-rock",
+    "name": "Hollow Body Rock",
+    "thumb": "/exercises/images/hollow-body-rock/thumb.webp",
+    "start": "/exercises/images/hollow-body-rock/start.webp",
+    "end": "/exercises/images/hollow-body-rock/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dragon-flag": {
+    "slug": "dragon-flag",
+    "name": "Dragon Flag",
+    "thumb": "/exercises/images/dragon-flag/thumb.webp",
+    "start": "/exercises/images/dragon-flag/start.webp",
+    "end": "/exercises/images/dragon-flag/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "toes-to-bar": {
+    "slug": "toes-to-bar",
+    "name": "Toes to Bar",
+    "thumb": "/exercises/images/toes-to-bar/thumb.webp",
+    "start": "/exercises/images/toes-to-bar/start.webp",
+    "end": "/exercises/images/toes-to-bar/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "windshield-wipers": {
+    "slug": "windshield-wipers",
+    "name": "Scheibenwischer",
+    "thumb": "/exercises/images/windshield-wipers/thumb.webp",
+    "start": "/exercises/images/windshield-wipers/start.webp",
+    "end": "/exercises/images/windshield-wipers/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "scissor-kicks": {
+    "slug": "scissor-kicks",
+    "name": "Scherenbewegung der Beine",
+    "thumb": "/exercises/images/scissor-kicks/thumb.webp",
+    "start": "/exercises/images/scissor-kicks/start.webp",
+    "end": "/exercises/images/scissor-kicks/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "heel-touches": {
+    "slug": "heel-touches",
+    "name": "Fersentippen liegend",
+    "thumb": "/exercises/images/heel-touches/thumb.webp",
+    "start": "/exercises/images/heel-touches/start.webp",
+    "end": "/exercises/images/heel-touches/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hanging-oblique-knee-raise": {
+    "slug": "hanging-oblique-knee-raise",
+    "name": "Schräges Knieheben hängend",
+    "thumb": "/exercises/images/hanging-oblique-knee-raise/thumb.webp",
+    "start": "/exercises/images/hanging-oblique-knee-raise/start.webp",
+    "end": "/exercises/images/hanging-oblique-knee-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-fallout": {
+    "slug": "trx-fallout",
+    "name": "TRX Fallout",
+    "thumb": "/exercises/images/trx-fallout/thumb.webp",
+    "start": "/exercises/images/trx-fallout/start.webp",
+    "end": "/exercises/images/trx-fallout/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "captains-chair-knee-raise": {
+    "slug": "captains-chair-knee-raise",
+    "name": "Knieheben am Dipständer",
+    "thumb": "/exercises/images/captains-chair-knee-raise/thumb.webp",
+    "start": "/exercises/images/captains-chair-knee-raise/start.webp",
+    "end": "/exercises/images/captains-chair-knee-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "flutter-kicks": {
+    "slug": "flutter-kicks",
+    "name": "Flutter Kicks",
+    "thumb": "/exercises/images/flutter-kicks/thumb.webp",
+    "start": "/exercises/images/flutter-kicks/start.webp",
+    "end": "/exercises/images/flutter-kicks/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Flutter Kicks"
+  },
+  "bear-plank-hold": {
+    "slug": "bear-plank-hold",
+    "name": "Bärenstand",
+    "thumb": "/exercises/images/bear-plank-hold/thumb.webp",
+    "start": "/exercises/images/bear-plank-hold/start.webp",
+    "end": "/exercises/images/bear-plank-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-knee-tuck": {
+    "slug": "trx-knee-tuck",
+    "name": "TRX Knieanziehen",
+    "thumb": "/exercises/images/trx-knee-tuck/thumb.webp",
+    "start": "/exercises/images/trx-knee-tuck/start.webp",
+    "end": "/exercises/images/trx-knee-tuck/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "low-to-high-cable-chop": {
+    "slug": "low-to-high-cable-chop",
+    "name": "Holzhacker von unten nach oben",
+    "thumb": "/exercises/images/low-to-high-cable-chop/thumb.webp",
+    "start": "/exercises/images/low-to-high-cable-chop/start.webp",
+    "end": "/exercises/images/low-to-high-cable-chop/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-side-bend": {
+    "slug": "dumbbell-side-bend",
+    "name": "Seitbeuge mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-side-bend/thumb.webp",
+    "start": "/exercises/images/dumbbell-side-bend/start.webp",
+    "end": "/exercises/images/dumbbell-side-bend/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dumbbell Side Bend"
+  },
+  "stability-ball-crunch": {
+    "slug": "stability-ball-crunch",
+    "name": "Crunch auf dem Gymnastikball",
+    "thumb": "/exercises/images/stability-ball-crunch/thumb.webp",
+    "start": "/exercises/images/stability-ball-crunch/start.webp",
+    "end": "/exercises/images/stability-ball-crunch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "medicine-ball-slam": {
+    "slug": "medicine-ball-slam",
+    "name": "Medizinball-Slam",
+    "thumb": "/exercises/images/medicine-ball-slam/thumb.webp",
+    "start": "/exercises/images/medicine-ball-slam/start.webp",
+    "end": "/exercises/images/medicine-ball-slam/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tabata-intervals": {
+    "slug": "tabata-intervals",
+    "name": "Tabata-Intervalle",
+    "thumb": "/exercises/images/tabata-intervals/thumb.webp",
+    "start": "/exercises/images/tabata-intervals/start.webp",
+    "end": "/exercises/images/tabata-intervals/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "low-impact-hiit": {
+    "slug": "low-impact-hiit",
+    "name": "Low-Impact-Intervalltraining",
+    "thumb": "/exercises/images/low-impact-hiit/thumb.webp",
+    "start": "/exercises/images/low-impact-hiit/start.webp",
+    "end": "/exercises/images/low-impact-hiit/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hiit-bodyweight-circuit": {
+    "slug": "hiit-bodyweight-circuit",
+    "name": "Bodyweight-HIIT-Zirkel",
+    "thumb": "/exercises/images/hiit-bodyweight-circuit/thumb.webp",
+    "start": "/exercises/images/hiit-bodyweight-circuit/start.webp",
+    "end": "/exercises/images/hiit-bodyweight-circuit/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "jackknife-sit-up": {
+    "slug": "jackknife-sit-up",
+    "name": "Klappmesser",
+    "thumb": "/exercises/images/jackknife-sit-up/thumb.webp",
+    "start": "/exercises/images/jackknife-sit-up/start.webp",
+    "end": "/exercises/images/jackknife-sit-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Jackknife Sit-Up"
+  },
+  "hill-sprints": {
+    "slug": "hill-sprints",
+    "name": "Bergsprints",
+    "thumb": "/exercises/images/hill-sprints/thumb.webp",
+    "start": "/exercises/images/hill-sprints/start.webp",
+    "end": "/exercises/images/hill-sprints/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ab-crunch-machine": {
+    "slug": "ab-crunch-machine",
+    "name": "Bauchmaschine",
+    "thumb": "/exercises/images/ab-crunch-machine/thumb.webp",
+    "start": "/exercises/images/ab-crunch-machine/start.webp",
+    "end": "/exercises/images/ab-crunch-machine/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Ab Crunch Machine"
+  },
+  "fartlek-run": {
+    "slug": "fartlek-run",
+    "name": "Fahrtspiel",
+    "thumb": "/exercises/images/fartlek-run/thumb.webp",
+    "start": "/exercises/images/fartlek-run/start.webp",
+    "end": "/exercises/images/fartlek-run/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tempo-run": {
+    "slug": "tempo-run",
+    "name": "Tempodauerlauf",
+    "thumb": "/exercises/images/tempo-run/thumb.webp",
+    "start": "/exercises/images/tempo-run/start.webp",
+    "end": "/exercises/images/tempo-run/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "power-walking": {
+    "slug": "power-walking",
+    "name": "Power Walking",
+    "thumb": "/exercises/images/power-walking/thumb.webp",
+    "start": "/exercises/images/power-walking/start.webp",
+    "end": "/exercises/images/power-walking/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "aqua-jogging": {
+    "slug": "aqua-jogging",
+    "name": "Aquajogging",
+    "thumb": "/exercises/images/aqua-jogging/thumb.webp",
+    "start": "/exercises/images/aqua-jogging/start.webp",
+    "end": "/exercises/images/aqua-jogging/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "arm-ergometer": {
+    "slug": "arm-ergometer",
+    "name": "Armkurbelergometer",
+    "thumb": "/exercises/images/arm-ergometer/thumb.webp",
+    "start": "/exercises/images/arm-ergometer/start.webp",
+    "end": "/exercises/images/arm-ergometer/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trail-running": {
+    "slug": "trail-running",
+    "name": "Traillauf",
+    "thumb": "/exercises/images/trail-running/thumb.webp",
+    "start": "/exercises/images/trail-running/start.webp",
+    "end": "/exercises/images/trail-running/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "water-aerobics": {
+    "slug": "water-aerobics",
+    "name": "Aquafitness",
+    "thumb": "/exercises/images/water-aerobics/thumb.webp",
+    "start": "/exercises/images/water-aerobics/start.webp",
+    "end": "/exercises/images/water-aerobics/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "swimming-breaststroke": {
+    "slug": "swimming-breaststroke",
+    "name": "Brustschwimmen",
+    "thumb": "/exercises/images/swimming-breaststroke/thumb.webp",
+    "start": "/exercises/images/swimming-breaststroke/start.webp",
+    "end": "/exercises/images/swimming-breaststroke/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "swimming-backstroke": {
+    "slug": "swimming-backstroke",
+    "name": "Rückenschwimmen",
+    "thumb": "/exercises/images/swimming-backstroke/thumb.webp",
+    "start": "/exercises/images/swimming-backstroke/start.webp",
+    "end": "/exercises/images/swimming-backstroke/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "swimming-butterfly": {
+    "slug": "swimming-butterfly",
+    "name": "Delfinschwimmen",
+    "thumb": "/exercises/images/swimming-butterfly/thumb.webp",
+    "start": "/exercises/images/swimming-butterfly/start.webp",
+    "end": "/exercises/images/swimming-butterfly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "inline-skating": {
+    "slug": "inline-skating",
+    "name": "Inlineskaten",
+    "thumb": "/exercises/images/inline-skating/thumb.webp",
+    "start": "/exercises/images/inline-skating/start.webp",
+    "end": "/exercises/images/inline-skating/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "mountain-biking": {
+    "slug": "mountain-biking",
+    "name": "Mountainbiken",
+    "thumb": "/exercises/images/mountain-biking/thumb.webp",
+    "start": "/exercises/images/mountain-biking/start.webp",
+    "end": "/exercises/images/mountain-biking/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cross-country-skiing": {
+    "slug": "cross-country-skiing",
+    "name": "Skilanglauf",
+    "thumb": "/exercises/images/cross-country-skiing/thumb.webp",
+    "start": "/exercises/images/cross-country-skiing/start.webp",
+    "end": "/exercises/images/cross-country-skiing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "vertical-climber": {
+    "slug": "vertical-climber",
+    "name": "Vertikal-Kletterer",
+    "thumb": "/exercises/images/vertical-climber/thumb.webp",
+    "start": "/exercises/images/vertical-climber/start.webp",
+    "end": "/exercises/images/vertical-climber/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "a-skips": {
+    "slug": "a-skips",
+    "name": "Skippings",
+    "thumb": "/exercises/images/a-skips/thumb.webp",
+    "start": "/exercises/images/a-skips/start.webp",
+    "end": "/exercises/images/a-skips/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "butt-kicks": {
+    "slug": "butt-kicks",
+    "name": "Anfersen",
+    "thumb": "/exercises/images/butt-kicks/thumb.webp",
+    "start": "/exercises/images/butt-kicks/start.webp",
+    "end": "/exercises/images/butt-kicks/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "low-impact-march": {
+    "slug": "low-impact-march",
+    "name": "Marschieren auf der Stelle",
+    "thumb": "/exercises/images/low-impact-march/thumb.webp",
+    "start": "/exercises/images/low-impact-march/start.webp",
+    "end": "/exercises/images/low-impact-march/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lateral-shuffle": {
+    "slug": "lateral-shuffle",
+    "name": "Seitliches Shuffle",
+    "thumb": "/exercises/images/lateral-shuffle/thumb.webp",
+    "start": "/exercises/images/lateral-shuffle/start.webp",
+    "end": "/exercises/images/lateral-shuffle/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "skater-jumps": {
+    "slug": "skater-jumps",
+    "name": "Eisschnellläufer-Sprünge",
+    "thumb": "/exercises/images/skater-jumps/thumb.webp",
+    "start": "/exercises/images/skater-jumps/start.webp",
+    "end": "/exercises/images/skater-jumps/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tuck-jumps": {
+    "slug": "tuck-jumps",
+    "name": "Hocksprünge",
+    "thumb": "/exercises/images/tuck-jumps/thumb.webp",
+    "start": "/exercises/images/tuck-jumps/start.webp",
+    "end": "/exercises/images/tuck-jumps/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plank-jacks": {
+    "slug": "plank-jacks",
+    "name": "Plank Jacks",
+    "thumb": "/exercises/images/plank-jacks/thumb.webp",
+    "start": "/exercises/images/plank-jacks/start.webp",
+    "end": "/exercises/images/plank-jacks/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "shadow-boxing": {
+    "slug": "shadow-boxing",
+    "name": "Schattenboxen",
+    "thumb": "/exercises/images/shadow-boxing/thumb.webp",
+    "start": "/exercises/images/shadow-boxing/start.webp",
+    "end": "/exercises/images/shadow-boxing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bear-crawl": {
+    "slug": "bear-crawl",
+    "name": "Bärengang",
+    "thumb": "/exercises/images/bear-crawl/thumb.webp",
+    "start": "/exercises/images/bear-crawl/start.webp",
+    "end": "/exercises/images/bear-crawl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "heavy-bag-boxing": {
+    "slug": "heavy-bag-boxing",
+    "name": "Sandsacktraining",
+    "thumb": "/exercises/images/heavy-bag-boxing/thumb.webp",
+    "start": "/exercises/images/heavy-bag-boxing/start.webp",
+    "end": "/exercises/images/heavy-bag-boxing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cat-cow": {
+    "slug": "cat-cow",
+    "name": "Katze-Kuh",
+    "thumb": "/exercises/images/cat-cow/thumb.webp",
+    "start": "/exercises/images/cat-cow/start.webp",
+    "end": "/exercises/images/cat-cow/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "quadruped-thoracic-rotation": {
+    "slug": "quadruped-thoracic-rotation",
+    "name": "Brustwirbelsäulen-Rotation im Vierfüßlerstand",
+    "thumb": "/exercises/images/quadruped-thoracic-rotation/thumb.webp",
+    "start": "/exercises/images/quadruped-thoracic-rotation/start.webp",
+    "end": "/exercises/images/quadruped-thoracic-rotation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "sit-up": {
+    "slug": "sit-up",
+    "name": "Sit-up",
+    "thumb": "/exercises/images/sit-up/thumb.webp",
+    "start": "/exercises/images/sit-up/start.webp",
+    "end": "/exercises/images/sit-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "3/4 Sit-Up"
+  },
+  "open-book-stretch": {
+    "slug": "open-book-stretch",
+    "name": "Open Book",
+    "thumb": "/exercises/images/open-book-stretch/thumb.webp",
+    "start": "/exercises/images/open-book-stretch/start.webp",
+    "end": "/exercises/images/open-book-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hip-90-90-switch": {
+    "slug": "hip-90-90-switch",
+    "name": "90/90-Hüftwechsel",
+    "thumb": "/exercises/images/hip-90-90-switch/thumb.webp",
+    "start": "/exercises/images/hip-90-90-switch/start.webp",
+    "end": "/exercises/images/hip-90-90-switch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "recumbent-bike": {
+    "slug": "recumbent-bike",
+    "name": "Sitzergometer",
+    "thumb": "/exercises/images/recumbent-bike/thumb.webp",
+    "start": "/exercises/images/recumbent-bike/start.webp",
+    "end": "/exercises/images/recumbent-bike/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Recumbent Bike"
+  },
+  "leg-swings-front": {
+    "slug": "leg-swings-front",
+    "name": "Beinpendel vorwärts",
+    "thumb": "/exercises/images/leg-swings-front/thumb.webp",
+    "start": "/exercises/images/leg-swings-front/start.webp",
+    "end": "/exercises/images/leg-swings-front/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-swings-lateral": {
+    "slug": "leg-swings-lateral",
+    "name": "Beinpendel seitlich",
+    "thumb": "/exercises/images/leg-swings-lateral/thumb.webp",
+    "start": "/exercises/images/leg-swings-lateral/start.webp",
+    "end": "/exercises/images/leg-swings-lateral/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-shoulder-dislocates": {
+    "slug": "band-shoulder-dislocates",
+    "name": "Schulterdurchschwünge mit Band",
+    "thumb": "/exercises/images/band-shoulder-dislocates/thumb.webp",
+    "start": "/exercises/images/band-shoulder-dislocates/start.webp",
+    "end": "/exercises/images/band-shoulder-dislocates/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hip-circles": {
+    "slug": "hip-circles",
+    "name": "Hüftkreisen im Stand",
+    "thumb": "/exercises/images/hip-circles/thumb.webp",
+    "start": "/exercises/images/hip-circles/start.webp",
+    "end": "/exercises/images/hip-circles/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "worlds-greatest-stretch": {
+    "slug": "worlds-greatest-stretch",
+    "name": "World's Greatest Stretch",
+    "thumb": "/exercises/images/worlds-greatest-stretch/thumb.webp",
+    "start": "/exercises/images/worlds-greatest-stretch/start.webp",
+    "end": "/exercises/images/worlds-greatest-stretch/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "World's Greatest Stretch"
+  },
+  "deep-squat-hold": {
+    "slug": "deep-squat-hold",
+    "name": "Tiefe Hocke halten",
+    "thumb": "/exercises/images/deep-squat-hold/thumb.webp",
+    "start": "/exercises/images/deep-squat-hold/start.webp",
+    "end": "/exercises/images/deep-squat-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "couch-stretch": {
+    "slug": "couch-stretch",
+    "name": "Couch Stretch",
+    "thumb": "/exercises/images/couch-stretch/thumb.webp",
+    "start": "/exercises/images/couch-stretch/start.webp",
+    "end": "/exercises/images/couch-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "half-kneeling-hip-flexor-stretch": {
+    "slug": "half-kneeling-hip-flexor-stretch",
+    "name": "Hüftbeugerdehnung im Halbkniestand",
+    "thumb": "/exercises/images/half-kneeling-hip-flexor-stretch/thumb.webp",
+    "start": "/exercises/images/half-kneeling-hip-flexor-stretch/start.webp",
+    "end": "/exercises/images/half-kneeling-hip-flexor-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pigeon-stretch": {
+    "slug": "pigeon-stretch",
+    "name": "Taubenhaltung",
+    "thumb": "/exercises/images/pigeon-stretch/thumb.webp",
+    "start": "/exercises/images/pigeon-stretch/start.webp",
+    "end": "/exercises/images/pigeon-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "downward-dog-calf-pedal": {
+    "slug": "downward-dog-calf-pedal",
+    "name": "Herabschauender Hund mit Wadenpedal",
+    "thumb": "/exercises/images/downward-dog-calf-pedal/thumb.webp",
+    "start": "/exercises/images/downward-dog-calf-pedal/start.webp",
+    "end": "/exercises/images/downward-dog-calf-pedal/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ankle-wall-mobilization": {
+    "slug": "ankle-wall-mobilization",
+    "name": "Sprunggelenk-Mobilisation an der Wand",
+    "thumb": "/exercises/images/ankle-wall-mobilization/thumb.webp",
+    "start": "/exercises/images/ankle-wall-mobilization/start.webp",
+    "end": "/exercises/images/ankle-wall-mobilization/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "thread-the-needle": {
+    "slug": "thread-the-needle",
+    "name": "Nadelöhr",
+    "thumb": "/exercises/images/thread-the-needle/thumb.webp",
+    "start": "/exercises/images/thread-the-needle/start.webp",
+    "end": "/exercises/images/thread-the-needle/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cobra-stretch": {
+    "slug": "cobra-stretch",
+    "name": "Kobra",
+    "thumb": "/exercises/images/cobra-stretch/thumb.webp",
+    "start": "/exercises/images/cobra-stretch/start.webp",
+    "end": "/exercises/images/cobra-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "arm-circles": {
+    "slug": "arm-circles",
+    "name": "Armkreisen",
+    "thumb": "/exercises/images/arm-circles/thumb.webp",
+    "start": "/exercises/images/arm-circles/start.webp",
+    "end": "/exercises/images/arm-circles/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Arm Circles"
+  },
+  "doorway-pec-stretch": {
+    "slug": "doorway-pec-stretch",
+    "name": "Brustdehnung im Türrahmen",
+    "thumb": "/exercises/images/doorway-pec-stretch/thumb.webp",
+    "start": "/exercises/images/doorway-pec-stretch/start.webp",
+    "end": "/exercises/images/doorway-pec-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "sleeper-stretch": {
+    "slug": "sleeper-stretch",
+    "name": "Sleeper Stretch",
+    "thumb": "/exercises/images/sleeper-stretch/thumb.webp",
+    "start": "/exercises/images/sleeper-stretch/start.webp",
+    "end": "/exercises/images/sleeper-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wrist-mobility-circles": {
+    "slug": "wrist-mobility-circles",
+    "name": "Handgelenk-Mobilisation",
+    "thumb": "/exercises/images/wrist-mobility-circles/thumb.webp",
+    "start": "/exercises/images/wrist-mobility-circles/start.webp",
+    "end": "/exercises/images/wrist-mobility-circles/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "frog-stretch": {
+    "slug": "frog-stretch",
+    "name": "Froschdehnung",
+    "thumb": "/exercises/images/frog-stretch/thumb.webp",
+    "start": "/exercises/images/frog-stretch/start.webp",
+    "end": "/exercises/images/frog-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "butterfly-stretch": {
+    "slug": "butterfly-stretch",
+    "name": "Schmetterlingsdehnung",
+    "thumb": "/exercises/images/butterfly-stretch/thumb.webp",
+    "start": "/exercises/images/butterfly-stretch/start.webp",
+    "end": "/exercises/images/butterfly-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "jefferson-curl": {
+    "slug": "jefferson-curl",
+    "name": "Jefferson Curl",
+    "thumb": "/exercises/images/jefferson-curl/thumb.webp",
+    "start": "/exercises/images/jefferson-curl/start.webp",
+    "end": "/exercises/images/jefferson-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "foam-roll-thoracic": {
+    "slug": "foam-roll-thoracic",
+    "name": "Faszienrolle Brustwirbelsäule",
+    "thumb": "/exercises/images/foam-roll-thoracic/thumb.webp",
+    "start": "/exercises/images/foam-roll-thoracic/start.webp",
+    "end": "/exercises/images/foam-roll-thoracic/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "foam-roll-quads": {
+    "slug": "foam-roll-quads",
+    "name": "Faszienrolle Oberschenkel vorne",
+    "thumb": "/exercises/images/foam-roll-quads/thumb.webp",
+    "start": "/exercises/images/foam-roll-quads/start.webp",
+    "end": "/exercises/images/foam-roll-quads/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kneeling-lat-stretch": {
+    "slug": "kneeling-lat-stretch",
+    "name": "Latissimusdehnung kniend",
+    "thumb": "/exercises/images/kneeling-lat-stretch/thumb.webp",
+    "start": "/exercises/images/kneeling-lat-stretch/start.webp",
+    "end": "/exercises/images/kneeling-lat-stretch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "shoulder-cars": {
+    "slug": "shoulder-cars",
+    "name": "Kontrollierte Schulterkreise",
+    "thumb": "/exercises/images/shoulder-cars/thumb.webp",
+    "start": "/exercises/images/shoulder-cars/start.webp",
+    "end": "/exercises/images/shoulder-cars/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hip-cars": {
+    "slug": "hip-cars",
+    "name": "Kontrollierte Hüftkreise",
+    "thumb": "/exercises/images/hip-cars/thumb.webp",
+    "start": "/exercises/images/hip-cars/start.webp",
+    "end": "/exercises/images/hip-cars/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-forward-fold": {
+    "slug": "seated-forward-fold",
+    "name": "Sitzende Vorbeuge",
+    "thumb": "/exercises/images/seated-forward-fold/thumb.webp",
+    "start": "/exercises/images/seated-forward-fold/start.webp",
+    "end": "/exercises/images/seated-forward-fold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "inchworm": {
+    "slug": "inchworm",
+    "name": "Raupe",
+    "thumb": "/exercises/images/inchworm/thumb.webp",
+    "start": "/exercises/images/inchworm/start.webp",
+    "end": "/exercises/images/inchworm/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Inchworm"
+  },
+  "kettlebell-halo": {
+    "slug": "kettlebell-halo",
+    "name": "Kettlebell Halo",
+    "thumb": "/exercises/images/kettlebell-halo/thumb.webp",
+    "start": "/exercises/images/kettlebell-halo/start.webp",
+    "end": "/exercises/images/kettlebell-halo/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "childs-pose": {
+    "slug": "childs-pose",
+    "name": "Kindhaltung",
+    "thumb": "/exercises/images/childs-pose/thumb.webp",
+    "start": "/exercises/images/childs-pose/start.webp",
+    "end": "/exercises/images/childs-pose/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Child's Pose"
+  },
+  "kettlebell-front-squat": {
+    "slug": "kettlebell-front-squat",
+    "name": "Kettlebell-Frontkniebeuge",
+    "thumb": "/exercises/images/kettlebell-front-squat/thumb.webp",
+    "start": "/exercises/images/kettlebell-front-squat/start.webp",
+    "end": "/exercises/images/kettlebell-front-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-single-arm-swing": {
+    "slug": "kettlebell-single-arm-swing",
+    "name": "Einarmiger Kettlebell-Swing",
+    "thumb": "/exercises/images/kettlebell-single-arm-swing/thumb.webp",
+    "start": "/exercises/images/kettlebell-single-arm-swing/start.webp",
+    "end": "/exercises/images/kettlebell-single-arm-swing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-sumo-deadlift": {
+    "slug": "kettlebell-sumo-deadlift",
+    "name": "Kettlebell-Sumo-Kreuzheben",
+    "thumb": "/exercises/images/kettlebell-sumo-deadlift/thumb.webp",
+    "start": "/exercises/images/kettlebell-sumo-deadlift/start.webp",
+    "end": "/exercises/images/kettlebell-sumo-deadlift/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-high-pull": {
+    "slug": "kettlebell-high-pull",
+    "name": "Kettlebell High Pull",
+    "thumb": "/exercises/images/kettlebell-high-pull/thumb.webp",
+    "start": "/exercises/images/kettlebell-high-pull/start.webp",
+    "end": "/exercises/images/kettlebell-high-pull/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "kettlebell-floor-press": {
+    "slug": "kettlebell-floor-press",
+    "name": "Kettlebell Floor Press",
+    "thumb": "/exercises/images/kettlebell-floor-press/thumb.webp",
+    "start": "/exercises/images/kettlebell-floor-press/start.webp",
+    "end": "/exercises/images/kettlebell-floor-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-reverse-lunge": {
+    "slug": "kettlebell-reverse-lunge",
+    "name": "Ausfallschritt rückwärts mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-reverse-lunge/thumb.webp",
+    "start": "/exercises/images/kettlebell-reverse-lunge/start.webp",
+    "end": "/exercises/images/kettlebell-reverse-lunge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-gorilla-row": {
+    "slug": "kettlebell-gorilla-row",
+    "name": "Gorilla Row mit Kettlebells",
+    "thumb": "/exercises/images/kettlebell-gorilla-row/thumb.webp",
+    "start": "/exercises/images/kettlebell-gorilla-row/start.webp",
+    "end": "/exercises/images/kettlebell-gorilla-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-single-leg-deadlift": {
+    "slug": "kettlebell-single-leg-deadlift",
+    "name": "Einbeiniges Kreuzheben mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-single-leg-deadlift/thumb.webp",
+    "start": "/exercises/images/kettlebell-single-leg-deadlift/start.webp",
+    "end": "/exercises/images/kettlebell-single-leg-deadlift/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-squat": {
+    "slug": "trx-squat",
+    "name": "Kniebeuge am Schlingentrainer",
+    "thumb": "/exercises/images/trx-squat/thumb.webp",
+    "start": "/exercises/images/trx-squat/start.webp",
+    "end": "/exercises/images/trx-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-clean-and-press": {
+    "slug": "kettlebell-clean-and-press",
+    "name": "Kettlebell Clean and Press",
+    "thumb": "/exercises/images/kettlebell-clean-and-press/thumb.webp",
+    "start": "/exercises/images/kettlebell-clean-and-press/start.webp",
+    "end": "/exercises/images/kettlebell-clean-and-press/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "trx-single-leg-squat": {
+    "slug": "trx-single-leg-squat",
+    "name": "Einbeinige Kniebeuge am Schlingentrainer",
+    "thumb": "/exercises/images/trx-single-leg-squat/thumb.webp",
+    "start": "/exercises/images/trx-single-leg-squat/start.webp",
+    "end": "/exercises/images/trx-single-leg-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-thruster": {
+    "slug": "kettlebell-thruster",
+    "name": "Kettlebell Thruster",
+    "thumb": "/exercises/images/kettlebell-thruster/thumb.webp",
+    "start": "/exercises/images/kettlebell-thruster/start.webp",
+    "end": "/exercises/images/kettlebell-thruster/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Kettlebell Thruster"
+  },
+  "trx-y-raise": {
+    "slug": "trx-y-raise",
+    "name": "Y-Heben am Schlingentrainer",
+    "thumb": "/exercises/images/trx-y-raise/thumb.webp",
+    "start": "/exercises/images/trx-y-raise/start.webp",
+    "end": "/exercises/images/trx-y-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-face-pull": {
+    "slug": "trx-face-pull",
+    "name": "Face Pull am Schlingentrainer",
+    "thumb": "/exercises/images/trx-face-pull/thumb.webp",
+    "start": "/exercises/images/trx-face-pull/start.webp",
+    "end": "/exercises/images/trx-face-pull/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-push-up": {
+    "slug": "trx-push-up",
+    "name": "Liegestütz am Schlingentrainer",
+    "thumb": "/exercises/images/trx-push-up/thumb.webp",
+    "start": "/exercises/images/trx-push-up/start.webp",
+    "end": "/exercises/images/trx-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-reverse-lunge": {
+    "slug": "trx-reverse-lunge",
+    "name": "Ausfallschritt rückwärts am Schlingentrainer",
+    "thumb": "/exercises/images/trx-reverse-lunge/thumb.webp",
+    "start": "/exercises/images/trx-reverse-lunge/start.webp",
+    "end": "/exercises/images/trx-reverse-lunge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-t-raise": {
+    "slug": "trx-t-raise",
+    "name": "T-Heben am Schlingentrainer",
+    "thumb": "/exercises/images/trx-t-raise/thumb.webp",
+    "start": "/exercises/images/trx-t-raise/start.webp",
+    "end": "/exercises/images/trx-t-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-chest-fly": {
+    "slug": "trx-chest-fly",
+    "name": "Brust-Flys am Schlingentrainer",
+    "thumb": "/exercises/images/trx-chest-fly/thumb.webp",
+    "start": "/exercises/images/trx-chest-fly/start.webp",
+    "end": "/exercises/images/trx-chest-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-push-press": {
+    "slug": "kettlebell-push-press",
+    "name": "Kettlebell Push Press",
+    "thumb": "/exercises/images/kettlebell-push-press/thumb.webp",
+    "start": "/exercises/images/kettlebell-push-press/start.webp",
+    "end": "/exercises/images/kettlebell-push-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Double Kettlebell Push Press"
+  },
+  "band-squat": {
+    "slug": "band-squat",
+    "name": "Kniebeuge mit Widerstandsband",
+    "thumb": "/exercises/images/band-squat/thumb.webp",
+    "start": "/exercises/images/band-squat/start.webp",
+    "end": "/exercises/images/band-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-plank": {
+    "slug": "trx-plank",
+    "name": "Unterarmstütz am Schlingentrainer",
+    "thumb": "/exercises/images/trx-plank/thumb.webp",
+    "start": "/exercises/images/trx-plank/start.webp",
+    "end": "/exercises/images/trx-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "banded-glute-bridge": {
+    "slug": "banded-glute-bridge",
+    "name": "Glute Bridge mit Miniband",
+    "thumb": "/exercises/images/banded-glute-bridge/thumb.webp",
+    "start": "/exercises/images/banded-glute-bridge/start.webp",
+    "end": "/exercises/images/banded-glute-bridge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-deadlift": {
+    "slug": "band-deadlift",
+    "name": "Kreuzheben mit Widerstandsband",
+    "thumb": "/exercises/images/band-deadlift/thumb.webp",
+    "start": "/exercises/images/band-deadlift/start.webp",
+    "end": "/exercises/images/band-deadlift/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-front-raise": {
+    "slug": "band-front-raise",
+    "name": "Frontheben mit Band",
+    "thumb": "/exercises/images/band-front-raise/thumb.webp",
+    "start": "/exercises/images/band-front-raise/start.webp",
+    "end": "/exercises/images/band-front-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-upright-row": {
+    "slug": "band-upright-row",
+    "name": "Aufrechtes Rudern mit Band",
+    "thumb": "/exercises/images/band-upright-row/thumb.webp",
+    "start": "/exercises/images/band-upright-row/start.webp",
+    "end": "/exercises/images/band-upright-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-reverse-fly": {
+    "slug": "band-reverse-fly",
+    "name": "Reverse Flys mit Band",
+    "thumb": "/exercises/images/band-reverse-fly/thumb.webp",
+    "start": "/exercises/images/band-reverse-fly/start.webp",
+    "end": "/exercises/images/band-reverse-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-monster-walk": {
+    "slug": "band-monster-walk",
+    "name": "Monster Walk mit Miniband",
+    "thumb": "/exercises/images/band-monster-walk/thumb.webp",
+    "start": "/exercises/images/band-monster-walk/start.webp",
+    "end": "/exercises/images/band-monster-walk/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-glute-kickback": {
+    "slug": "band-glute-kickback",
+    "name": "Glute Kickback mit Band",
+    "thumb": "/exercises/images/band-glute-kickback/thumb.webp",
+    "start": "/exercises/images/band-glute-kickback/start.webp",
+    "end": "/exercises/images/band-glute-kickback/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-band-hip-abduction": {
+    "slug": "seated-band-hip-abduction",
+    "name": "Hüftabduktion mit Band sitzend",
+    "thumb": "/exercises/images/seated-band-hip-abduction/thumb.webp",
+    "start": "/exercises/images/seated-band-hip-abduction/start.webp",
+    "end": "/exercises/images/seated-band-hip-abduction/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-good-morning": {
+    "slug": "band-good-morning",
+    "name": "Good Morning mit Band",
+    "thumb": "/exercises/images/band-good-morning/thumb.webp",
+    "start": "/exercises/images/band-good-morning/start.webp",
+    "end": "/exercises/images/band-good-morning/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Band Good Morning"
+  },
+  "cable-hip-abduction": {
+    "slug": "cable-hip-abduction",
+    "name": "Hüftabduktion am Kabelzug",
+    "thumb": "/exercises/images/cable-hip-abduction/thumb.webp",
+    "start": "/exercises/images/cable-hip-abduction/start.webp",
+    "end": "/exercises/images/cable-hip-abduction/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-straight-arm-pulldown": {
+    "slug": "band-straight-arm-pulldown",
+    "name": "Überzüge mit Band",
+    "thumb": "/exercises/images/band-straight-arm-pulldown/thumb.webp",
+    "start": "/exercises/images/band-straight-arm-pulldown/start.webp",
+    "end": "/exercises/images/band-straight-arm-pulldown/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "side-lying-hip-adduction": {
+    "slug": "side-lying-hip-adduction",
+    "name": "Hüftadduktion in Seitenlage",
+    "thumb": "/exercises/images/side-lying-hip-adduction/thumb.webp",
+    "start": "/exercises/images/side-lying-hip-adduction/start.webp",
+    "end": "/exercises/images/side-lying-hip-adduction/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "adductor-ball-squeeze": {
+    "slug": "adductor-ball-squeeze",
+    "name": "Adduktoren-Ballsqueeze isometrisch",
+    "thumb": "/exercises/images/adductor-ball-squeeze/thumb.webp",
+    "start": "/exercises/images/adductor-ball-squeeze/start.webp",
+    "end": "/exercises/images/adductor-ball-squeeze/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "fire-hydrant": {
+    "slug": "fire-hydrant",
+    "name": "Fire Hydrant",
+    "thumb": "/exercises/images/fire-hydrant/thumb.webp",
+    "start": "/exercises/images/fire-hydrant/start.webp",
+    "end": "/exercises/images/fire-hydrant/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "donkey-kick": {
+    "slug": "donkey-kick",
+    "name": "Donkey Kick",
+    "thumb": "/exercises/images/donkey-kick/thumb.webp",
+    "start": "/exercises/images/donkey-kick/start.webp",
+    "end": "/exercises/images/donkey-kick/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "clamshell": {
+    "slug": "clamshell",
+    "name": "Clamshell",
+    "thumb": "/exercises/images/clamshell/thumb.webp",
+    "start": "/exercises/images/clamshell/start.webp",
+    "end": "/exercises/images/clamshell/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "smith-machine-hip-thrust": {
+    "slug": "smith-machine-hip-thrust",
+    "name": "Hip Thrust an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-hip-thrust/thumb.webp",
+    "start": "/exercises/images/smith-machine-hip-thrust/start.webp",
+    "end": "/exercises/images/smith-machine-hip-thrust/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-sumo-squat": {
+    "slug": "dumbbell-sumo-squat",
+    "name": "Sumo-Kniebeuge mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-sumo-squat/thumb.webp",
+    "start": "/exercises/images/dumbbell-sumo-squat/start.webp",
+    "end": "/exercises/images/dumbbell-sumo-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-leg-hip-thrust": {
+    "slug": "single-leg-hip-thrust",
+    "name": "Einbeiniger Hip Thrust",
+    "thumb": "/exercises/images/single-leg-hip-thrust/thumb.webp",
+    "start": "/exercises/images/single-leg-hip-thrust/start.webp",
+    "end": "/exercises/images/single-leg-hip-thrust/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "glute-kickback-machine": {
+    "slug": "glute-kickback-machine",
+    "name": "Gesäßmaschine Kickback",
+    "thumb": "/exercises/images/glute-kickback-machine/thumb.webp",
+    "start": "/exercises/images/glute-kickback-machine/start.webp",
+    "end": "/exercises/images/glute-kickback-machine/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "kickstand-rdl": {
+    "slug": "kickstand-rdl",
+    "name": "Kickstand Rumänisches Kreuzheben",
+    "thumb": "/exercises/images/kickstand-rdl/thumb.webp",
+    "start": "/exercises/images/kickstand-rdl/start.webp",
+    "end": "/exercises/images/kickstand-rdl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-hip-adduction": {
+    "slug": "cable-hip-adduction",
+    "name": "Hüftadduktion am Kabelzug",
+    "thumb": "/exercises/images/cable-hip-adduction/thumb.webp",
+    "start": "/exercises/images/cable-hip-adduction/start.webp",
+    "end": "/exercises/images/cable-hip-adduction/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Hip Adduction"
+  },
+  "step-down": {
+    "slug": "step-down",
+    "name": "Exzentrischer Step-down",
+    "thumb": "/exercises/images/step-down/thumb.webp",
+    "start": "/exercises/images/step-down/start.webp",
+    "end": "/exercises/images/step-down/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lateral-step-up": {
+    "slug": "lateral-step-up",
+    "name": "Seitlicher Step-up",
+    "thumb": "/exercises/images/lateral-step-up/thumb.webp",
+    "start": "/exercises/images/lateral-step-up/start.webp",
+    "end": "/exercises/images/lateral-step-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "split-squat-iso-hold": {
+    "slug": "split-squat-iso-hold",
+    "name": "Isometrische Split Squat",
+    "thumb": "/exercises/images/split-squat-iso-hold/thumb.webp",
+    "start": "/exercises/images/split-squat-iso-hold/start.webp",
+    "end": "/exercises/images/split-squat-iso-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "front-foot-elevated-split-squat": {
+    "slug": "front-foot-elevated-split-squat",
+    "name": "Split Squat mit erhöhtem Vorderfuß",
+    "thumb": "/exercises/images/front-foot-elevated-split-squat/thumb.webp",
+    "start": "/exercises/images/front-foot-elevated-split-squat/start.webp",
+    "end": "/exercises/images/front-foot-elevated-split-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-landmine-row": {
+    "slug": "single-arm-landmine-row",
+    "name": "Einarmiges Landmine-Rudern",
+    "thumb": "/exercises/images/single-arm-landmine-row/thumb.webp",
+    "start": "/exercises/images/single-arm-landmine-row/start.webp",
+    "end": "/exercises/images/single-arm-landmine-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-cable-row": {
+    "slug": "single-arm-cable-row",
+    "name": "Einarmiges Rudern am Kabelzug",
+    "thumb": "/exercises/images/single-arm-cable-row/thumb.webp",
+    "start": "/exercises/images/single-arm-cable-row/start.webp",
+    "end": "/exercises/images/single-arm-cable-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-glute-bridge": {
+    "slug": "barbell-glute-bridge",
+    "name": "Glute Bridge mit Langhantel",
+    "thumb": "/exercises/images/barbell-glute-bridge/thumb.webp",
+    "start": "/exercises/images/barbell-glute-bridge/start.webp",
+    "end": "/exercises/images/barbell-glute-bridge/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Glute Bridge"
+  },
+  "scapular-push-up": {
+    "slug": "scapular-push-up",
+    "name": "Schulterblatt-Liegestütz",
+    "thumb": "/exercises/images/scapular-push-up/thumb.webp",
+    "start": "/exercises/images/scapular-push-up/start.webp",
+    "end": "/exercises/images/scapular-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "archer-pull-up": {
+    "slug": "archer-pull-up",
+    "name": "Archer-Klimmzug",
+    "thumb": "/exercises/images/archer-pull-up/thumb.webp",
+    "start": "/exercises/images/archer-pull-up/start.webp",
+    "end": "/exercises/images/archer-pull-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "commando-pull-up": {
+    "slug": "commando-pull-up",
+    "name": "Commando-Klimmzug",
+    "thumb": "/exercises/images/commando-pull-up/thumb.webp",
+    "start": "/exercises/images/commando-pull-up/start.webp",
+    "end": "/exercises/images/commando-pull-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tuck-front-lever": {
+    "slug": "tuck-front-lever",
+    "name": "Front Lever gehockt",
+    "thumb": "/exercises/images/tuck-front-lever/thumb.webp",
+    "start": "/exercises/images/tuck-front-lever/start.webp",
+    "end": "/exercises/images/tuck-front-lever/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "crow-pose": {
+    "slug": "crow-pose",
+    "name": "Krähe",
+    "thumb": "/exercises/images/crow-pose/thumb.webp",
+    "start": "/exercises/images/crow-pose/start.webp",
+    "end": "/exercises/images/crow-pose/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wall-handstand-hold": {
+    "slug": "wall-handstand-hold",
+    "name": "Handstand an der Wand",
+    "thumb": "/exercises/images/wall-handstand-hold/thumb.webp",
+    "start": "/exercises/images/wall-handstand-hold/start.webp",
+    "end": "/exercises/images/wall-handstand-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hindu-push-up": {
+    "slug": "hindu-push-up",
+    "name": "Hindu-Liegestütz",
+    "thumb": "/exercises/images/hindu-push-up/thumb.webp",
+    "start": "/exercises/images/hindu-push-up/start.webp",
+    "end": "/exercises/images/hindu-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ring-push-up": {
+    "slug": "ring-push-up",
+    "name": "Liegestütz an Ringen",
+    "thumb": "/exercises/images/ring-push-up/thumb.webp",
+    "start": "/exercises/images/ring-push-up/start.webp",
+    "end": "/exercises/images/ring-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "skater-squat": {
+    "slug": "skater-squat",
+    "name": "Skater Squat",
+    "thumb": "/exercises/images/skater-squat/thumb.webp",
+    "start": "/exercises/images/skater-squat/start.webp",
+    "end": "/exercises/images/skater-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "support-hold": {
+    "slug": "support-hold",
+    "name": "Stützhalten am Barren",
+    "thumb": "/exercises/images/support-hold/thumb.webp",
+    "start": "/exercises/images/support-hold/start.webp",
+    "end": "/exercises/images/support-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "shrimp-squat": {
+    "slug": "shrimp-squat",
+    "name": "Shrimp Squat",
+    "thumb": "/exercises/images/shrimp-squat/thumb.webp",
+    "start": "/exercises/images/shrimp-squat/start.webp",
+    "end": "/exercises/images/shrimp-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-external-rotation-90-90": {
+    "slug": "dumbbell-external-rotation-90-90",
+    "name": "Außenrotation in 90/90-Position",
+    "thumb": "/exercises/images/dumbbell-external-rotation-90-90/thumb.webp",
+    "start": "/exercises/images/dumbbell-external-rotation-90-90/start.webp",
+    "end": "/exercises/images/dumbbell-external-rotation-90-90/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "full-can-raise": {
+    "slug": "full-can-raise",
+    "name": "Full-Can-Heben",
+    "thumb": "/exercises/images/full-can-raise/thumb.webp",
+    "start": "/exercises/images/full-can-raise/start.webp",
+    "end": "/exercises/images/full-can-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pull-up": {
+    "slug": "pull-up",
+    "name": "Klimmzug",
+    "thumb": "/exercises/images/pull-up/thumb.webp",
+    "start": "/exercises/images/pull-up/start.webp",
+    "end": "/exercises/images/pull-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "assisted-pull-up-machine": {
+    "slug": "assisted-pull-up-machine",
+    "name": "Unterstützte Klimmzüge (Maschine)",
+    "thumb": "/exercises/images/assisted-pull-up-machine/thumb.webp",
+    "start": "/exercises/images/assisted-pull-up-machine/start.webp",
+    "end": "/exercises/images/assisted-pull-up-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "negative-pull-up": {
+    "slug": "negative-pull-up",
+    "name": "Negativ-Klimmzug",
+    "thumb": "/exercises/images/negative-pull-up/thumb.webp",
+    "start": "/exercises/images/negative-pull-up/start.webp",
+    "end": "/exercises/images/negative-pull-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lat-pulldown": {
+    "slug": "lat-pulldown",
+    "name": "Latzug (breit)",
+    "thumb": "/exercises/images/lat-pulldown/thumb.webp",
+    "start": "/exercises/images/lat-pulldown/start.webp",
+    "end": "/exercises/images/lat-pulldown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-assisted-pull-up": {
+    "slug": "band-assisted-pull-up",
+    "name": "Klimmzug mit Bandunterstützung",
+    "thumb": "/exercises/images/band-assisted-pull-up/thumb.webp",
+    "start": "/exercises/images/band-assisted-pull-up/start.webp",
+    "end": "/exercises/images/band-assisted-pull-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cable-internal-rotation": {
+    "slug": "cable-internal-rotation",
+    "name": "Innenrotation am Kabelzug",
+    "thumb": "/exercises/images/cable-internal-rotation/thumb.webp",
+    "start": "/exercises/images/cable-internal-rotation/start.webp",
+    "end": "/exercises/images/cable-internal-rotation/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Internal Rotation"
+  },
+  "weighted-pull-up": {
+    "slug": "weighted-pull-up",
+    "name": "Klimmzug mit Zusatzgewicht",
+    "thumb": "/exercises/images/weighted-pull-up/thumb.webp",
+    "start": "/exercises/images/weighted-pull-up/start.webp",
+    "end": "/exercises/images/weighted-pull-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "neutral-grip-pulldown": {
+    "slug": "neutral-grip-pulldown",
+    "name": "Latzug im Neutralgriff",
+    "thumb": "/exercises/images/neutral-grip-pulldown/thumb.webp",
+    "start": "/exercises/images/neutral-grip-pulldown/start.webp",
+    "end": "/exercises/images/neutral-grip-pulldown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-cable-pulldown": {
+    "slug": "single-arm-cable-pulldown",
+    "name": "Einarmiger Latzug",
+    "thumb": "/exercises/images/single-arm-cable-pulldown/thumb.webp",
+    "start": "/exercises/images/single-arm-cable-pulldown/start.webp",
+    "end": "/exercises/images/single-arm-cable-pulldown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-lat-pulldown": {
+    "slug": "band-lat-pulldown",
+    "name": "Latzug mit Widerstandsband",
+    "thumb": "/exercises/images/band-lat-pulldown/thumb.webp",
+    "start": "/exercises/images/band-lat-pulldown/start.webp",
+    "end": "/exercises/images/band-lat-pulldown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "chin-up": {
+    "slug": "chin-up",
+    "name": "Klimmzug im Untergriff",
+    "thumb": "/exercises/images/chin-up/thumb.webp",
+    "start": "/exercises/images/chin-up/start.webp",
+    "end": "/exercises/images/chin-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Chin-Up"
+  },
+  "cable-pullover": {
+    "slug": "cable-pullover",
+    "name": "Kabel-Pullover liegend",
+    "thumb": "/exercises/images/cable-pullover/thumb.webp",
+    "start": "/exercises/images/cable-pullover/start.webp",
+    "end": "/exercises/images/cable-pullover/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pendlay-row": {
+    "slug": "pendlay-row",
+    "name": "Pendlay Row",
+    "thumb": "/exercises/images/pendlay-row/thumb.webp",
+    "start": "/exercises/images/pendlay-row/start.webp",
+    "end": "/exercises/images/pendlay-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "reverse-grip-barbell-row": {
+    "slug": "reverse-grip-barbell-row",
+    "name": "Langhantelrudern im Untergriff",
+    "thumb": "/exercises/images/reverse-grip-barbell-row/thumb.webp",
+    "start": "/exercises/images/reverse-grip-barbell-row/start.webp",
+    "end": "/exercises/images/reverse-grip-barbell-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "yates-row": {
+    "slug": "yates-row",
+    "name": "Yates Row",
+    "thumb": "/exercises/images/yates-row/thumb.webp",
+    "start": "/exercises/images/yates-row/start.webp",
+    "end": "/exercises/images/yates-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "close-grip-lat-pulldown": {
+    "slug": "close-grip-lat-pulldown",
+    "name": "Latzug (enger Griff)",
+    "thumb": "/exercises/images/close-grip-lat-pulldown/thumb.webp",
+    "start": "/exercises/images/close-grip-lat-pulldown/start.webp",
+    "end": "/exercises/images/close-grip-lat-pulldown/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Close-Grip Front Lat Pulldown"
+  },
+  "single-arm-dumbbell-row": {
+    "slug": "single-arm-dumbbell-row",
+    "name": "Einarmiges Kurzhantelrudern",
+    "thumb": "/exercises/images/single-arm-dumbbell-row/thumb.webp",
+    "start": "/exercises/images/single-arm-dumbbell-row/start.webp",
+    "end": "/exercises/images/single-arm-dumbbell-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "straight-arm-pulldown": {
+    "slug": "straight-arm-pulldown",
+    "name": "Überzüge am Kabel (gestreckte Arme)",
+    "thumb": "/exercises/images/straight-arm-pulldown/thumb.webp",
+    "start": "/exercises/images/straight-arm-pulldown/start.webp",
+    "end": "/exercises/images/straight-arm-pulldown/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Straight-Arm Pulldown"
+  },
+  "kroc-row": {
+    "slug": "kroc-row",
+    "name": "Kroc Row",
+    "thumb": "/exercises/images/kroc-row/thumb.webp",
+    "start": "/exercises/images/kroc-row/start.webp",
+    "end": "/exercises/images/kroc-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "chest-supported-row": {
+    "slug": "chest-supported-row",
+    "name": "Brustgestütztes Kurzhantelrudern",
+    "thumb": "/exercises/images/chest-supported-row/thumb.webp",
+    "start": "/exercises/images/chest-supported-row/start.webp",
+    "end": "/exercises/images/chest-supported-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wide-grip-seated-row": {
+    "slug": "wide-grip-seated-row",
+    "name": "Rudern am Kabel (breiter Griff)",
+    "thumb": "/exercises/images/wide-grip-seated-row/thumb.webp",
+    "start": "/exercises/images/wide-grip-seated-row/start.webp",
+    "end": "/exercises/images/wide-grip-seated-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-cable-row": {
+    "slug": "seated-cable-row",
+    "name": "Rudern am Kabel (sitzend)",
+    "thumb": "/exercises/images/seated-cable-row/thumb.webp",
+    "start": "/exercises/images/seated-cable-row/start.webp",
+    "end": "/exercises/images/seated-cable-row/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "bent-over-barbell-row": {
+    "slug": "bent-over-barbell-row",
+    "name": "Langhantelrudern vorgebeugt",
+    "thumb": "/exercises/images/bent-over-barbell-row/thumb.webp",
+    "start": "/exercises/images/bent-over-barbell-row/start.webp",
+    "end": "/exercises/images/bent-over-barbell-row/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Bent Over Barbell Row"
+  },
+  "band-row": {
+    "slug": "band-row",
+    "name": "Rudern mit Widerstandsband",
+    "thumb": "/exercises/images/band-row/thumb.webp",
+    "start": "/exercises/images/band-row/start.webp",
+    "end": "/exercises/images/band-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "chest-supported-t-bar-row": {
+    "slug": "chest-supported-t-bar-row",
+    "name": "T-Bar-Rudern brustgestützt",
+    "thumb": "/exercises/images/chest-supported-t-bar-row/thumb.webp",
+    "start": "/exercises/images/chest-supported-t-bar-row/start.webp",
+    "end": "/exercises/images/chest-supported-t-bar-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "machine-row": {
+    "slug": "machine-row",
+    "name": "Rudermaschine (sitzend)",
+    "thumb": "/exercises/images/machine-row/thumb.webp",
+    "start": "/exercises/images/machine-row/start.webp",
+    "end": "/exercises/images/machine-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "t-bar-row": {
+    "slug": "t-bar-row",
+    "name": "T-Bar-Rudern",
+    "thumb": "/exercises/images/t-bar-row/thumb.webp",
+    "start": "/exercises/images/t-bar-row/start.webp",
+    "end": "/exercises/images/t-bar-row/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "meadows-row": {
+    "slug": "meadows-row",
+    "name": "Meadows Row",
+    "thumb": "/exercises/images/meadows-row/thumb.webp",
+    "start": "/exercises/images/meadows-row/start.webp",
+    "end": "/exercises/images/meadows-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-deadlift": {
+    "slug": "kettlebell-deadlift",
+    "name": "Kreuzheben mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-deadlift/thumb.webp",
+    "start": "/exercises/images/kettlebell-deadlift/start.webp",
+    "end": "/exercises/images/kettlebell-deadlift/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "inverted-row": {
+    "slug": "inverted-row",
+    "name": "Australische Klimmzüge (Inverted Row)",
+    "thumb": "/exercises/images/inverted-row/thumb.webp",
+    "start": "/exercises/images/inverted-row/start.webp",
+    "end": "/exercises/images/inverted-row/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "rack-pull": {
+    "slug": "rack-pull",
+    "name": "Rack Pulls",
+    "thumb": "/exercises/images/rack-pull/thumb.webp",
+    "start": "/exercises/images/rack-pull/start.webp",
+    "end": "/exercises/images/rack-pull/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Rack Pulls"
+  },
+  "hyperextension": {
+    "slug": "hyperextension",
+    "name": "Rückenstrecker (Hyperextension)",
+    "thumb": "/exercises/images/hyperextension/thumb.webp",
+    "start": "/exercises/images/hyperextension/start.webp",
+    "end": "/exercises/images/hyperextension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-deadlift": {
+    "slug": "barbell-deadlift",
+    "name": "Kreuzheben (Langhantel)",
+    "thumb": "/exercises/images/barbell-deadlift/thumb.webp",
+    "start": "/exercises/images/barbell-deadlift/start.webp",
+    "end": "/exercises/images/barbell-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Deadlift"
+  },
+  "trap-bar-deadlift": {
+    "slug": "trap-bar-deadlift",
+    "name": "Kreuzheben mit Trap Bar",
+    "thumb": "/exercises/images/trap-bar-deadlift/thumb.webp",
+    "start": "/exercises/images/trap-bar-deadlift/start.webp",
+    "end": "/exercises/images/trap-bar-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Trap Bar Deadlift"
+  },
+  "sumo-deadlift": {
+    "slug": "sumo-deadlift",
+    "name": "Sumo-Kreuzheben",
+    "thumb": "/exercises/images/sumo-deadlift/thumb.webp",
+    "start": "/exercises/images/sumo-deadlift/start.webp",
+    "end": "/exercises/images/sumo-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Sumo Deadlift"
+  },
+  "superman-hold": {
+    "slug": "superman-hold",
+    "name": "Superman",
+    "thumb": "/exercises/images/superman-hold/thumb.webp",
+    "start": "/exercises/images/superman-hold/start.webp",
+    "end": "/exercises/images/superman-hold/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Superman"
+  },
+  "overhead-press": {
+    "slug": "overhead-press",
+    "name": "Schulterdrücken stehend (Langhantel)",
+    "thumb": "/exercises/images/overhead-press/thumb.webp",
+    "start": "/exercises/images/overhead-press/start.webp",
+    "end": "/exercises/images/overhead-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "good-morning": {
+    "slug": "good-morning",
+    "name": "Good Morning",
+    "thumb": "/exercises/images/good-morning/thumb.webp",
+    "start": "/exercises/images/good-morning/start.webp",
+    "end": "/exercises/images/good-morning/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Good Morning"
+  },
+  "barbell-shrug": {
+    "slug": "barbell-shrug",
+    "name": "Shrugs (Langhantel)",
+    "thumb": "/exercises/images/barbell-shrug/thumb.webp",
+    "start": "/exercises/images/barbell-shrug/start.webp",
+    "end": "/exercises/images/barbell-shrug/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Shrug"
+  },
+  "dumbbell-shrug": {
+    "slug": "dumbbell-shrug",
+    "name": "Shrugs (Kurzhanteln)",
+    "thumb": "/exercises/images/dumbbell-shrug/thumb.webp",
+    "start": "/exercises/images/dumbbell-shrug/start.webp",
+    "end": "/exercises/images/dumbbell-shrug/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dumbbell Shrug"
+  },
+  "arnold-press": {
+    "slug": "arnold-press",
+    "name": "Arnold Press",
+    "thumb": "/exercises/images/arnold-press/thumb.webp",
+    "start": "/exercises/images/arnold-press/start.webp",
+    "end": "/exercises/images/arnold-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "landmine-shoulder-press": {
+    "slug": "landmine-shoulder-press",
+    "name": "Einarmiges Landmine-Drücken",
+    "thumb": "/exercises/images/landmine-shoulder-press/thumb.webp",
+    "start": "/exercises/images/landmine-shoulder-press/start.webp",
+    "end": "/exercises/images/landmine-shoulder-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-press": {
+    "slug": "kettlebell-press",
+    "name": "Kettlebell-Drücken einarmig",
+    "thumb": "/exercises/images/kettlebell-press/thumb.webp",
+    "start": "/exercises/images/kettlebell-press/start.webp",
+    "end": "/exercises/images/kettlebell-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-pull-apart": {
+    "slug": "band-pull-apart",
+    "name": "Band Pull-Apart",
+    "thumb": "/exercises/images/band-pull-apart/thumb.webp",
+    "start": "/exercises/images/band-pull-apart/start.webp",
+    "end": "/exercises/images/band-pull-apart/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Band Pull Apart"
+  },
+  "dumbbell-shoulder-press": {
+    "slug": "dumbbell-shoulder-press",
+    "name": "Schulterdrücken (Kurzhanteln, sitzend)",
+    "thumb": "/exercises/images/dumbbell-shoulder-press/thumb.webp",
+    "start": "/exercises/images/dumbbell-shoulder-press/start.webp",
+    "end": "/exercises/images/dumbbell-shoulder-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dumbbell Shoulder Press"
+  },
+  "push-press": {
+    "slug": "push-press",
+    "name": "Push Press",
+    "thumb": "/exercises/images/push-press/thumb.webp",
+    "start": "/exercises/images/push-press/start.webp",
+    "end": "/exercises/images/push-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Push Press"
+  },
+  "lateral-raise": {
+    "slug": "lateral-raise",
+    "name": "Seitheben (Kurzhanteln)",
+    "thumb": "/exercises/images/lateral-raise/thumb.webp",
+    "start": "/exercises/images/lateral-raise/start.webp",
+    "end": "/exercises/images/lateral-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "machine-shoulder-press": {
+    "slug": "machine-shoulder-press",
+    "name": "Schulterpresse (Maschine)",
+    "thumb": "/exercises/images/machine-shoulder-press/thumb.webp",
+    "start": "/exercises/images/machine-shoulder-press/start.webp",
+    "end": "/exercises/images/machine-shoulder-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Machine Shoulder (Military) Press"
+  },
+  "machine-lateral-raise": {
+    "slug": "machine-lateral-raise",
+    "name": "Seitheben (Maschine)",
+    "thumb": "/exercises/images/machine-lateral-raise/thumb.webp",
+    "start": "/exercises/images/machine-lateral-raise/start.webp",
+    "end": "/exercises/images/machine-lateral-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-lateral-raise": {
+    "slug": "band-lateral-raise",
+    "name": "Seitheben mit Widerstandsband",
+    "thumb": "/exercises/images/band-lateral-raise/thumb.webp",
+    "start": "/exercises/images/band-lateral-raise/start.webp",
+    "end": "/exercises/images/band-lateral-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-lateral-raise": {
+    "slug": "cable-lateral-raise",
+    "name": "Seitheben am Kabel",
+    "thumb": "/exercises/images/cable-lateral-raise/thumb.webp",
+    "start": "/exercises/images/cable-lateral-raise/start.webp",
+    "end": "/exercises/images/cable-lateral-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "leaning-lateral-raise": {
+    "slug": "leaning-lateral-raise",
+    "name": "Seitheben angelehnt einarmig",
+    "thumb": "/exercises/images/leaning-lateral-raise/thumb.webp",
+    "start": "/exercises/images/leaning-lateral-raise/start.webp",
+    "end": "/exercises/images/leaning-lateral-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "front-raise": {
+    "slug": "front-raise",
+    "name": "Frontheben (Kurzhanteln)",
+    "thumb": "/exercises/images/front-raise/thumb.webp",
+    "start": "/exercises/images/front-raise/start.webp",
+    "end": "/exercises/images/front-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "reverse-pec-deck": {
+    "slug": "reverse-pec-deck",
+    "name": "Reverse Butterfly (Maschine)",
+    "thumb": "/exercises/images/reverse-pec-deck/thumb.webp",
+    "start": "/exercises/images/reverse-pec-deck/start.webp",
+    "end": "/exercises/images/reverse-pec-deck/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "rear-delt-fly": {
+    "slug": "rear-delt-fly",
+    "name": "Reverse Flys vorgebeugt (Kurzhanteln)",
+    "thumb": "/exercises/images/rear-delt-fly/thumb.webp",
+    "start": "/exercises/images/rear-delt-fly/start.webp",
+    "end": "/exercises/images/rear-delt-fly/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "band-face-pull": {
+    "slug": "band-face-pull",
+    "name": "Face Pulls mit Widerstandsband",
+    "thumb": "/exercises/images/band-face-pull/thumb.webp",
+    "start": "/exercises/images/band-face-pull/start.webp",
+    "end": "/exercises/images/band-face-pull/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plate-front-raise": {
+    "slug": "plate-front-raise",
+    "name": "Frontheben mit Hantelscheibe",
+    "thumb": "/exercises/images/plate-front-raise/thumb.webp",
+    "start": "/exercises/images/plate-front-raise/start.webp",
+    "end": "/exercises/images/plate-front-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Front Plate Raise"
+  },
+  "upright-row": {
+    "slug": "upright-row",
+    "name": "Aufrechtes Rudern",
+    "thumb": "/exercises/images/upright-row/thumb.webp",
+    "start": "/exercises/images/upright-row/start.webp",
+    "end": "/exercises/images/upright-row/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "y-raise": {
+    "slug": "y-raise",
+    "name": "Y-Raise (Schrägbank)",
+    "thumb": "/exercises/images/y-raise/thumb.webp",
+    "start": "/exercises/images/y-raise/start.webp",
+    "end": "/exercises/images/y-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "face-pull": {
+    "slug": "face-pull",
+    "name": "Face Pulls",
+    "thumb": "/exercises/images/face-pull/thumb.webp",
+    "start": "/exercises/images/face-pull/start.webp",
+    "end": "/exercises/images/face-pull/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Face Pull"
+  },
+  "cable-front-raise": {
+    "slug": "cable-front-raise",
+    "name": "Frontheben am Kabel",
+    "thumb": "/exercises/images/cable-front-raise/thumb.webp",
+    "start": "/exercises/images/cable-front-raise/start.webp",
+    "end": "/exercises/images/cable-front-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Front Cable Raise"
+  },
+  "side-lying-external-rotation": {
+    "slug": "side-lying-external-rotation",
+    "name": "Außenrotation seitlich liegend",
+    "thumb": "/exercises/images/side-lying-external-rotation/thumb.webp",
+    "start": "/exercises/images/side-lying-external-rotation/start.webp",
+    "end": "/exercises/images/side-lying-external-rotation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cuban-rotation": {
+    "slug": "cuban-rotation",
+    "name": "Cuban Rotation",
+    "thumb": "/exercises/images/cuban-rotation/thumb.webp",
+    "start": "/exercises/images/cuban-rotation/start.webp",
+    "end": "/exercises/images/cuban-rotation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "external-rotation-cable": {
+    "slug": "external-rotation-cable",
+    "name": "Außenrotation am Kabel",
+    "thumb": "/exercises/images/external-rotation-cable/thumb.webp",
+    "start": "/exercises/images/external-rotation-cable/start.webp",
+    "end": "/exercises/images/external-rotation-cable/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "External Rotation with Cable"
+  },
+  "band-external-rotation": {
+    "slug": "band-external-rotation",
+    "name": "Außenrotation mit Widerstandsband",
+    "thumb": "/exercises/images/band-external-rotation/thumb.webp",
+    "start": "/exercises/images/band-external-rotation/start.webp",
+    "end": "/exercises/images/band-external-rotation/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "External Rotation with Band"
+  },
+  "band-internal-rotation": {
+    "slug": "band-internal-rotation",
+    "name": "Innenrotation mit Widerstandsband",
+    "thumb": "/exercises/images/band-internal-rotation/thumb.webp",
+    "start": "/exercises/images/band-internal-rotation/start.webp",
+    "end": "/exercises/images/band-internal-rotation/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Internal Rotation with Band"
+  },
+  "dumbbell-curl": {
+    "slug": "dumbbell-curl",
+    "name": "Kurzhantelcurls",
+    "thumb": "/exercises/images/dumbbell-curl/thumb.webp",
+    "start": "/exercises/images/dumbbell-curl/start.webp",
+    "end": "/exercises/images/dumbbell-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hammer-curl": {
+    "slug": "hammer-curl",
+    "name": "Hammercurls",
+    "thumb": "/exercises/images/hammer-curl/thumb.webp",
+    "start": "/exercises/images/hammer-curl/start.webp",
+    "end": "/exercises/images/hammer-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-curl": {
+    "slug": "barbell-curl",
+    "name": "Langhantelcurls",
+    "thumb": "/exercises/images/barbell-curl/thumb.webp",
+    "start": "/exercises/images/barbell-curl/start.webp",
+    "end": "/exercises/images/barbell-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Barbell Curl"
+  },
+  "ez-bar-curl": {
+    "slug": "ez-bar-curl",
+    "name": "SZ-Curls",
+    "thumb": "/exercises/images/ez-bar-curl/thumb.webp",
+    "start": "/exercises/images/ez-bar-curl/start.webp",
+    "end": "/exercises/images/ez-bar-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "EZ-Bar Curl"
+  },
+  "concentration-curl": {
+    "slug": "concentration-curl",
+    "name": "Konzentrationscurls",
+    "thumb": "/exercises/images/concentration-curl/thumb.webp",
+    "start": "/exercises/images/concentration-curl/start.webp",
+    "end": "/exercises/images/concentration-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "machine-preacher-curl": {
+    "slug": "machine-preacher-curl",
+    "name": "Bizepsmaschine",
+    "thumb": "/exercises/images/machine-preacher-curl/thumb.webp",
+    "start": "/exercises/images/machine-preacher-curl/start.webp",
+    "end": "/exercises/images/machine-preacher-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cross-body-hammer-curl": {
+    "slug": "cross-body-hammer-curl",
+    "name": "Hammercurls über den Körper",
+    "thumb": "/exercises/images/cross-body-hammer-curl/thumb.webp",
+    "start": "/exercises/images/cross-body-hammer-curl/start.webp",
+    "end": "/exercises/images/cross-body-hammer-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cross Body Hammer Curl"
+  },
+  "spider-curl": {
+    "slug": "spider-curl",
+    "name": "Spider Curls",
+    "thumb": "/exercises/images/spider-curl/thumb.webp",
+    "start": "/exercises/images/spider-curl/start.webp",
+    "end": "/exercises/images/spider-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cable-curl": {
+    "slug": "cable-curl",
+    "name": "Kabelcurls",
+    "thumb": "/exercises/images/cable-curl/thumb.webp",
+    "start": "/exercises/images/cable-curl/start.webp",
+    "end": "/exercises/images/cable-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bayesian-curl": {
+    "slug": "bayesian-curl",
+    "name": "Bayesian Curl",
+    "thumb": "/exercises/images/bayesian-curl/thumb.webp",
+    "start": "/exercises/images/bayesian-curl/start.webp",
+    "end": "/exercises/images/bayesian-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "preacher-curl": {
+    "slug": "preacher-curl",
+    "name": "Scottcurls (SZ-Stange)",
+    "thumb": "/exercises/images/preacher-curl/thumb.webp",
+    "start": "/exercises/images/preacher-curl/start.webp",
+    "end": "/exercises/images/preacher-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Preacher Curl"
+  },
+  "band-curl": {
+    "slug": "band-curl",
+    "name": "Bizepscurls mit Widerstandsband",
+    "thumb": "/exercises/images/band-curl/thumb.webp",
+    "start": "/exercises/images/band-curl/start.webp",
+    "end": "/exercises/images/band-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "incline-dumbbell-curl": {
+    "slug": "incline-dumbbell-curl",
+    "name": "Schrägbankcurls",
+    "thumb": "/exercises/images/incline-dumbbell-curl/thumb.webp",
+    "start": "/exercises/images/incline-dumbbell-curl/start.webp",
+    "end": "/exercises/images/incline-dumbbell-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Incline Dumbbell Curl"
+  },
+  "tricep-pushdown": {
+    "slug": "tricep-pushdown",
+    "name": "Trizepsdrücken am Kabel (Stange)",
+    "thumb": "/exercises/images/tricep-pushdown/thumb.webp",
+    "start": "/exercises/images/tricep-pushdown/start.webp",
+    "end": "/exercises/images/tricep-pushdown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "zottman-curl": {
+    "slug": "zottman-curl",
+    "name": "Zottman Curls",
+    "thumb": "/exercises/images/zottman-curl/thumb.webp",
+    "start": "/exercises/images/zottman-curl/start.webp",
+    "end": "/exercises/images/zottman-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Zottman Curl"
+  },
+  "rope-tricep-pushdown": {
+    "slug": "rope-tricep-pushdown",
+    "name": "Trizepsdrücken am Seil",
+    "thumb": "/exercises/images/rope-tricep-pushdown/thumb.webp",
+    "start": "/exercises/images/rope-tricep-pushdown/start.webp",
+    "end": "/exercises/images/rope-tricep-pushdown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-arm-tricep-pushdown": {
+    "slug": "single-arm-tricep-pushdown",
+    "name": "Einarmiges Trizepsdrücken am Kabel",
+    "thumb": "/exercises/images/single-arm-tricep-pushdown/thumb.webp",
+    "start": "/exercises/images/single-arm-tricep-pushdown/start.webp",
+    "end": "/exercises/images/single-arm-tricep-pushdown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-upright-row": {
+    "slug": "cable-upright-row",
+    "name": "Aufrechtes Rudern am Kabel",
+    "thumb": "/exercises/images/cable-upright-row/thumb.webp",
+    "start": "/exercises/images/cable-upright-row/start.webp",
+    "end": "/exercises/images/cable-upright-row/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Upright Cable Row"
+  },
+  "band-pushdown": {
+    "slug": "band-pushdown",
+    "name": "Trizepsdrücken mit Widerstandsband",
+    "thumb": "/exercises/images/band-pushdown/thumb.webp",
+    "start": "/exercises/images/band-pushdown/start.webp",
+    "end": "/exercises/images/band-pushdown/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "close-grip-bench-press": {
+    "slug": "close-grip-bench-press",
+    "name": "Enges Bankdrücken",
+    "thumb": "/exercises/images/close-grip-bench-press/thumb.webp",
+    "start": "/exercises/images/close-grip-bench-press/start.webp",
+    "end": "/exercises/images/close-grip-bench-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Close-Grip Barbell Bench Press"
+  },
+  "skull-crusher": {
+    "slug": "skull-crusher",
+    "name": "Skull Crushers (Langhantel)",
+    "thumb": "/exercises/images/skull-crusher/thumb.webp",
+    "start": "/exercises/images/skull-crusher/start.webp",
+    "end": "/exercises/images/skull-crusher/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ez-bar-skull-crusher": {
+    "slug": "ez-bar-skull-crusher",
+    "name": "French Press (SZ-Stange)",
+    "thumb": "/exercises/images/ez-bar-skull-crusher/thumb.webp",
+    "start": "/exercises/images/ez-bar-skull-crusher/start.webp",
+    "end": "/exercises/images/ez-bar-skull-crusher/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "dumbbell-skull-crusher": {
+    "slug": "dumbbell-skull-crusher",
+    "name": "Liegendes Trizepsstrecken (Kurzhanteln)",
+    "thumb": "/exercises/images/dumbbell-skull-crusher/thumb.webp",
+    "start": "/exercises/images/dumbbell-skull-crusher/start.webp",
+    "end": "/exercises/images/dumbbell-skull-crusher/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "overhead-tricep-extension": {
+    "slug": "overhead-tricep-extension",
+    "name": "Trizepsdrücken über Kopf (Kurzhantel)",
+    "thumb": "/exercises/images/overhead-tricep-extension/thumb.webp",
+    "start": "/exercises/images/overhead-tricep-extension/start.webp",
+    "end": "/exercises/images/overhead-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-overhead-tricep-extension": {
+    "slug": "cable-overhead-tricep-extension",
+    "name": "Trizepsstrecken über Kopf am Kabel",
+    "thumb": "/exercises/images/cable-overhead-tricep-extension/thumb.webp",
+    "start": "/exercises/images/cable-overhead-tricep-extension/start.webp",
+    "end": "/exercises/images/cable-overhead-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "drag-curl": {
+    "slug": "drag-curl",
+    "name": "Drag Curls",
+    "thumb": "/exercises/images/drag-curl/thumb.webp",
+    "start": "/exercises/images/drag-curl/start.webp",
+    "end": "/exercises/images/drag-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Drag Curl"
+  },
+  "bench-dip": {
+    "slug": "bench-dip",
+    "name": "Dips an der Bank",
+    "thumb": "/exercises/images/bench-dip/thumb.webp",
+    "start": "/exercises/images/bench-dip/start.webp",
+    "end": "/exercises/images/bench-dip/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tricep-kickback": {
+    "slug": "tricep-kickback",
+    "name": "Trizeps-Kickbacks",
+    "thumb": "/exercises/images/tricep-kickback/thumb.webp",
+    "start": "/exercises/images/tricep-kickback/start.webp",
+    "end": "/exercises/images/tricep-kickback/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-kickback-tricep": {
+    "slug": "cable-kickback-tricep",
+    "name": "Trizeps-Kickbacks am Kabel",
+    "thumb": "/exercises/images/cable-kickback-tricep/thumb.webp",
+    "start": "/exercises/images/cable-kickback-tricep/start.webp",
+    "end": "/exercises/images/cable-kickback-tricep/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-back-squat": {
+    "slug": "barbell-back-squat",
+    "name": "Kniebeugen (Langhantel)",
+    "thumb": "/exercises/images/barbell-back-squat/thumb.webp",
+    "start": "/exercises/images/barbell-back-squat/start.webp",
+    "end": "/exercises/images/barbell-back-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "front-squat": {
+    "slug": "front-squat",
+    "name": "Frontkniebeugen",
+    "thumb": "/exercises/images/front-squat/thumb.webp",
+    "start": "/exercises/images/front-squat/start.webp",
+    "end": "/exercises/images/front-squat/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "jm-press": {
+    "slug": "jm-press",
+    "name": "JM Press",
+    "thumb": "/exercises/images/jm-press/thumb.webp",
+    "start": "/exercises/images/jm-press/start.webp",
+    "end": "/exercises/images/jm-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "JM Press"
+  },
+  "goblet-squat": {
+    "slug": "goblet-squat",
+    "name": "Goblet Squat",
+    "thumb": "/exercises/images/goblet-squat/thumb.webp",
+    "start": "/exercises/images/goblet-squat/start.webp",
+    "end": "/exercises/images/goblet-squat/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "machine-dip": {
+    "slug": "machine-dip",
+    "name": "Dipmaschine (sitzend)",
+    "thumb": "/exercises/images/machine-dip/thumb.webp",
+    "start": "/exercises/images/machine-dip/start.webp",
+    "end": "/exercises/images/machine-dip/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dip Machine"
+  },
+  "reverse-grip-barbell-curl": {
+    "slug": "reverse-grip-barbell-curl",
+    "name": "Reverse Curls (Langhantel)",
+    "thumb": "/exercises/images/reverse-grip-barbell-curl/thumb.webp",
+    "start": "/exercises/images/reverse-grip-barbell-curl/start.webp",
+    "end": "/exercises/images/reverse-grip-barbell-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Reverse Barbell Curl"
+  },
+  "box-squat-bodyweight": {
+    "slug": "box-squat-bodyweight",
+    "name": "Kniebeuge auf eine Box",
+    "thumb": "/exercises/images/box-squat-bodyweight/thumb.webp",
+    "start": "/exercises/images/box-squat-bodyweight/start.webp",
+    "end": "/exercises/images/box-squat-bodyweight/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "pendulum-squat": {
+    "slug": "pendulum-squat",
+    "name": "Pendulum Squat",
+    "thumb": "/exercises/images/pendulum-squat/thumb.webp",
+    "start": "/exercises/images/pendulum-squat/start.webp",
+    "end": "/exercises/images/pendulum-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-extension": {
+    "slug": "leg-extension",
+    "name": "Beinstrecker",
+    "thumb": "/exercises/images/leg-extension/thumb.webp",
+    "start": "/exercises/images/leg-extension/start.webp",
+    "end": "/exercises/images/leg-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-curl-lying": {
+    "slug": "leg-curl-lying",
+    "name": "Liegender Beinbeuger",
+    "thumb": "/exercises/images/leg-curl-lying/thumb.webp",
+    "start": "/exercises/images/leg-curl-lying/start.webp",
+    "end": "/exercises/images/leg-curl-lying/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bodyweight-squat": {
+    "slug": "bodyweight-squat",
+    "name": "Kniebeugen ohne Gewicht",
+    "thumb": "/exercises/images/bodyweight-squat/thumb.webp",
+    "start": "/exercises/images/bodyweight-squat/start.webp",
+    "end": "/exercises/images/bodyweight-squat/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Bodyweight Squat"
+  },
+  "dumbbell-romanian-deadlift": {
+    "slug": "dumbbell-romanian-deadlift",
+    "name": "Rumänisches Kreuzheben (Kurzhanteln)",
+    "thumb": "/exercises/images/dumbbell-romanian-deadlift/thumb.webp",
+    "start": "/exercises/images/dumbbell-romanian-deadlift/start.webp",
+    "end": "/exercises/images/dumbbell-romanian-deadlift/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hack-squat": {
+    "slug": "hack-squat",
+    "name": "Hackenschmidt-Kniebeugen",
+    "thumb": "/exercises/images/hack-squat/thumb.webp",
+    "start": "/exercises/images/hack-squat/start.webp",
+    "end": "/exercises/images/hack-squat/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Hack Squat"
+  },
+  "single-leg-rdl": {
+    "slug": "single-leg-rdl",
+    "name": "Einbeiniges rumänisches Kreuzheben",
+    "thumb": "/exercises/images/single-leg-rdl/thumb.webp",
+    "start": "/exercises/images/single-leg-rdl/start.webp",
+    "end": "/exercises/images/single-leg-rdl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-press": {
+    "slug": "leg-press",
+    "name": "Beinpresse",
+    "thumb": "/exercises/images/leg-press/thumb.webp",
+    "start": "/exercises/images/leg-press/start.webp",
+    "end": "/exercises/images/leg-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Leg Press"
+  },
+  "hip-thrust": {
+    "slug": "hip-thrust",
+    "name": "Hip Thrust (Langhantel)",
+    "thumb": "/exercises/images/hip-thrust/thumb.webp",
+    "start": "/exercises/images/hip-thrust/start.webp",
+    "end": "/exercises/images/hip-thrust/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-curl-seated": {
+    "slug": "leg-curl-seated",
+    "name": "Sitzender Beinbeuger",
+    "thumb": "/exercises/images/leg-curl-seated/thumb.webp",
+    "start": "/exercises/images/leg-curl-seated/start.webp",
+    "end": "/exercises/images/leg-curl-seated/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Seated Leg Curl"
+  },
+  "glute-bridge": {
+    "slug": "glute-bridge",
+    "name": "Glute Bridge",
+    "thumb": "/exercises/images/glute-bridge/thumb.webp",
+    "start": "/exercises/images/glute-bridge/start.webp",
+    "end": "/exercises/images/glute-bridge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "romanian-deadlift": {
+    "slug": "romanian-deadlift",
+    "name": "Rumänisches Kreuzheben",
+    "thumb": "/exercises/images/romanian-deadlift/thumb.webp",
+    "start": "/exercises/images/romanian-deadlift/start.webp",
+    "end": "/exercises/images/romanian-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Romanian Deadlift"
+  },
+  "walking-lunge": {
+    "slug": "walking-lunge",
+    "name": "Ausfallschritte gehend (Kurzhanteln)",
+    "thumb": "/exercises/images/walking-lunge/thumb.webp",
+    "start": "/exercises/images/walking-lunge/start.webp",
+    "end": "/exercises/images/walking-lunge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bulgarian-split-squat": {
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "thumb": "/exercises/images/bulgarian-split-squat/thumb.webp",
+    "start": "/exercises/images/bulgarian-split-squat/start.webp",
+    "end": "/exercises/images/bulgarian-split-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "step-up": {
+    "slug": "step-up",
+    "name": "Step-ups (Kurzhanteln)",
+    "thumb": "/exercises/images/step-up/thumb.webp",
+    "start": "/exercises/images/step-up/start.webp",
+    "end": "/exercises/images/step-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "reverse-lunge": {
+    "slug": "reverse-lunge",
+    "name": "Ausfallschritt rückwärts",
+    "thumb": "/exercises/images/reverse-lunge/thumb.webp",
+    "start": "/exercises/images/reverse-lunge/start.webp",
+    "end": "/exercises/images/reverse-lunge/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "nordic-ham-curl": {
+    "slug": "nordic-ham-curl",
+    "name": "Nordic Hamstring Curl",
+    "thumb": "/exercises/images/nordic-ham-curl/thumb.webp",
+    "start": "/exercises/images/nordic-ham-curl/start.webp",
+    "end": "/exercises/images/nordic-ham-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "split-squat": {
+    "slug": "split-squat",
+    "name": "Split Squat",
+    "thumb": "/exercises/images/split-squat/thumb.webp",
+    "start": "/exercises/images/split-squat/start.webp",
+    "end": "/exercises/images/split-squat/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "adductor-machine": {
+    "slug": "adductor-machine",
+    "name": "Adduktorenmaschine",
+    "thumb": "/exercises/images/adductor-machine/thumb.webp",
+    "start": "/exercises/images/adductor-machine/start.webp",
+    "end": "/exercises/images/adductor-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-glute-kickback": {
+    "slug": "cable-glute-kickback",
+    "name": "Kabel-Kickbacks",
+    "thumb": "/exercises/images/cable-glute-kickback/thumb.webp",
+    "start": "/exercises/images/cable-glute-kickback/start.webp",
+    "end": "/exercises/images/cable-glute-kickback/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-leg-glute-bridge": {
+    "slug": "single-leg-glute-bridge",
+    "name": "Einbeinige Glute Bridge",
+    "thumb": "/exercises/images/single-leg-glute-bridge/thumb.webp",
+    "start": "/exercises/images/single-leg-glute-bridge/start.webp",
+    "end": "/exercises/images/single-leg-glute-bridge/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Single Leg Glute Bridge"
+  },
+  "abductor-machine": {
+    "slug": "abductor-machine",
+    "name": "Abduktorenmaschine",
+    "thumb": "/exercises/images/abductor-machine/thumb.webp",
+    "start": "/exercises/images/abductor-machine/start.webp",
+    "end": "/exercises/images/abductor-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dips-triceps": {
+    "slug": "dips-triceps",
+    "name": "Dips (Trizepsfokus)",
+    "thumb": "/exercises/images/dips-triceps/thumb.webp",
+    "start": "/exercises/images/dips-triceps/start.webp",
+    "end": "/exercises/images/dips-triceps/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dips - Triceps Version"
+  },
+  "bicycle-crunch": {
+    "slug": "bicycle-crunch",
+    "name": "Bicycle Crunches",
+    "thumb": "/exercises/images/bicycle-crunch/thumb.webp",
+    "start": "/exercises/images/bicycle-crunch/start.webp",
+    "end": "/exercises/images/bicycle-crunch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hanging-knee-raise": {
+    "slug": "hanging-knee-raise",
+    "name": "Hängendes Knieheben",
+    "thumb": "/exercises/images/hanging-knee-raise/thumb.webp",
+    "start": "/exercises/images/hanging-knee-raise/start.webp",
+    "end": "/exercises/images/hanging-knee-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lying-leg-raise": {
+    "slug": "lying-leg-raise",
+    "name": "Beinheben liegend",
+    "thumb": "/exercises/images/lying-leg-raise/thumb.webp",
+    "start": "/exercises/images/lying-leg-raise/start.webp",
+    "end": "/exercises/images/lying-leg-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "crunch": {
+    "slug": "crunch",
+    "name": "Crunches",
+    "thumb": "/exercises/images/crunch/thumb.webp",
+    "start": "/exercises/images/crunch/start.webp",
+    "end": "/exercises/images/crunch/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Crunches"
+  },
+  "knee-plank": {
+    "slug": "knee-plank",
+    "name": "Unterarmstütz auf den Knien",
+    "thumb": "/exercises/images/knee-plank/thumb.webp",
+    "start": "/exercises/images/knee-plank/start.webp",
+    "end": "/exercises/images/knee-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hanging-leg-raise": {
+    "slug": "hanging-leg-raise",
+    "name": "Hängendes Beinheben",
+    "thumb": "/exercises/images/hanging-leg-raise/thumb.webp",
+    "start": "/exercises/images/hanging-leg-raise/start.webp",
+    "end": "/exercises/images/hanging-leg-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Hanging Leg Raise"
+  },
+  "reverse-crunch": {
+    "slug": "reverse-crunch",
+    "name": "Reverse Crunches",
+    "thumb": "/exercises/images/reverse-crunch/thumb.webp",
+    "start": "/exercises/images/reverse-crunch/start.webp",
+    "end": "/exercises/images/reverse-crunch/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Reverse Crunch"
+  },
+  "side-plank": {
+    "slug": "side-plank",
+    "name": "Seitstütz",
+    "thumb": "/exercises/images/side-plank/thumb.webp",
+    "start": "/exercises/images/side-plank/start.webp",
+    "end": "/exercises/images/side-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ab-wheel-rollout": {
+    "slug": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "thumb": "/exercises/images/ab-wheel-rollout/thumb.webp",
+    "start": "/exercises/images/ab-wheel-rollout/start.webp",
+    "end": "/exercises/images/ab-wheel-rollout/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ab-wheel-kneeling": {
+    "slug": "ab-wheel-kneeling",
+    "name": "Ab Wheel mit verkürztem Weg",
+    "thumb": "/exercises/images/ab-wheel-kneeling/thumb.webp",
+    "start": "/exercises/images/ab-wheel-kneeling/start.webp",
+    "end": "/exercises/images/ab-wheel-kneeling/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bird-dog": {
+    "slug": "bird-dog",
+    "name": "Bird Dog",
+    "thumb": "/exercises/images/bird-dog/thumb.webp",
+    "start": "/exercises/images/bird-dog/start.webp",
+    "end": "/exercises/images/bird-dog/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plank": {
+    "slug": "plank",
+    "name": "Unterarmstütz (Plank)",
+    "thumb": "/exercises/images/plank/thumb.webp",
+    "start": "/exercises/images/plank/start.webp",
+    "end": "/exercises/images/plank/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Plank"
+  },
+  "hollow-body-hold": {
+    "slug": "hollow-body-hold",
+    "name": "Hollow Body Hold",
+    "thumb": "/exercises/images/hollow-body-hold/thumb.webp",
+    "start": "/exercises/images/hollow-body-hold/start.webp",
+    "end": "/exercises/images/hollow-body-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dead-bug": {
+    "slug": "dead-bug",
+    "name": "Dead Bug",
+    "thumb": "/exercises/images/dead-bug/thumb.webp",
+    "start": "/exercises/images/dead-bug/start.webp",
+    "end": "/exercises/images/dead-bug/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Dead Bug"
+  },
+  "pallof-press": {
+    "slug": "pallof-press",
+    "name": "Pallof Press",
+    "thumb": "/exercises/images/pallof-press/thumb.webp",
+    "start": "/exercises/images/pallof-press/start.webp",
+    "end": "/exercises/images/pallof-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Pallof Press"
+  },
+  "v-up": {
+    "slug": "v-up",
+    "name": "V-Ups",
+    "thumb": "/exercises/images/v-up/thumb.webp",
+    "start": "/exercises/images/v-up/start.webp",
+    "end": "/exercises/images/v-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-crunch": {
+    "slug": "cable-crunch",
+    "name": "Kabel-Crunches",
+    "thumb": "/exercises/images/cable-crunch/thumb.webp",
+    "start": "/exercises/images/cable-crunch/start.webp",
+    "end": "/exercises/images/cable-crunch/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Crunch"
+  },
+  "single-leg-calf-raise": {
+    "slug": "single-leg-calf-raise",
+    "name": "Einbeiniges Wadenheben",
+    "thumb": "/exercises/images/single-leg-calf-raise/thumb.webp",
+    "start": "/exercises/images/single-leg-calf-raise/start.webp",
+    "end": "/exercises/images/single-leg-calf-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "standing-calf-raise": {
+    "slug": "standing-calf-raise",
+    "name": "Wadenheben stehend (Maschine)",
+    "thumb": "/exercises/images/standing-calf-raise/thumb.webp",
+    "start": "/exercises/images/standing-calf-raise/start.webp",
+    "end": "/exercises/images/standing-calf-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "tibialis-raise": {
+    "slug": "tibialis-raise",
+    "name": "Tibialis Raise",
+    "thumb": "/exercises/images/tibialis-raise/thumb.webp",
+    "start": "/exercises/images/tibialis-raise/start.webp",
+    "end": "/exercises/images/tibialis-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "russian-twist": {
+    "slug": "russian-twist",
+    "name": "Russian Twist",
+    "thumb": "/exercises/images/russian-twist/thumb.webp",
+    "start": "/exercises/images/russian-twist/start.webp",
+    "end": "/exercises/images/russian-twist/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Russian Twist"
+  },
+  "reverse-wrist-curl": {
+    "slug": "reverse-wrist-curl",
+    "name": "Reverse Handgelenkcurls",
+    "thumb": "/exercises/images/reverse-wrist-curl/thumb.webp",
+    "start": "/exercises/images/reverse-wrist-curl/start.webp",
+    "end": "/exercises/images/reverse-wrist-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wrist-curl": {
+    "slug": "wrist-curl",
+    "name": "Handgelenkcurls",
+    "thumb": "/exercises/images/wrist-curl/thumb.webp",
+    "start": "/exercises/images/wrist-curl/start.webp",
+    "end": "/exercises/images/wrist-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "mountain-climber-cardio": {
+    "slug": "mountain-climber-cardio",
+    "name": "Mountain Climbers",
+    "thumb": "/exercises/images/mountain-climber-cardio/thumb.webp",
+    "start": "/exercises/images/mountain-climber-cardio/start.webp",
+    "end": "/exercises/images/mountain-climber-cardio/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Mountain Climbers"
+  },
+  "dead-hang": {
+    "slug": "dead-hang",
+    "name": "Dead Hang",
+    "thumb": "/exercises/images/dead-hang/thumb.webp",
+    "start": "/exercises/images/dead-hang/start.webp",
+    "end": "/exercises/images/dead-hang/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "farmer-walk": {
+    "slug": "farmer-walk",
+    "name": "Farmer's Walk",
+    "thumb": "/exercises/images/farmer-walk/thumb.webp",
+    "start": "/exercises/images/farmer-walk/start.webp",
+    "end": "/exercises/images/farmer-walk/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "incline-walk-treadmill": {
+    "slug": "incline-walk-treadmill",
+    "name": "Bergaufgehen auf dem Laufband",
+    "thumb": "/exercises/images/incline-walk-treadmill/thumb.webp",
+    "start": "/exercises/images/incline-walk-treadmill/start.webp",
+    "end": "/exercises/images/incline-walk-treadmill/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "walking": {
+    "slug": "walking",
+    "name": "Zügiges Gehen",
+    "thumb": "/exercises/images/walking/thumb.webp",
+    "start": "/exercises/images/walking/start.webp",
+    "end": "/exercises/images/walking/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "jogging": {
+    "slug": "jogging",
+    "name": "Joggen",
+    "thumb": "/exercises/images/jogging/thumb.webp",
+    "start": "/exercises/images/jogging/start.webp",
+    "end": "/exercises/images/jogging/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-calf-raise": {
+    "slug": "seated-calf-raise",
+    "name": "Wadenheben sitzend",
+    "thumb": "/exercises/images/seated-calf-raise/thumb.webp",
+    "start": "/exercises/images/seated-calf-raise/start.webp",
+    "end": "/exercises/images/seated-calf-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Seated Calf Raise"
+  },
+  "sprint-intervals": {
+    "slug": "sprint-intervals",
+    "name": "Sprint-Intervalle",
+    "thumb": "/exercises/images/sprint-intervals/thumb.webp",
+    "start": "/exercises/images/sprint-intervals/start.webp",
+    "end": "/exercises/images/sprint-intervals/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "stationary-cycling": {
+    "slug": "stationary-cycling",
+    "name": "Ergometer",
+    "thumb": "/exercises/images/stationary-cycling/thumb.webp",
+    "start": "/exercises/images/stationary-cycling/start.webp",
+    "end": "/exercises/images/stationary-cycling/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "assault-bike": {
+    "slug": "assault-bike",
+    "name": "AirBike",
+    "thumb": "/exercises/images/assault-bike/thumb.webp",
+    "start": "/exercises/images/assault-bike/start.webp",
+    "end": "/exercises/images/assault-bike/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "rowing-machine": {
+    "slug": "rowing-machine",
+    "name": "Rudergerät",
+    "thumb": "/exercises/images/rowing-machine/thumb.webp",
+    "start": "/exercises/images/rowing-machine/start.webp",
+    "end": "/exercises/images/rowing-machine/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wrist-roller": {
+    "slug": "wrist-roller",
+    "name": "Wrist Roller",
+    "thumb": "/exercises/images/wrist-roller/thumb.webp",
+    "start": "/exercises/images/wrist-roller/start.webp",
+    "end": "/exercises/images/wrist-roller/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Wrist Roller"
+  },
+  "treadmill-running": {
+    "slug": "treadmill-running",
+    "name": "Laufen auf dem Laufband",
+    "thumb": "/exercises/images/treadmill-running/thumb.webp",
+    "start": "/exercises/images/treadmill-running/start.webp",
+    "end": "/exercises/images/treadmill-running/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Running, Treadmill"
+  },
+  "jump-rope-cardio": {
+    "slug": "jump-rope-cardio",
+    "name": "Seilspringen",
+    "thumb": "/exercises/images/jump-rope-cardio/thumb.webp",
+    "start": "/exercises/images/jump-rope-cardio/start.webp",
+    "end": "/exercises/images/jump-rope-cardio/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "burpee": {
+    "slug": "burpee",
+    "name": "Burpees",
+    "thumb": "/exercises/images/burpee/thumb.webp",
+    "start": "/exercises/images/burpee/start.webp",
+    "end": "/exercises/images/burpee/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "jumping-jacks": {
+    "slug": "jumping-jacks",
+    "name": "Hampelmann",
+    "thumb": "/exercises/images/jumping-jacks/thumb.webp",
+    "start": "/exercises/images/jumping-jacks/start.webp",
+    "end": "/exercises/images/jumping-jacks/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "battle-ropes": {
+    "slug": "battle-ropes",
+    "name": "Battle Ropes",
+    "thumb": "/exercises/images/battle-ropes/thumb.webp",
+    "start": "/exercises/images/battle-ropes/start.webp",
+    "end": "/exercises/images/battle-ropes/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "swimming-laps": {
+    "slug": "swimming-laps",
+    "name": "Schwimmen (Bahnen)",
+    "thumb": "/exercises/images/swimming-laps/thumb.webp",
+    "start": "/exercises/images/swimming-laps/start.webp",
+    "end": "/exercises/images/swimming-laps/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hiking": {
+    "slug": "hiking",
+    "name": "Wandern",
+    "thumb": "/exercises/images/hiking/thumb.webp",
+    "start": "/exercises/images/hiking/start.webp",
+    "end": "/exercises/images/hiking/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ski-erg": {
+    "slug": "ski-erg",
+    "name": "SkiErg",
+    "thumb": "/exercises/images/ski-erg/thumb.webp",
+    "start": "/exercises/images/ski-erg/start.webp",
+    "end": "/exercises/images/ski-erg/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-swing": {
+    "slug": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "thumb": "/exercises/images/kettlebell-swing/thumb.webp",
+    "start": "/exercises/images/kettlebell-swing/start.webp",
+    "end": "/exercises/images/kettlebell-swing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-goblet-squat": {
+    "slug": "kettlebell-goblet-squat",
+    "name": "Goblet Squat mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-goblet-squat/thumb.webp",
+    "start": "/exercises/images/kettlebell-goblet-squat/start.webp",
+    "end": "/exercises/images/kettlebell-goblet-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "elliptical-trainer": {
+    "slug": "elliptical-trainer",
+    "name": "Crosstrainer",
+    "thumb": "/exercises/images/elliptical-trainer/thumb.webp",
+    "start": "/exercises/images/elliptical-trainer/start.webp",
+    "end": "/exercises/images/elliptical-trainer/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Elliptical Trainer"
+  },
+  "kettlebell-clean": {
+    "slug": "kettlebell-clean",
+    "name": "Kettlebell Clean",
+    "thumb": "/exercises/images/kettlebell-clean/thumb.webp",
+    "start": "/exercises/images/kettlebell-clean/start.webp",
+    "end": "/exercises/images/kettlebell-clean/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "stair-climber": {
+    "slug": "stair-climber",
+    "name": "Stairmaster",
+    "thumb": "/exercises/images/stair-climber/thumb.webp",
+    "start": "/exercises/images/stair-climber/start.webp",
+    "end": "/exercises/images/stair-climber/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Stairmaster"
+  },
+  "sled-push": {
+    "slug": "sled-push",
+    "name": "Schlittenschieben",
+    "thumb": "/exercises/images/sled-push/thumb.webp",
+    "start": "/exercises/images/sled-push/start.webp",
+    "end": "/exercises/images/sled-push/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Sled Push"
+  },
+  "kettlebell-snatch": {
+    "slug": "kettlebell-snatch",
+    "name": "Kettlebell Snatch",
+    "thumb": "/exercises/images/kettlebell-snatch/thumb.webp",
+    "start": "/exercises/images/kettlebell-snatch/start.webp",
+    "end": "/exercises/images/kettlebell-snatch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "turkish-get-up": {
+    "slug": "turkish-get-up",
+    "name": "Turkish Get-up",
+    "thumb": "/exercises/images/turkish-get-up/thumb.webp",
+    "start": "/exercises/images/turkish-get-up/start.webp",
+    "end": "/exercises/images/turkish-get-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-row": {
+    "slug": "kettlebell-row",
+    "name": "Kettlebell-Rudern einarmig",
+    "thumb": "/exercises/images/kettlebell-row/thumb.webp",
+    "start": "/exercises/images/kettlebell-row/start.webp",
+    "end": "/exercises/images/kettlebell-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-row": {
+    "slug": "trx-row",
+    "name": "TRX-Rudern",
+    "thumb": "/exercises/images/trx-row/thumb.webp",
+    "start": "/exercises/images/trx-row/start.webp",
+    "end": "/exercises/images/trx-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-chest-press": {
+    "slug": "trx-chest-press",
+    "name": "TRX-Brustdrücken",
+    "thumb": "/exercises/images/trx-chest-press/thumb.webp",
+    "start": "/exercises/images/trx-chest-press/start.webp",
+    "end": "/exercises/images/trx-chest-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-pike": {
+    "slug": "trx-pike",
+    "name": "TRX Pike",
+    "thumb": "/exercises/images/trx-pike/thumb.webp",
+    "start": "/exercises/images/trx-pike/start.webp",
+    "end": "/exercises/images/trx-pike/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "trx-hamstring-curl": {
+    "slug": "trx-hamstring-curl",
+    "name": "TRX-Beinbeuger",
+    "thumb": "/exercises/images/trx-hamstring-curl/thumb.webp",
+    "start": "/exercises/images/trx-hamstring-curl/start.webp",
+    "end": "/exercises/images/trx-hamstring-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ring-dip": {
+    "slug": "ring-dip",
+    "name": "Dips an den Ringen",
+    "thumb": "/exercises/images/ring-dip/thumb.webp",
+    "start": "/exercises/images/ring-dip/start.webp",
+    "end": "/exercises/images/ring-dip/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "l-sit": {
+    "slug": "l-sit",
+    "name": "L-Sitz",
+    "thumb": "/exercises/images/l-sit/thumb.webp",
+    "start": "/exercises/images/l-sit/start.webp",
+    "end": "/exercises/images/l-sit/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "muscle-up": {
+    "slug": "muscle-up",
+    "name": "Muscle-up",
+    "thumb": "/exercises/images/muscle-up/thumb.webp",
+    "start": "/exercises/images/muscle-up/start.webp",
+    "end": "/exercises/images/muscle-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "pistol-squat": {
+    "slug": "pistol-squat",
+    "name": "Pistol Squat",
+    "thumb": "/exercises/images/pistol-squat/thumb.webp",
+    "start": "/exercises/images/pistol-squat/start.webp",
+    "end": "/exercises/images/pistol-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "handstand-push-up": {
+    "slug": "handstand-push-up",
+    "name": "Handstand-Liegestütz an der Wand",
+    "thumb": "/exercises/images/handstand-push-up/thumb.webp",
+    "start": "/exercises/images/handstand-push-up/start.webp",
+    "end": "/exercises/images/handstand-push-up/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "sissy-squat": {
+    "slug": "sissy-squat",
+    "name": "Sissy Squat",
+    "thumb": "/exercises/images/sissy-squat/thumb.webp",
+    "start": "/exercises/images/sissy-squat/start.webp",
+    "end": "/exercises/images/sissy-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-windmill": {
+    "slug": "kettlebell-windmill",
+    "name": "Kettlebell Windmill",
+    "thumb": "/exercises/images/kettlebell-windmill/thumb.webp",
+    "start": "/exercises/images/kettlebell-windmill/start.webp",
+    "end": "/exercises/images/kettlebell-windmill/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Kettlebell Windmill"
+  },
+  "wall-sit": {
+    "slug": "wall-sit",
+    "name": "Wandsitzen",
+    "thumb": "/exercises/images/wall-sit/thumb.webp",
+    "start": "/exercises/images/wall-sit/start.webp",
+    "end": "/exercises/images/wall-sit/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "zercher-squat": {
+    "slug": "zercher-squat",
+    "name": "Zercher Squat",
+    "thumb": "/exercises/images/zercher-squat/thumb.webp",
+    "start": "/exercises/images/zercher-squat/start.webp",
+    "end": "/exercises/images/zercher-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "belt-squat": {
+    "slug": "belt-squat",
+    "name": "Belt Squat",
+    "thumb": "/exercises/images/belt-squat/thumb.webp",
+    "start": "/exercises/images/belt-squat/start.webp",
+    "end": "/exercises/images/belt-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "curtsy-lunge": {
+    "slug": "curtsy-lunge",
+    "name": "Curtsy Lunge",
+    "thumb": "/exercises/images/curtsy-lunge/thumb.webp",
+    "start": "/exercises/images/curtsy-lunge/start.webp",
+    "end": "/exercises/images/curtsy-lunge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lateral-lunge": {
+    "slug": "lateral-lunge",
+    "name": "Seitlicher Ausfallschritt",
+    "thumb": "/exercises/images/lateral-lunge/thumb.webp",
+    "start": "/exercises/images/lateral-lunge/start.webp",
+    "end": "/exercises/images/lateral-lunge/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cossack-squat": {
+    "slug": "cossack-squat",
+    "name": "Cossack Squat",
+    "thumb": "/exercises/images/cossack-squat/thumb.webp",
+    "start": "/exercises/images/cossack-squat/start.webp",
+    "end": "/exercises/images/cossack-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "copenhagen-plank": {
+    "slug": "copenhagen-plank",
+    "name": "Copenhagen Plank",
+    "thumb": "/exercises/images/copenhagen-plank/thumb.webp",
+    "start": "/exercises/images/copenhagen-plank/start.webp",
+    "end": "/exercises/images/copenhagen-plank/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-pull-through": {
+    "slug": "cable-pull-through",
+    "name": "Cable Pull-Through",
+    "thumb": "/exercises/images/cable-pull-through/thumb.webp",
+    "start": "/exercises/images/cable-pull-through/start.webp",
+    "end": "/exercises/images/cable-pull-through/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "frog-pump": {
+    "slug": "frog-pump",
+    "name": "Frog Pumps",
+    "thumb": "/exercises/images/frog-pump/thumb.webp",
+    "start": "/exercises/images/frog-pump/start.webp",
+    "end": "/exercises/images/frog-pump/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "incline-bench-cable-fly": {
+    "slug": "incline-bench-cable-fly",
+    "name": "Schrägbank-Flys am Kabel",
+    "thumb": "/exercises/images/incline-bench-cable-fly/thumb.webp",
+    "start": "/exercises/images/incline-bench-cable-fly/start.webp",
+    "end": "/exercises/images/incline-bench-cable-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "box-squat": {
+    "slug": "box-squat",
+    "name": "Box Squat (Langhantel)",
+    "thumb": "/exercises/images/box-squat/thumb.webp",
+    "start": "/exercises/images/box-squat/start.webp",
+    "end": "/exercises/images/box-squat/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Box Squat"
+  },
+  "smith-machine-squat": {
+    "slug": "smith-machine-squat",
+    "name": "Kniebeugen an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-squat/thumb.webp",
+    "start": "/exercises/images/smith-machine-squat/start.webp",
+    "end": "/exercises/images/smith-machine-squat/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Squat"
+  },
+  "single-arm-dumbbell-press": {
+    "slug": "single-arm-dumbbell-press",
+    "name": "Einarmiges Kurzhanteldrücken",
+    "thumb": "/exercises/images/single-arm-dumbbell-press/thumb.webp",
+    "start": "/exercises/images/single-arm-dumbbell-press/start.webp",
+    "end": "/exercises/images/single-arm-dumbbell-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "deficit-push-up": {
+    "slug": "deficit-push-up",
+    "name": "Defizit-Liegestütz",
+    "thumb": "/exercises/images/deficit-push-up/thumb.webp",
+    "start": "/exercises/images/deficit-push-up/start.webp",
+    "end": "/exercises/images/deficit-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lat-pulldown-underhand": {
+    "slug": "lat-pulldown-underhand",
+    "name": "Latzug im Untergriff",
+    "thumb": "/exercises/images/lat-pulldown-underhand/thumb.webp",
+    "start": "/exercises/images/lat-pulldown-underhand/start.webp",
+    "end": "/exercises/images/lat-pulldown-underhand/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seal-row": {
+    "slug": "seal-row",
+    "name": "Seal Row",
+    "thumb": "/exercises/images/seal-row/thumb.webp",
+    "start": "/exercises/images/seal-row/start.webp",
+    "end": "/exercises/images/seal-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "renegade-row": {
+    "slug": "renegade-row",
+    "name": "Renegade Row",
+    "thumb": "/exercises/images/renegade-row/thumb.webp",
+    "start": "/exercises/images/renegade-row/start.webp",
+    "end": "/exercises/images/renegade-row/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "prone-y-t-w": {
+    "slug": "prone-y-t-w",
+    "name": "Y-T-W-Heben bäuchlings",
+    "thumb": "/exercises/images/prone-y-t-w/thumb.webp",
+    "start": "/exercises/images/prone-y-t-w/start.webp",
+    "end": "/exercises/images/prone-y-t-w/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "wall-slide": {
+    "slug": "wall-slide",
+    "name": "Wall Slides",
+    "thumb": "/exercises/images/wall-slide/thumb.webp",
+    "start": "/exercises/images/wall-slide/start.webp",
+    "end": "/exercises/images/wall-slide/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lu-raise": {
+    "slug": "lu-raise",
+    "name": "Lu Raise",
+    "thumb": "/exercises/images/lu-raise/thumb.webp",
+    "start": "/exercises/images/lu-raise/start.webp",
+    "end": "/exercises/images/lu-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "glute-ham-raise": {
+    "slug": "glute-ham-raise",
+    "name": "Glute Ham Raise",
+    "thumb": "/exercises/images/glute-ham-raise/thumb.webp",
+    "start": "/exercises/images/glute-ham-raise/start.webp",
+    "end": "/exercises/images/glute-ham-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Glute Ham Raise"
+  },
+  "dumbbell-upright-row": {
+    "slug": "dumbbell-upright-row",
+    "name": "Aufrechtes Rudern (Kurzhanteln)",
+    "thumb": "/exercises/images/dumbbell-upright-row/thumb.webp",
+    "start": "/exercises/images/dumbbell-upright-row/start.webp",
+    "end": "/exercises/images/dumbbell-upright-row/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "scapular-pull-up": {
+    "slug": "scapular-pull-up",
+    "name": "Schulterblatt-Klimmzug",
+    "thumb": "/exercises/images/scapular-pull-up/thumb.webp",
+    "start": "/exercises/images/scapular-pull-up/start.webp",
+    "end": "/exercises/images/scapular-pull-up/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Scapular Pull-Up"
+  },
+  "incline-hammer-curl": {
+    "slug": "incline-hammer-curl",
+    "name": "Hammercurls auf der Schrägbank",
+    "thumb": "/exercises/images/incline-hammer-curl/thumb.webp",
+    "start": "/exercises/images/incline-hammer-curl/start.webp",
+    "end": "/exercises/images/incline-hammer-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cable-hammer-curl": {
+    "slug": "cable-hammer-curl",
+    "name": "Hammercurls am Kabel (Seil)",
+    "thumb": "/exercises/images/cable-hammer-curl/thumb.webp",
+    "start": "/exercises/images/cable-hammer-curl/start.webp",
+    "end": "/exercises/images/cable-hammer-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "chin-up-negative": {
+    "slug": "chin-up-negative",
+    "name": "Negativ-Klimmzug im Untergriff",
+    "thumb": "/exercises/images/chin-up-negative/thumb.webp",
+    "start": "/exercises/images/chin-up-negative/start.webp",
+    "end": "/exercises/images/chin-up-negative/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "bodyweight-tricep-extension": {
+    "slug": "bodyweight-tricep-extension",
+    "name": "Trizepsstrecken mit Körpergewicht",
+    "thumb": "/exercises/images/bodyweight-tricep-extension/thumb.webp",
+    "start": "/exercises/images/bodyweight-tricep-extension/start.webp",
+    "end": "/exercises/images/bodyweight-tricep-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-barbell-press": {
+    "slug": "seated-barbell-press",
+    "name": "Schulterdrücken sitzend (Langhantel)",
+    "thumb": "/exercises/images/seated-barbell-press/thumb.webp",
+    "start": "/exercises/images/seated-barbell-press/start.webp",
+    "end": "/exercises/images/seated-barbell-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Seated Barbell Military Press"
+  },
+  "farmer-carry-trap-bar": {
+    "slug": "farmer-carry-trap-bar",
+    "name": "Farmer's Carry mit Trap Bar",
+    "thumb": "/exercises/images/farmer-carry-trap-bar/thumb.webp",
+    "start": "/exercises/images/farmer-carry-trap-bar/start.webp",
+    "end": "/exercises/images/farmer-carry-trap-bar/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "smith-machine-shoulder-press": {
+    "slug": "smith-machine-shoulder-press",
+    "name": "Schulterdrücken an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-shoulder-press/thumb.webp",
+    "start": "/exercises/images/smith-machine-shoulder-press/start.webp",
+    "end": "/exercises/images/smith-machine-shoulder-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Overhead Shoulder Press"
+  },
+  "suitcase-carry": {
+    "slug": "suitcase-carry",
+    "name": "Suitcase Carry",
+    "thumb": "/exercises/images/suitcase-carry/thumb.webp",
+    "start": "/exercises/images/suitcase-carry/start.webp",
+    "end": "/exercises/images/suitcase-carry/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "towel-pull-up": {
+    "slug": "towel-pull-up",
+    "name": "Handtuch-Klimmzug",
+    "thumb": "/exercises/images/towel-pull-up/thumb.webp",
+    "start": "/exercises/images/towel-pull-up/start.webp",
+    "end": "/exercises/images/towel-pull-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "overhead-cable-curl": {
+    "slug": "overhead-cable-curl",
+    "name": "Kabelcurls über Kopf",
+    "thumb": "/exercises/images/overhead-cable-curl/thumb.webp",
+    "start": "/exercises/images/overhead-cable-curl/start.webp",
+    "end": "/exercises/images/overhead-cable-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Overhead Cable Curl"
+  },
+  "tate-press": {
+    "slug": "tate-press",
+    "name": "Tate Press",
+    "thumb": "/exercises/images/tate-press/thumb.webp",
+    "start": "/exercises/images/tate-press/start.webp",
+    "end": "/exercises/images/tate-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Tate Press"
+  },
+  "donkey-calf-raise": {
+    "slug": "donkey-calf-raise",
+    "name": "Donkey Calf Raise",
+    "thumb": "/exercises/images/donkey-calf-raise/thumb.webp",
+    "start": "/exercises/images/donkey-calf-raise/start.webp",
+    "end": "/exercises/images/donkey-calf-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "box-jumps": {
+    "slug": "box-jumps",
+    "name": "Box Jumps",
+    "thumb": "/exercises/images/box-jumps/thumb.webp",
+    "start": "/exercises/images/box-jumps/start.webp",
+    "end": "/exercises/images/box-jumps/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "leg-press-calf-raise": {
+    "slug": "leg-press-calf-raise",
+    "name": "Wadenheben an der Beinpresse",
+    "thumb": "/exercises/images/leg-press-calf-raise/thumb.webp",
+    "start": "/exercises/images/leg-press-calf-raise/start.webp",
+    "end": "/exercises/images/leg-press-calf-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "jump-squat": {
+    "slug": "jump-squat",
+    "name": "Sprungkniebeugen",
+    "thumb": "/exercises/images/jump-squat/thumb.webp",
+    "start": "/exercises/images/jump-squat/start.webp",
+    "end": "/exercises/images/jump-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "high-knees": {
+    "slug": "high-knees",
+    "name": "Kniehebelauf",
+    "thumb": "/exercises/images/high-knees/thumb.webp",
+    "start": "/exercises/images/high-knees/start.webp",
+    "end": "/exercises/images/high-knees/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "shuttle-run": {
+    "slug": "shuttle-run",
+    "name": "Pendellauf",
+    "thumb": "/exercises/images/shuttle-run/thumb.webp",
+    "start": "/exercises/images/shuttle-run/start.webp",
+    "end": "/exercises/images/shuttle-run/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "sled-pull": {
+    "slug": "sled-pull",
+    "name": "Schlittenziehen",
+    "thumb": "/exercises/images/sled-pull/thumb.webp",
+    "start": "/exercises/images/sled-pull/start.webp",
+    "end": "/exercises/images/sled-pull/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plate-pinch": {
+    "slug": "plate-pinch",
+    "name": "Hantelscheiben-Pinch",
+    "thumb": "/exercises/images/plate-pinch/thumb.webp",
+    "start": "/exercises/images/plate-pinch/start.webp",
+    "end": "/exercises/images/plate-pinch/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Plate Pinch"
+  },
+  "stair-climbing": {
+    "slug": "stair-climbing",
+    "name": "Treppensteigen",
+    "thumb": "/exercises/images/stair-climbing/thumb.webp",
+    "start": "/exercises/images/stair-climbing/start.webp",
+    "end": "/exercises/images/stair-climbing/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "spin-bike": {
+    "slug": "spin-bike",
+    "name": "Spinning-Rad",
+    "thumb": "/exercises/images/spin-bike/thumb.webp",
+    "start": "/exercises/images/spin-bike/start.webp",
+    "end": "/exercises/images/spin-bike/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "outdoor-cycling": {
+    "slug": "outdoor-cycling",
+    "name": "Radfahren im Freien",
+    "thumb": "/exercises/images/outdoor-cycling/thumb.webp",
+    "start": "/exercises/images/outdoor-cycling/start.webp",
+    "end": "/exercises/images/outdoor-cycling/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "smith-machine-calf-raise": {
+    "slug": "smith-machine-calf-raise",
+    "name": "Wadenheben an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-calf-raise/thumb.webp",
+    "start": "/exercises/images/smith-machine-calf-raise/start.webp",
+    "end": "/exercises/images/smith-machine-calf-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Calf Raise"
+  },
+  "dumbbell-squeeze-press": {
+    "slug": "dumbbell-squeeze-press",
+    "name": "Squeeze Press auf der Schrägbank",
+    "thumb": "/exercises/images/dumbbell-squeeze-press/thumb.webp",
+    "start": "/exercises/images/dumbbell-squeeze-press/start.webp",
+    "end": "/exercises/images/dumbbell-squeeze-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-chest-fly": {
+    "slug": "band-chest-fly",
+    "name": "Brust-Flys mit Widerstandsband",
+    "thumb": "/exercises/images/band-chest-fly/thumb.webp",
+    "start": "/exercises/images/band-chest-fly/start.webp",
+    "end": "/exercises/images/band-chest-fly/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "pseudo-planche-push-up": {
+    "slug": "pseudo-planche-push-up",
+    "name": "Pseudo-Planche-Liegestütz",
+    "thumb": "/exercises/images/pseudo-planche-push-up/thumb.webp",
+    "start": "/exercises/images/pseudo-planche-push-up/start.webp",
+    "end": "/exercises/images/pseudo-planche-push-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-pullover-lat": {
+    "slug": "dumbbell-pullover-lat",
+    "name": "Kurzhantel-Pullover mit Latfokus",
+    "thumb": "/exercises/images/dumbbell-pullover-lat/thumb.webp",
+    "start": "/exercises/images/dumbbell-pullover-lat/start.webp",
+    "end": "/exercises/images/dumbbell-pullover-lat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "lat-pulldown-single-arm-kneeling": {
+    "slug": "lat-pulldown-single-arm-kneeling",
+    "name": "Kniender einarmiger Kabelzug von oben",
+    "thumb": "/exercises/images/lat-pulldown-single-arm-kneeling/thumb.webp",
+    "start": "/exercises/images/lat-pulldown-single-arm-kneeling/start.webp",
+    "end": "/exercises/images/lat-pulldown-single-arm-kneeling/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "back-extension-45": {
+    "slug": "back-extension-45",
+    "name": "Rückenstrecker 45 Grad",
+    "thumb": "/exercises/images/back-extension-45/thumb.webp",
+    "start": "/exercises/images/back-extension-45/start.webp",
+    "end": "/exercises/images/back-extension-45/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "cable-chest-press": {
+    "slug": "cable-chest-press",
+    "name": "Brustdrücken am Kabelzug stehend",
+    "thumb": "/exercises/images/cable-chest-press/thumb.webp",
+    "start": "/exercises/images/cable-chest-press/start.webp",
+    "end": "/exercises/images/cable-chest-press/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Chest Press"
+  },
+  "dumbbell-shrug-incline": {
+    "slug": "dumbbell-shrug-incline",
+    "name": "Shrugs auf der Schrägbank",
+    "thumb": "/exercises/images/dumbbell-shrug-incline/thumb.webp",
+    "start": "/exercises/images/dumbbell-shrug-incline/start.webp",
+    "end": "/exercises/images/dumbbell-shrug-incline/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "rope-straight-arm-pulldown": {
+    "slug": "rope-straight-arm-pulldown",
+    "name": "Überzüge am Seil",
+    "thumb": "/exercises/images/rope-straight-arm-pulldown/thumb.webp",
+    "start": "/exercises/images/rope-straight-arm-pulldown/start.webp",
+    "end": "/exercises/images/rope-straight-arm-pulldown/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Rope Straight-Arm Pulldown"
+  },
+  "reverse-hyperextension": {
+    "slug": "reverse-hyperextension",
+    "name": "Reverse Hyperextension",
+    "thumb": "/exercises/images/reverse-hyperextension/thumb.webp",
+    "start": "/exercises/images/reverse-hyperextension/start.webp",
+    "end": "/exercises/images/reverse-hyperextension/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Reverse Hyperextension"
+  },
+  "z-press": {
+    "slug": "z-press",
+    "name": "Z-Press",
+    "thumb": "/exercises/images/z-press/thumb.webp",
+    "start": "/exercises/images/z-press/start.webp",
+    "end": "/exercises/images/z-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "half-kneeling-dumbbell-press": {
+    "slug": "half-kneeling-dumbbell-press",
+    "name": "Einarmiges Kurzhanteldrücken im Halbknien",
+    "thumb": "/exercises/images/half-kneeling-dumbbell-press/thumb.webp",
+    "start": "/exercises/images/half-kneeling-dumbbell-press/start.webp",
+    "end": "/exercises/images/half-kneeling-dumbbell-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-overhead-press": {
+    "slug": "band-overhead-press",
+    "name": "Schulterdrücken mit Widerstandsband",
+    "thumb": "/exercises/images/band-overhead-press/thumb.webp",
+    "start": "/exercises/images/band-overhead-press/start.webp",
+    "end": "/exercises/images/band-overhead-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "deficit-deadlift": {
+    "slug": "deficit-deadlift",
+    "name": "Defizit-Kreuzheben",
+    "thumb": "/exercises/images/deficit-deadlift/thumb.webp",
+    "start": "/exercises/images/deficit-deadlift/start.webp",
+    "end": "/exercises/images/deficit-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Deficit Deadlift"
+  },
+  "cable-y-raise": {
+    "slug": "cable-y-raise",
+    "name": "Y-Raise am Kabel",
+    "thumb": "/exercises/images/cable-y-raise/thumb.webp",
+    "start": "/exercises/images/cable-y-raise/start.webp",
+    "end": "/exercises/images/cable-y-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-wrist-rotation": {
+    "slug": "dumbbell-wrist-rotation",
+    "name": "Unterarmrotation mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-wrist-rotation/thumb.webp",
+    "start": "/exercises/images/dumbbell-wrist-rotation/start.webp",
+    "end": "/exercises/images/dumbbell-wrist-rotation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "crush-gripper": {
+    "slug": "crush-gripper",
+    "name": "Handtrainer (Gripper)",
+    "thumb": "/exercises/images/crush-gripper/thumb.webp",
+    "start": "/exercises/images/crush-gripper/start.webp",
+    "end": "/exercises/images/crush-gripper/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "heel-elevated-goblet-squat": {
+    "slug": "heel-elevated-goblet-squat",
+    "name": "Goblet Squat mit erhöhten Fersen",
+    "thumb": "/exercises/images/heel-elevated-goblet-squat/thumb.webp",
+    "start": "/exercises/images/heel-elevated-goblet-squat/start.webp",
+    "end": "/exercises/images/heel-elevated-goblet-squat/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "preacher-hammer-curl": {
+    "slug": "preacher-hammer-curl",
+    "name": "Hammercurls an der Scottbank",
+    "thumb": "/exercises/images/preacher-hammer-curl/thumb.webp",
+    "start": "/exercises/images/preacher-hammer-curl/start.webp",
+    "end": "/exercises/images/preacher-hammer-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Preacher Hammer Dumbbell Curl"
+  },
+  "reverse-cable-curl": {
+    "slug": "reverse-cable-curl",
+    "name": "Reverse Curls am Kabel",
+    "thumb": "/exercises/images/reverse-cable-curl/thumb.webp",
+    "start": "/exercises/images/reverse-cable-curl/start.webp",
+    "end": "/exercises/images/reverse-cable-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Reverse Cable Curl"
+  },
+  "single-leg-press": {
+    "slug": "single-leg-press",
+    "name": "Einbeinige Beinpresse",
+    "thumb": "/exercises/images/single-leg-press/thumb.webp",
+    "start": "/exercises/images/single-leg-press/start.webp",
+    "end": "/exercises/images/single-leg-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "overhead-squat": {
+    "slug": "overhead-squat",
+    "name": "Überkopfkniebeuge",
+    "thumb": "/exercises/images/overhead-squat/thumb.webp",
+    "start": "/exercises/images/overhead-squat/start.webp",
+    "end": "/exercises/images/overhead-squat/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Overhead Squat"
+  },
+  "cable-rear-delt-fly": {
+    "slug": "cable-rear-delt-fly",
+    "name": "Reverse Flys am Kabel",
+    "thumb": "/exercises/images/cable-rear-delt-fly/thumb.webp",
+    "start": "/exercises/images/cable-rear-delt-fly/start.webp",
+    "end": "/exercises/images/cable-rear-delt-fly/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Rear Delt Fly"
+  },
+  "snatch-grip-deadlift": {
+    "slug": "snatch-grip-deadlift",
+    "name": "Kreuzheben im Reißgriff",
+    "thumb": "/exercises/images/snatch-grip-deadlift/thumb.webp",
+    "start": "/exercises/images/snatch-grip-deadlift/start.webp",
+    "end": "/exercises/images/snatch-grip-deadlift/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Snatch Deadlift"
+  },
+  "band-lateral-walk": {
+    "slug": "band-lateral-walk",
+    "name": "Seitliches Gehen mit Miniband",
+    "thumb": "/exercises/images/band-lateral-walk/thumb.webp",
+    "start": "/exercises/images/band-lateral-walk/start.webp",
+    "end": "/exercises/images/band-lateral-walk/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-hip-thrust": {
+    "slug": "dumbbell-hip-thrust",
+    "name": "Hip Thrust mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-hip-thrust/thumb.webp",
+    "start": "/exercises/images/dumbbell-hip-thrust/start.webp",
+    "end": "/exercises/images/dumbbell-hip-thrust/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-leg-extension": {
+    "slug": "single-leg-extension",
+    "name": "Einbeiniger Beinstrecker",
+    "thumb": "/exercises/images/single-leg-extension/thumb.webp",
+    "start": "/exercises/images/single-leg-extension/start.webp",
+    "end": "/exercises/images/single-leg-extension/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Single-Leg Leg Extension"
+  },
+  "leg-press-narrow": {
+    "slug": "leg-press-narrow",
+    "name": "Beinpresse enger Stand",
+    "thumb": "/exercises/images/leg-press-narrow/thumb.webp",
+    "start": "/exercises/images/leg-press-narrow/start.webp",
+    "end": "/exercises/images/leg-press-narrow/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Narrow Stance Leg Press"
+  },
+  "side-lying-hip-abduction": {
+    "slug": "side-lying-hip-abduction",
+    "name": "Seitliches Beinheben liegend",
+    "thumb": "/exercises/images/side-lying-hip-abduction/thumb.webp",
+    "start": "/exercises/images/side-lying-hip-abduction/start.webp",
+    "end": "/exercises/images/side-lying-hip-abduction/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "standing-hip-flexor-raise": {
+    "slug": "standing-hip-flexor-raise",
+    "name": "Hüftbeuger-Knieheben stehend",
+    "thumb": "/exercises/images/standing-hip-flexor-raise/thumb.webp",
+    "start": "/exercises/images/standing-hip-flexor-raise/start.webp",
+    "end": "/exercises/images/standing-hip-flexor-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-leg-curl-standing": {
+    "slug": "single-leg-curl-standing",
+    "name": "Stehender Beinbeuger einbeinig",
+    "thumb": "/exercises/images/single-leg-curl-standing/thumb.webp",
+    "start": "/exercises/images/single-leg-curl-standing/start.webp",
+    "end": "/exercises/images/single-leg-curl-standing/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Standing Leg Curl"
+  },
+  "woodchopper-cable": {
+    "slug": "woodchopper-cable",
+    "name": "Holzhacker am Kabel",
+    "thumb": "/exercises/images/woodchopper-cable/thumb.webp",
+    "start": "/exercises/images/woodchopper-cable/start.webp",
+    "end": "/exercises/images/woodchopper-cable/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "plank-shoulder-tap": {
+    "slug": "plank-shoulder-tap",
+    "name": "Plank mit Schultertippen",
+    "thumb": "/exercises/images/plank-shoulder-tap/thumb.webp",
+    "start": "/exercises/images/plank-shoulder-tap/start.webp",
+    "end": "/exercises/images/plank-shoulder-tap/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "toe-touch-crunch": {
+    "slug": "toe-touch-crunch",
+    "name": "Crunch mit Zehenberührung",
+    "thumb": "/exercises/images/toe-touch-crunch/thumb.webp",
+    "start": "/exercises/images/toe-touch-crunch/start.webp",
+    "end": "/exercises/images/toe-touch-crunch/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "decline-sit-up": {
+    "slug": "decline-sit-up",
+    "name": "Sit-ups auf der Negativbank",
+    "thumb": "/exercises/images/decline-sit-up/thumb.webp",
+    "start": "/exercises/images/decline-sit-up/start.webp",
+    "end": "/exercises/images/decline-sit-up/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "farmer-walk-kettlebell": {
+    "slug": "farmer-walk-kettlebell",
+    "name": "Farmer's Walk mit Kettlebells",
+    "thumb": "/exercises/images/farmer-walk-kettlebell/thumb.webp",
+    "start": "/exercises/images/farmer-walk-kettlebell/start.webp",
+    "end": "/exercises/images/farmer-walk-kettlebell/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "nordic-walking": {
+    "slug": "nordic-walking",
+    "name": "Nordic Walking",
+    "thumb": "/exercises/images/nordic-walking/thumb.webp",
+    "start": "/exercises/images/nordic-walking/start.webp",
+    "end": "/exercises/images/nordic-walking/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "stability-ball-leg-curl": {
+    "slug": "stability-ball-leg-curl",
+    "name": "Beinbeuger auf dem Gymnastikball",
+    "thumb": "/exercises/images/stability-ball-leg-curl/thumb.webp",
+    "start": "/exercises/images/stability-ball-leg-curl/start.webp",
+    "end": "/exercises/images/stability-ball-leg-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Ball Leg Curl"
+  },
+  "step-aerobics": {
+    "slug": "step-aerobics",
+    "name": "Step-Aerobic",
+    "thumb": "/exercises/images/step-aerobics/thumb.webp",
+    "start": "/exercises/images/step-aerobics/start.webp",
+    "end": "/exercises/images/step-aerobics/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "bodyweight-calf-raise": {
+    "slug": "bodyweight-calf-raise",
+    "name": "Wadenheben ohne Gewicht",
+    "thumb": "/exercises/images/bodyweight-calf-raise/thumb.webp",
+    "start": "/exercises/images/bodyweight-calf-raise/start.webp",
+    "end": "/exercises/images/bodyweight-calf-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "calf-raise-on-step": {
+    "slug": "calf-raise-on-step",
+    "name": "Wadenheben auf einer Stufe",
+    "thumb": "/exercises/images/calf-raise-on-step/thumb.webp",
+    "start": "/exercises/images/calf-raise-on-step/start.webp",
+    "end": "/exercises/images/calf-raise-on-step/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-single-leg-calf-raise": {
+    "slug": "dumbbell-single-leg-calf-raise",
+    "name": "Einbeiniges Wadenheben mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-single-leg-calf-raise/thumb.webp",
+    "start": "/exercises/images/dumbbell-single-leg-calf-raise/start.webp",
+    "end": "/exercises/images/dumbbell-single-leg-calf-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "single-leg-seated-calf-raise": {
+    "slug": "single-leg-seated-calf-raise",
+    "name": "Einbeiniges Wadenheben sitzend",
+    "thumb": "/exercises/images/single-leg-seated-calf-raise/thumb.webp",
+    "start": "/exercises/images/single-leg-seated-calf-raise/start.webp",
+    "end": "/exercises/images/single-leg-seated-calf-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "barbell-calf-raise": {
+    "slug": "barbell-calf-raise",
+    "name": "Wadenheben stehend mit Langhantel",
+    "thumb": "/exercises/images/barbell-calf-raise/thumb.webp",
+    "start": "/exercises/images/barbell-calf-raise/start.webp",
+    "end": "/exercises/images/barbell-calf-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "smith-machine-seated-calf-raise": {
+    "slug": "smith-machine-seated-calf-raise",
+    "name": "Wadenheben sitzend an der Multipresse",
+    "thumb": "/exercises/images/smith-machine-seated-calf-raise/thumb.webp",
+    "start": "/exercises/images/smith-machine-seated-calf-raise/start.webp",
+    "end": "/exercises/images/smith-machine-seated-calf-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Smith Machine Calf Raise"
+  },
+  "band-seated-calf-press": {
+    "slug": "band-seated-calf-press",
+    "name": "Wadendrücken mit Band sitzend",
+    "thumb": "/exercises/images/band-seated-calf-press/thumb.webp",
+    "start": "/exercises/images/band-seated-calf-press/start.webp",
+    "end": "/exercises/images/band-seated-calf-press/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "hack-squat-calf-raise": {
+    "slug": "hack-squat-calf-raise",
+    "name": "Wadenheben an der Hackenschmidt-Maschine",
+    "thumb": "/exercises/images/hack-squat-calf-raise/thumb.webp",
+    "start": "/exercises/images/hack-squat-calf-raise/start.webp",
+    "end": "/exercises/images/hack-squat-calf-raise/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "tiptoe-walk": {
+    "slug": "tiptoe-walk",
+    "name": "Zehenspitzengang",
+    "thumb": "/exercises/images/tiptoe-walk/thumb.webp",
+    "start": "/exercises/images/tiptoe-walk/start.webp",
+    "end": "/exercises/images/tiptoe-walk/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "eccentric-calf-drop": {
+    "slug": "eccentric-calf-drop",
+    "name": "Exzentrisches Wadenabsenken auf der Stufe",
+    "thumb": "/exercises/images/eccentric-calf-drop/thumb.webp",
+    "start": "/exercises/images/eccentric-calf-drop/start.webp",
+    "end": "/exercises/images/eccentric-calf-drop/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "isometric-calf-raise-hold": {
+    "slug": "isometric-calf-raise-hold",
+    "name": "Isometrisches Wadenhalten",
+    "thumb": "/exercises/images/isometric-calf-raise-hold/thumb.webp",
+    "start": "/exercises/images/isometric-calf-raise-hold/start.webp",
+    "end": "/exercises/images/isometric-calf-raise-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-dumbbell-calf-raise": {
+    "slug": "seated-dumbbell-calf-raise",
+    "name": "Wadenheben sitzend mit Kurzhanteln",
+    "thumb": "/exercises/images/seated-dumbbell-calf-raise/thumb.webp",
+    "start": "/exercises/images/seated-dumbbell-calf-raise/start.webp",
+    "end": "/exercises/images/seated-dumbbell-calf-raise/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Calf Raise On A Dumbbell"
+  },
+  "pogo-jumps": {
+    "slug": "pogo-jumps",
+    "name": "Pogo-Sprünge",
+    "thumb": "/exercises/images/pogo-jumps/thumb.webp",
+    "start": "/exercises/images/pogo-jumps/start.webp",
+    "end": "/exercises/images/pogo-jumps/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "farmer-walk-on-toes": {
+    "slug": "farmer-walk-on-toes",
+    "name": "Zehenspitzen-Farmer-Walk",
+    "thumb": "/exercises/images/farmer-walk-on-toes/thumb.webp",
+    "start": "/exercises/images/farmer-walk-on-toes/start.webp",
+    "end": "/exercises/images/farmer-walk-on-toes/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-dorsiflexion": {
+    "slug": "band-dorsiflexion",
+    "name": "Fußheben mit Band",
+    "thumb": "/exercises/images/band-dorsiflexion/thumb.webp",
+    "start": "/exercises/images/band-dorsiflexion/start.webp",
+    "end": "/exercises/images/band-dorsiflexion/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "heel-walk": {
+    "slug": "heel-walk",
+    "name": "Fersengang",
+    "thumb": "/exercises/images/heel-walk/thumb.webp",
+    "start": "/exercises/images/heel-walk/start.webp",
+    "end": "/exercises/images/heel-walk/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "seated-toe-raise": {
+    "slug": "seated-toe-raise",
+    "name": "Fußspitzenheben sitzend",
+    "thumb": "/exercises/images/seated-toe-raise/thumb.webp",
+    "start": "/exercises/images/seated-toe-raise/start.webp",
+    "end": "/exercises/images/seated-toe-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "tib-bar-raise": {
+    "slug": "tib-bar-raise",
+    "name": "Tibialis-Heben mit Tib-Bar",
+    "thumb": "/exercises/images/tib-bar-raise/thumb.webp",
+    "start": "/exercises/images/tib-bar-raise/start.webp",
+    "end": "/exercises/images/tib-bar-raise/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-wrist-curl": {
+    "slug": "dumbbell-wrist-curl",
+    "name": "Handgelenkcurl mit Kurzhantel einarmig",
+    "thumb": "/exercises/images/dumbbell-wrist-curl/thumb.webp",
+    "start": "/exercises/images/dumbbell-wrist-curl/start.webp",
+    "end": "/exercises/images/dumbbell-wrist-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "dumbbell-reverse-wrist-curl": {
+    "slug": "dumbbell-reverse-wrist-curl",
+    "name": "Reverse Handgelenkcurl mit Kurzhantel",
+    "thumb": "/exercises/images/dumbbell-reverse-wrist-curl/thumb.webp",
+    "start": "/exercises/images/dumbbell-reverse-wrist-curl/start.webp",
+    "end": "/exercises/images/dumbbell-reverse-wrist-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "behind-the-back-wrist-curl": {
+    "slug": "behind-the-back-wrist-curl",
+    "name": "Handgelenkcurl hinter dem Rücken",
+    "thumb": "/exercises/images/behind-the-back-wrist-curl/thumb.webp",
+    "start": "/exercises/images/behind-the-back-wrist-curl/start.webp",
+    "end": "/exercises/images/behind-the-back-wrist-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "radial-deviation": {
+    "slug": "radial-deviation",
+    "name": "Radialabduktion mit Kurzhantel",
+    "thumb": "/exercises/images/radial-deviation/thumb.webp",
+    "start": "/exercises/images/radial-deviation/start.webp",
+    "end": "/exercises/images/radial-deviation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "ulnar-deviation": {
+    "slug": "ulnar-deviation",
+    "name": "Ulnarabduktion mit Kurzhantel",
+    "thumb": "/exercises/images/ulnar-deviation/thumb.webp",
+    "start": "/exercises/images/ulnar-deviation/start.webp",
+    "end": "/exercises/images/ulnar-deviation/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "finger-curl": {
+    "slug": "finger-curl",
+    "name": "Fingercurl mit Langhantel",
+    "thumb": "/exercises/images/finger-curl/thumb.webp",
+    "start": "/exercises/images/finger-curl/start.webp",
+    "end": "/exercises/images/finger-curl/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "static-barbell-hold": {
+    "slug": "static-barbell-hold",
+    "name": "Statisches Langhantelhalten",
+    "thumb": "/exercises/images/static-barbell-hold/thumb.webp",
+    "start": "/exercises/images/static-barbell-hold/start.webp",
+    "end": "/exercises/images/static-barbell-hold/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "towel-hang": {
+    "slug": "towel-hang",
+    "name": "Handtuch-Hängen",
+    "thumb": "/exercises/images/towel-hang/thumb.webp",
+    "start": "/exercises/images/towel-hang/start.webp",
+    "end": "/exercises/images/towel-hang/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "kettlebell-bottoms-up-carry": {
+    "slug": "kettlebell-bottoms-up-carry",
+    "name": "Bottoms-up-Tragen mit Kettlebell",
+    "thumb": "/exercises/images/kettlebell-bottoms-up-carry/thumb.webp",
+    "start": "/exercises/images/kettlebell-bottoms-up-carry/start.webp",
+    "end": "/exercises/images/kettlebell-bottoms-up-carry/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "band-finger-extension": {
+    "slug": "band-finger-extension",
+    "name": "Fingerstrecken mit Gummiband",
+    "thumb": "/exercises/images/band-finger-extension/thumb.webp",
+    "start": "/exercises/images/band-finger-extension/start.webp",
+    "end": "/exercises/images/band-finger-extension/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "sledgehammer-leverage": {
+    "slug": "sledgehammer-leverage",
+    "name": "Hebeln mit dem Vorschlaghammer",
+    "thumb": "/exercises/images/sledgehammer-leverage/thumb.webp",
+    "start": "/exercises/images/sledgehammer-leverage/start.webp",
+    "end": "/exercises/images/sledgehammer-leverage/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "one-arm-dead-hang": {
+    "slug": "one-arm-dead-hang",
+    "name": "Einarmiges Hängen",
+    "thumb": "/exercises/images/one-arm-dead-hang/thumb.webp",
+    "start": "/exercises/images/one-arm-dead-hang/start.webp",
+    "end": "/exercises/images/one-arm-dead-hang/end.webp",
+    "source": "illustration",
+    "matchedName": null
+  },
+  "reverse-dumbbell-curl": {
+    "slug": "reverse-dumbbell-curl",
+    "name": "Reverse Curl mit Kurzhanteln",
+    "thumb": "/exercises/images/reverse-dumbbell-curl/thumb.webp",
+    "start": "/exercises/images/reverse-dumbbell-curl/start.webp",
+    "end": "/exercises/images/reverse-dumbbell-curl/end.webp",
+    "source": "existing-photo",
+    "matchedName": null
+  },
+  "cable-wrist-curl": {
+    "slug": "cable-wrist-curl",
+    "name": "Handgelenkcurl am Kabelzug",
+    "thumb": "/exercises/images/cable-wrist-curl/thumb.webp",
+    "start": "/exercises/images/cable-wrist-curl/start.webp",
+    "end": "/exercises/images/cable-wrist-curl/end.webp",
+    "source": "free-exercise-db",
+    "matchedName": "Cable Wrist Curl"
+  }
+}

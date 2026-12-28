@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { EXERCISE_LIBRARY } from "@/data/exercise-library";
+import { resolveExerciseThumb } from "@/lib/exercise-images";
 
 let seeding: Promise<number> | null = null;
 
@@ -11,7 +12,7 @@ function toRow(ex: (typeof EXERCISE_LIBRARY)[number]) {
     difficulty: ex.difficulty,
     description: ex.description,
     instructions: ex.instructions.join("\n"),
-    imageUrl: ex.imageUrl ?? null,
+    imageUrl: resolveExerciseThumb({ slug: ex.slug, name: ex.name }) ?? ex.imageUrl ?? null,
     equipment: ex.equipment,
     primaryMuscles: ex.primaryMuscles,
     secondaryMuscles: ex.secondaryMuscles,

@@ -13,8 +13,10 @@ export async function GET(req: NextRequest, { params }: Params) {
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
     const { id } = await params;
 
-    const exercise = await prisma.exerciseLibrary.findUnique({ where: { id } });
-    if (!exercise) return jsonError("Übung nicht gefunden", 404);
+    const exerciseRow = await prisma.exerciseLibrary.findUnique({ where: { id } });
+    if (!exerciseRow) return jsonError("Übung nicht gefunden", 404);
+    const { withResolvedExerciseImage } = await import("@/lib/exercise-images");
+    const exercise = withResolvedExerciseImage(exerciseRow);
 
     const range = req.nextUrl.searchParams.get("range");
     const since =

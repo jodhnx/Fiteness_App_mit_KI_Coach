@@ -6,6 +6,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { FullscreenPage } from "@/components/ui/fullscreen-page";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 import { cn } from "@/lib/utils";
 import {
   wChipOff,
@@ -158,12 +159,14 @@ export default function ExercisePickPage() {
                     aria-expanded={open}
                     className="w-full min-h-14 text-left card-premium p-3 active:scale-[0.99] duration-100 flex items-center gap-3"
                   >
-                    {ex.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={ex.imageUrl} alt="" className="h-14 w-14 rounded-xl object-cover bg-zinc-950 shrink-0" />
-                    ) : (
-                      <div className="h-14 w-14 rounded-xl bg-zinc-200 dark:bg-zinc-800 shrink-0" aria-hidden />
-                    )}
+                    <ExerciseVisual
+                      name={ex.name}
+                      slug={ex.slug}
+                      muscleGroup={ex.muscleGroup}
+                      imageUrl={ex.imageUrl}
+                      equipment={ex.equipment}
+                      variant="thumb"
+                    />
                     <span className="min-w-0">
                       <span className={cn("font-semibold block", wTitle)}>{ex.name}</span>
                       <span className="text-xs text-zinc-500 mt-1 block">
@@ -173,10 +176,14 @@ export default function ExercisePickPage() {
                   </button>
                   {open && (
                     <div className="card-premium p-3 space-y-2">
-                      {ex.imageUrl && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={ex.imageUrl} alt={ex.name} className="w-full h-44 object-contain rounded-xl bg-zinc-950" />
-                      )}
+                      <ExerciseVisual
+                        name={ex.name}
+                        slug={ex.slug}
+                        muscleGroup={ex.muscleGroup}
+                        imageUrl={ex.imageUrl}
+                        equipment={ex.equipment}
+                        variant="detail"
+                      />
                       {ex.description && <p className={cn("text-sm", wMuted)}>{ex.description}</p>}
                       {ex.instructions && (
                         <p className="text-sm whitespace-pre-line text-zinc-700 dark:text-zinc-300">{ex.instructions}</p>

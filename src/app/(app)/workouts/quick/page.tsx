@@ -8,6 +8,7 @@ import { Play, Plus, X, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { startWorkoutAndNavigate } from "@/lib/workout-start";
 import { ExercisePickerSheet } from "@/components/workout/exercise-picker-sheet";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
 import { cn } from "@/lib/utils";
 import { wCard, wCardTight, wMuted, wTitle } from "@/lib/workout-ui";
@@ -51,7 +52,15 @@ export default function QuickWorkoutPage() {
               key={ex.id}
               className={cn(wCardTight, "flex items-center justify-between")}
             >
-              <div className="min-w-0">
+              <ExerciseVisual
+                name={ex.name}
+                slug={ex.slug}
+                muscleGroup={ex.muscleGroup}
+                imageUrl={ex.imageUrl}
+                equipment={ex.equipment}
+                variant="thumb"
+              />
+              <div className="min-w-0 flex-1 px-3">
                 <p className={cn("font-medium truncate", wTitle)}>{ex.name}</p>
                 <p className="text-xs text-zinc-500 truncate">
                   {ex.muscleGroup}

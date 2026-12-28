@@ -740,6 +740,19 @@ Weitere Tests: test-premium-update.ts ok; e2e-premium-flows 11/11; e2e-food-sear
 Einschränkungen: Passwort-Reset-Mail lokal ohne RESEND/SMTP fehlgeschlagen; Token wurde erzeugt. Kein Hardwaretest, keine Produktion.
 ```
 
+## Exercise Image System – 28.12.2026
+- [x] **EXIMG-001 – Lokales Übungsbildsystem.** Ursache: Seed-URLs zeigten auf fehlende Dateien. Lokale WebP-Zuordnung, Start/Ende, zentrale Vorschau. Keine produktive DB-Änderung.
+
+```text
+28.12.2026 / EXIMG-001 / ABGESCHLOSSEN (lokal)
+Implementiert: scripts/import-exercise-images.mjs, src/data/exercise-image-map.json, ExerciseVisual, Detailansicht.
+Tests: node scripts/test-exercise-image-coverage.mjs → 533/533, 100 %.
+Typecheck: npx --no-install tsc --noEmit → Exit 0
+Build: npm run build → Exit 0
+Browser: Übungsbibliothek, Picker, Detail Start/Ende.
+Einschränkung: 169 Foto-Zuordnungen, 364 fachliche Start-/End-Illustrationen. 40 unsichere Treffer nicht verwendet.
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

@@ -7,6 +7,7 @@ import { WorkoutNav } from "@/components/workout/workout-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LazyStatChart } from "@/components/charts/lazy-stat-chart";
 import { ExerciseVisual } from "@/components/workout/exercise-visual";
+import { ExerciseMuscleMap } from "@/components/workout/exercise-muscle-map";
 import { wCard, wMuted, wTitle } from "@/lib/workout-ui";
 import { cn } from "@/lib/utils";
 
@@ -16,11 +17,16 @@ export default function ExerciseStatsPage() {
   const [range, setRange] = useState<"day" | "week" | "month" | "year" | "all">("month");
   const { data } = useCachedFetch<{
     exercise: {
+      slug: string;
       name: string;
       muscleGroup: string;
       equipment: string;
       difficulty: string;
       imageUrl: string | null;
+      description: string;
+      instructions: string;
+      primaryMuscles: string[];
+      secondaryMuscles: string[];
     };
     frequency: number;
     totalSets: number;
@@ -49,15 +55,21 @@ export default function ExerciseStatsPage() {
     label: p.label,
     value: p.volume,
   }));
+  const mistakes = data.exercise.description
+    .split("Häufige Fehler:")[1]
+    ?.split("Leichtere Alternative:")[0]
+    ?.trim();
 
   return (
     <div className="space-y-6">
       <WorkoutNav />
       <ExerciseVisual
         name={data.exercise.name}
+        slug={data.exercise.slug}
         muscleGroup={data.exercise.muscleGroup}
         imageUrl={data.exercise.imageUrl}
         equipment={data.exercise.equipment}
+        variant="detail"
       />
       <div className="flex flex-wrap gap-2">
         {(
@@ -86,6 +98,33 @@ export default function ExerciseStatsPage() {
       <p className={cn("text-sm", wMuted)}>
         {data.exercise.muscleGroup} · {data.exercise.equipment}
       </p>
+
+      <ExerciseMuscleMap
+        muscleGroup={data.exercise.muscleGroup}
+        primaryMuscles={data.exercise.primaryMuscles}
+        secondaryMuscles={data.exercise.secondaryMuscles}
+      />
+
+      <div className={cn(wCard, "space-y-2 p-4")}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Primär</p>
+        <p className="text-sm">{data.exercise.primaryMuscles.join(", ") || data.exercise.muscleGroup}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Sekundär</p>
+        <p className="text-sm">{data.exercise.secondaryMuscles.join(", ") || "—"}</p>
+      </div>
+
+      {data.exercise.instructions ? (
+        <div className={cn(wCard, "space-y-2 p-4")}>
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Ausführung</p>
+          <p className="whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">{data.exercise.instructions}</p>
+        </div>
+      ) : null}
+
+      {mistakes ? (
+        <div className={cn(wCard, "space-y-2 p-4")}>
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Typische Fehler</p>
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">{mistakes}</p>
+        </div>
+      ) : null}
 
       {(data.lastPerformance || data.estimated1RM != null) && (
         <div className={cn(wCard, "px-4 py-3 space-y-1")}>

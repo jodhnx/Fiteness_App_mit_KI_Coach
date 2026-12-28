@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
+import { withResolvedExerciseImage } from "@/lib/exercise-images";
 
 export async function GET() {
   try {
@@ -14,7 +15,11 @@ export async function GET() {
       take: 15,
     });
 
-    return jsonOk({ exercises: recent.map((r) => ({ ...r.exercise, lastUsedAt: r.lastUsedAt, useCount: r.useCount })) });
+    return jsonOk({
+      exercises: recent.map((r) =>
+        withResolvedExerciseImage({ ...r.exercise, lastUsedAt: r.lastUsedAt, useCount: r.useCount })
+      ),
+    });
   } catch (e) {
     return handleApiError(e);
   }

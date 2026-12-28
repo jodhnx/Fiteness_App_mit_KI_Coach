@@ -9,6 +9,7 @@ import { Pause, Play, Plus, Timer, Trophy, Dumbbell, ArrowLeft } from "lucide-re
 import { EndWorkoutDialog } from "@/components/workout/end-workout-dialog";
 import { LiveSetRow } from "@/components/workout/live-set-row";
 import { ExercisePickerSheet } from "@/components/workout/exercise-picker-sheet";
+import { ExerciseVisual } from "@/components/workout/exercise-visual";
 import { clearActiveWorkoutCaches, PENDING_LIVE_SESSION_KEY } from "@/lib/workout-cache-sync";
 import { hapticSuccess, hapticTap } from "@/lib/haptic";
 import {
@@ -812,7 +813,13 @@ export function LiveWorkout({ sessionId }: { sessionId: string }) {
           <div key={key} className="rounded-2xl border border-zinc-200 bg-white overflow-hidden shadow-sm dark:border-white/[0.08] dark:bg-zinc-900/60 dark:shadow-none">
             <div className="px-4 py-3.5 border-b border-zinc-100 dark:border-white/[0.06]">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <ExerciseVisual
+                  name={name}
+                  muscleGroup={muscleGroup ?? "CHEST"}
+                  equipment={equipment}
+                  variant="thumb"
+                />
+                <div className="min-w-0 flex-1">
                   {exerciseLibraryId ? (
                     <Link
                       href={`/workouts/exercises/${exerciseLibraryId}`}

@@ -1,81 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import {
-  Activity,
-  Dumbbell,
-  Footprints,
-  Hand,
-  HeartPulse,
-  PersonStanding,
-  Target,
-} from "lucide-react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-
-const MUSCLE_STYLES: Record<
-  string,
-  { label: string; gradient: string; Icon: typeof Dumbbell }
-> = {
-  CHEST: {
-    label: "Brust",
-    gradient: "from-rose-600/40 via-rose-900/60 to-zinc-950",
-    Icon: Target,
-  },
-  BACK: {
-    label: "Rücken",
-    gradient: "from-sky-600/40 via-sky-900/60 to-zinc-950",
-    Icon: PersonStanding,
-  },
-  SHOULDERS: {
-    label: "Schultern",
-    gradient: "from-amber-500/40 via-amber-900/60 to-zinc-950",
-    Icon: Dumbbell,
-  },
-  BICEPS: {
-    label: "Bizeps",
-    gradient: "from-violet-600/40 via-violet-900/60 to-zinc-950",
-    Icon: Hand,
-  },
-  TRICEPS: {
-    label: "Trizeps",
-    gradient: "from-indigo-600/40 via-indigo-900/60 to-zinc-950",
-    Icon: Hand,
-  },
-  LEGS: {
-    label: "Beine",
-    gradient: "from-emerald-600/40 via-emerald-900/60 to-zinc-950",
-    Icon: Footprints,
-  },
-  ABS: {
-    label: "Bauch",
-    gradient: "from-cyan-600/40 via-cyan-900/60 to-zinc-950",
-    Icon: Activity,
-  },
-  FOREARMS: {
-    label: "Unterarme",
-    gradient: "from-orange-600/40 via-orange-900/60 to-zinc-950",
-    Icon: Hand,
-  },
-  CALVES: {
-    label: "Waden",
-    gradient: "from-lime-600/40 via-lime-900/60 to-zinc-950",
-    Icon: Footprints,
-  },
-  CARDIO: {
-    label: "Cardio",
-    gradient: "from-fuchsia-600/40 via-fuchsia-900/60 to-zinc-950",
-    Icon: HeartPulse,
-  },
-};
+import { getExerciseImages } from "@/lib/exercise-images";
 
 type ExerciseVisualProps = {
   name: string;
   muscleGroup: string;
   imageUrl?: string | null;
   equipment?: string | null;
+  slug?: string | null;
   className?: string;
   compact?: boolean;
+  variant?: "thumb" | "hero" | "detail";
 };
 
 export function ExerciseVisual({
@@ -83,58 +20,97 @@ export function ExerciseVisual({
   muscleGroup,
   imageUrl,
   equipment,
+  slug,
   className,
   compact,
+  variant,
 }: ExerciseVisualProps) {
-  const [imgOk, setImgOk] = useState(Boolean(imageUrl));
-  const style = MUSCLE_STYLES[muscleGroup] ?? MUSCLE_STYLES.CHEST;
-  const { Icon, gradient, label } = style;
+  const images = getExerciseImages({ slug, name });
+  const mode = variant ?? (compact ? "thumb" : "hero");
+  const [phase, setPhase] = useState<"start" | "end">("start");
+  const [failed, setFailed] = useState(false);
+
+  const src = useMemo(() => {
+    if (failed) return images?.thumb ?? null;
+    if (mode === "detail") return phase === "end" ? images?.end ?? images?.thumb : images?.start ?? images?.thumb;
+    return images?.thumb ?? (imageUrl?.startsWith("/exercises/images/") ? imageUrl : null);
+  }, [failed, images, imageUrl, mode, phase]);
+
+  if (mode === "thumb") {
+    return (
+      <span
+        className={cn(
+          "relative inline-flex h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-[#f4f6f8] dark:border-white/10 dark:bg-zinc-800",
+          className
+        )}
+      >
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain p-0.5"
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+            {muscleGroup.slice(0, 3)}
+          </span>
+        )}
+      </span>
+    );
+  }
 
   return (
-    <div
-      className={cn(
-        "relative w-full overflow-hidden rounded-lg border border-zinc-800/80",
-        compact ? "h-24" : "h-40",
-        className
-      )}
-    >
-      {imageUrl && imgOk ? (
-        <Image
-          src={imageUrl}
-          alt={name}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, 400px"
-          onError={() => setImgOk(false)}
-        />
-      ) : (
-        <div
-          className={cn(
-            "absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br",
-            gradient
-          )}
-        >
-          <Icon
-            className={cn(
-              "text-white/25",
-              compact ? "h-10 w-10" : "h-16 w-16"
-            )}
-            strokeWidth={1.25}
+    <div className={cn("space-y-2", className)}>
+      <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-[#f4f6f8] dark:border-white/10 dark:bg-zinc-900">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={`${name} – ${phase === "start" ? "Startposition" : "Endposition"}`}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto h-56 w-full object-contain p-3"
+            onError={() => setFailed(true)}
           />
-          <p className="mt-2 text-xs font-medium uppercase tracking-widest text-white/50">
-            {label}
-          </p>
-          {equipment && !compact && (
-            <p className="mt-1 text-[10px] text-zinc-500">{equipment}</p>
-          )}
+        ) : (
+          <div className="flex h-56 items-center justify-center text-sm text-zinc-500">{name}</div>
+        )}
+      </div>
+      {mode === "detail" && images?.start && images?.end ? (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className={cn(
+              "h-11 rounded-xl text-sm font-semibold",
+              phase === "start"
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+            )}
+            onClick={() => setPhase("start")}
+          >
+            Start
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "h-11 rounded-xl text-sm font-semibold",
+              phase === "end"
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+            )}
+            onClick={() => setPhase("end")}
+          >
+            Ende
+          </button>
         </div>
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
-      {!compact && (
-        <p className="absolute bottom-2 left-3 right-3 truncate text-sm font-semibold text-white">
-          {name}
-        </p>
-      )}
+      ) : null}
+      {equipment ? <p className="sr-only">{equipment}</p> : null}
     </div>
   );
 }
