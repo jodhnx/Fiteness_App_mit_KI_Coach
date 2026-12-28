@@ -290,14 +290,6 @@ export default function PlanEditorPage() {
     saveOrder(reordered);
   }
 
-  function moveExercise(exerciseId: string, direction: -1 | 1) {
-    if (!activeDay) return;
-    const index = activeDay.exercises.findIndex((exercise) => exercise.id === exerciseId);
-    const target = activeDay.exercises[index + direction];
-    if (!target) return;
-    onReorder(exerciseId, target.id);
-  }
-
   async function duplicateExercise(exerciseId: string) {
     if (!activeDayId) return;
     const source = activeDay?.exercises.find((exercise) => exercise.id === exerciseId);
@@ -718,7 +710,6 @@ export default function PlanEditorPage() {
             onRemove={removeExercise}
             onReplace={openReplace}
             onSaveSets={saveExerciseSets}
-            onMove={moveExercise}
             onDuplicate={(id) => void duplicateExercise(id)}
             onSaveMeta={(id, patch) => void saveExerciseMeta(id, patch)}
           />

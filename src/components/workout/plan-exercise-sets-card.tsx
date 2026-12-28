@@ -108,8 +108,6 @@ type Props = {
   onRemove: () => void;
   onReplace: () => void;
   onSaveSets: (sets: PlanSetTarget[]) => void;
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
   onDuplicate?: () => void;
   restSeconds?: number;
   notes?: string | null;
@@ -126,8 +124,6 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
   onRemove,
   onReplace,
   onSaveSets,
-  onMoveUp,
-  onMoveDown,
   onDuplicate,
   restSeconds,
   notes,
@@ -204,19 +200,13 @@ export const PlanExerciseSetsCard = memo(function PlanExerciseSetsCard({
         >
           <GripVertical className="h-5 w-5" />
         </button>
-        <ExerciseVisual name={name} muscleGroup={muscleGroup} variant="thumb" />
+        <ExerciseVisual name={name} muscleGroup={muscleGroup} variant="thumb" compact />
         <div className="flex-1 min-w-0">
-          <p className="text-base font-semibold text-zinc-900 truncate dark:text-white">
+          <p className="text-base font-semibold leading-snug break-words text-zinc-900 dark:text-white">
             {name}
           </p>
           <p className="text-xs text-zinc-500">{muscleGroup}</p>
         </div>
-        <Button type="button" variant="ghost" size="icon" onClick={onMoveUp} title="Nach oben" disabled={!onMoveUp}>
-          ↑
-        </Button>
-        <Button type="button" variant="ghost" size="icon" onClick={onMoveDown} title="Nach unten" disabled={!onMoveDown}>
-          ↓
-        </Button>
         <Button type="button" variant="ghost" size="icon" onClick={onDuplicate} title="Duplizieren" disabled={!onDuplicate}>
           ⧉
         </Button>
@@ -321,7 +311,6 @@ type PlanDaySortableListProps = {
   onRemove: (id: string) => void;
   onReplace: (id: string, libraryId: string) => void;
   onSaveSets: (id: string, sets: PlanSetTarget[]) => void;
-  onMove?: (id: string, direction: -1 | 1) => void;
   onDuplicate?: (id: string) => void;
   onSaveMeta?: (id: string, patch: { restSeconds?: number; notes?: string }) => void;
 };
@@ -333,12 +322,11 @@ export function PlanDaySortableList({
   onRemove,
   onReplace,
   onSaveSets,
-  onMove,
   onDuplicate,
   onSaveMeta,
 }: PlanDaySortableListProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -361,7 +349,7 @@ export function PlanDaySortableList({
             </CardContent>
           </Card>
         ) : (
-          exercises.map((ex, index) => (
+          exercises.map((ex) => (
             <PlanExerciseSetsCard
               key={ex.id}
               id={ex.id}
@@ -375,8 +363,6 @@ export function PlanDaySortableList({
               onRemove={() => onRemove(ex.id)}
               onReplace={() => onReplace(ex.id, ex.libraryId)}
               onSaveSets={(sets) => onSaveSets(ex.id, sets)}
-              onMoveUp={onMove && index > 0 ? () => onMove(ex.id, -1) : undefined}
-              onMoveDown={onMove && index < exercises.length - 1 ? () => onMove(ex.id, 1) : undefined}
               onDuplicate={onDuplicate ? () => onDuplicate(ex.id) : undefined}
               onSaveMeta={onSaveMeta ? (patch) => onSaveMeta(ex.id, patch) : undefined}
             />
