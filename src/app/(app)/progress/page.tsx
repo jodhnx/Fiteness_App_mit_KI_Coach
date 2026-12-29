@@ -29,10 +29,8 @@ import { markScreenLoaded } from "@/lib/storage-service";
 import type { HomeDataPayload } from "@/lib/home-defaults";
 import { ProgressWeeklyIntelligenceCard } from "@/components/progress/progress-weekly-intelligence-card";
 import { ProgressWeightHero } from "@/components/progress/progress-weight-hero";
-import { ProgressPhotosGallery } from "@/components/progress/progress-photos-gallery";
 import { WearableSeriesBoard } from "@/components/progress/wearable-series-chart";
 import { ExerciseProgressChart } from "@/components/progress/exercise-progress-chart";
-import { PROGRESS_PHOTOS_ENABLED } from "@/lib/progress-photos-flag";
 
 const ProgressChartsSection = dynamic(
   () =>
@@ -109,7 +107,7 @@ export default function ProgressPage() {
   const logRef = useRef<HTMLDivElement>(null);
   const [period, setPeriod] = useState<WeightPeriod>("30d");
   const chartsReady = true;
-  const [tab, setTab] = useState<"overview" | "weight" | "photos" | "body">(
+  const [tab, setTab] = useState<"overview" | "weight" | "body">(
     "overview"
   );
 
@@ -163,14 +161,6 @@ export default function ProgressPage() {
     () => displayData?.entries ?? [],
     [displayData?.entries]
   );
-  const photos = useMemo(() => {
-    const seen = new Set<string>();
-    return (displayData?.photos ?? []).filter((photo) => {
-      if (seen.has(photo.id)) return false;
-      seen.add(photo.id);
-      return true;
-    });
-  }, [displayData?.photos]);
   const profile = displayData?.profile ?? null;
   const startWeightKg = displayData?.startWeightKg ?? null;
   const dashboard = displayData?.dashboard ?? null;
@@ -313,7 +303,6 @@ export default function ProgressPage() {
   const tabs = [
     { id: "overview" as const, label: "Übersicht" },
     { id: "weight" as const, label: "Gewicht" },
-    ...(PROGRESS_PHOTOS_ENABLED ? [{ id: "photos" as const, label: "Fotos" }] : []),
     { id: "body" as const, label: "Körper" },
   ];
 
@@ -443,25 +432,6 @@ export default function ProgressPage() {
           )}
           <WeightInput initialKg={lastWeight} onSave={saveWeight} />
         </div>
-      ) : null}
-
-      {tab === "photos" && !showSkeleton ? (
-        <ProgressPhotosGallery
-          photos={photos}
-          defaultWeightKg={lastWeight ?? null}
-          onChanged={(photo) => {
-            const prev = getCached<ProgressPayload>(PROGRESS_CACHE_KEY, { allowStale: true });
-            if (prev && photo) {
-              const nextPhotos = [
-                photo,
-                ...(prev.photos ?? []).filter((item) => item.id !== photo.id),
-              ];
-              setCached(PROGRESS_CACHE_KEY, { ...prev, photos: nextPhotos }, 600_000);
-              setCacheRev((value) => value + 1);
-            }
-            reload();
-          }}
-        />
       ) : null}
 
       {tab === "body" && !showSkeleton ? (

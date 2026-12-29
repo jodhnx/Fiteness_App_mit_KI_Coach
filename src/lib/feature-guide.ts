@@ -37,8 +37,8 @@ export const PAGE_INTROS: Record<
   },
   progress: {
     title: "Fortschritt",
-    body: "Gewicht, Fotos, Kraft und Aktivität — dein Transformations-Hub.",
-    tips: ["Vorher/Nachher-Fotos hochladen", "Umfänge und Diagramme scrollen"],
+    body: "Gewicht, Kraft und Aktivität — dein Transformations-Hub.",
+    tips: ["Umfänge und Diagramme scrollen"],
   },
   coach: {
     title: "KI-Coach",

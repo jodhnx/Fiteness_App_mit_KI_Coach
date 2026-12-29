@@ -17,7 +17,7 @@ export const nutritionMetadata: Metadata = {
 
 export const progressMetadata: Metadata = {
   title: "Fortschritt",
-  description: "Gewicht, Fotos und Trends — dein Fitness-Fortschritt visualisiert.",
+  description: "Gewicht, Maße und Trends — dein Fitness-Fortschritt visualisiert.",
 };
 
 export const coachMetadata: Metadata = {
