@@ -9,8 +9,13 @@ export async function compressImageForUpload(
 ): Promise<File> {
   const maxEdge = opts?.maxEdge ?? 1600;
   const quality = opts?.quality ?? 0.82;
-  if (!file.type.startsWith("image/")) return file;
-  if (file.size < 350_000 && file.type === "image/jpeg") return file;
+  const type = (file.type || "").toLowerCase();
+  const name = file.name.toLowerCase();
+  const looksLikeImage =
+    type.startsWith("image/") ||
+    /\.(jpe?g|png|webp|heic|heif)$/.test(name);
+  if (!looksLikeImage) return file;
+  if (file.size < 350_000 && type === "image/jpeg") return file;
 
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;
@@ -33,8 +38,10 @@ export async function compressImageForUpload(
   const blob: Blob | null = await new Promise((resolve) =>
     canvas.toBlob((b) => resolve(b), "image/jpeg", quality)
   );
-  if (!blob || blob.size >= file.size) return file;
+  const mustConvert = type.includes("heic") || type.includes("heif") || /\.(heic|heif)$/.test(name);
+  if (!blob) return file;
+  if (!mustConvert && blob.size >= file.size) return file;
 
-  const name = file.name.replace(/\.\w+$/, "") + ".jpg";
-  return new File([blob], name, { type: "image/jpeg", lastModified: Date.now() });
+  const jpegName = file.name.replace(/\.\w+$/, "") + ".jpg";
+  return new File([blob], jpegName, { type: "image/jpeg", lastModified: Date.now() });
 }

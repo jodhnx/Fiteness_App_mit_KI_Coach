@@ -45,10 +45,11 @@ export function warmNavDataCaches() {
       ? requestIdleCallback
       : (cb: () => void) => window.setTimeout(cb, 200);
 
-  // ASAP after paint — plans + food history (Nutrition / Training first hops)
+  // ASAP after paint — plans, food history, progress charts
   idle(() => {
     warmActiveNutritionPlanCaches();
     warmFoodHistoryCache();
+    warmProgressCache();
   });
 
   // Primary tabs: session + plans — shortly after first paint

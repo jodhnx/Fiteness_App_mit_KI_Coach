@@ -107,7 +107,7 @@ type ProgressPayload = {
 export default function ProgressPage() {
   const logRef = useRef<HTMLDivElement>(null);
   const [period, setPeriod] = useState<WeightPeriod>("30d");
-  const [chartsReady, setChartsReady] = useState(true);
+  const chartsReady = true;
   const [tab, setTab] = useState<"overview" | "weight" | "photos" | "body">(
     "overview"
   );
@@ -122,21 +122,6 @@ export default function ProgressPage() {
     if (params.get("log") === "1" && logRef.current) {
       logRef.current.scrollIntoView({ block: "start" });
     }
-  }, []);
-
-  useEffect(() => {
-    const enable = () => setChartsReady(true);
-    const idleId =
-      typeof requestIdleCallback === "function"
-        ? requestIdleCallback(enable, { timeout: 1200 })
-        : 0;
-    const timeoutId = idleId === 0 ? window.setTimeout(enable, 400) : 0;
-    return () => {
-      if (idleId && typeof cancelIdleCallback === "function") {
-        cancelIdleCallback(idleId);
-      }
-      if (timeoutId) window.clearTimeout(timeoutId);
-    };
   }, []);
 
   // Cache-first: if no cache, fetch immediately; otherwise show stale + revalidate in background

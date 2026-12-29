@@ -17,7 +17,7 @@ import {
   uploadPrivateObject,
 } from "@/lib/storage/private-storage";
 import { encodePhotoCaption } from "@/lib/progress-photo-meta";
-import { isValid, startOfDay } from "date-fns";
+import { isValid } from "date-fns";
 
 export async function GET() {
   try {
@@ -109,13 +109,27 @@ export async function POST(req: NextRequest) {
     );
 
     let takenAt = new Date();
-    if (typeof takenAtRaw === "string" && takenAtRaw.trim()) {
-      const d = startOfDay(new Date(takenAtRaw));
+    if (typeof takenAtRaw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(takenAtRaw.trim())) {
+      const [year, month, day] = takenAtRaw.trim().split("-").map(Number);
+      const d = new Date(year!, month! - 1, day!, 12, 0, 0, 0);
       if (isValid(d)) takenAt = d;
     }
 
     const buffer = await readUploadBuffer(file);
-    const contentType = (file.type || "image/jpeg").toLowerCase();
+    const rawType = (file.type || "").toLowerCase();
+    const name = (file.name || "").toLowerCase();
+    const contentType =
+      rawType ||
+      (name.endsWith(".png")
+        ? "image/png"
+        : name.endsWith(".webp")
+          ? "image/webp"
+          : name.endsWith(".heic") || name.endsWith(".heif")
+            ? "image/heic"
+            : "image/jpeg");
+    if (contentType.includes("heic") || contentType.includes("heif")) {
+      return jsonError("Bitte das Foto als JPEG speichern oder erneut aus der Mediathek wählen");
+    }
     const storageKey = buildProgressPhotoKey(
       userId,
       extensionForMime(contentType)

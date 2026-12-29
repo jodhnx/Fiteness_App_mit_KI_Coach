@@ -178,8 +178,8 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
         )}
       </div>
         <p className="text-[10px] text-zinc-500 mb-3 leading-relaxed">
-        Trainingsbasierte Schätzung aus abgeschlossenen Arbeitssätzen.
-        Primärmuskel 1,0 · Sekundärmuskel 0,5 · Aufwärmen 0. Keine medizinische Aussage.
+        Vereinfachte Trainingsschätzung aus abgeschlossenen Arbeitssätzen.
+        Maximal 48 Stunden. Primärmuskel stärker als Sekundärmuskel. Aufwärmen zählt nicht. Keine medizinische Aussage.
       </p>
       <MuscleMap
         mode="recovery"

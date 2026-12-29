@@ -2,8 +2,11 @@ import { prisma } from "@/lib/prisma";
 import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { subDays } from "date-fns";
 import {
+  fatigueDropPercent,
+  MAX_RECOVERY_HOURS,
   MUSCLE_LABELS,
   RECOVERY_HOURS,
+  recoverTowardFull,
   type MuscleRecovery,
   type RecoverySnapshot,
 } from "@/lib/recovery-shared";
@@ -72,20 +75,6 @@ function statusFromPercent(p: number): MuscleRecovery["status"] {
   if (p >= 100) return "ready";
   if (p < 50) return "fatigued";
   return "recovering";
-}
-
-/** Recover percent toward 100 over `hoursForFullDeficit` scaled by current deficit. */
-function applyRecovery(
-  percent: number,
-  hoursElapsed: number,
-  hoursForFullFromZero: number
-): number {
-  if (percent >= 100 || hoursElapsed <= 0) return Math.min(100, percent);
-  const deficit = 100 - percent;
-  const hoursNeeded = hoursForFullFromZero * (deficit / 100);
-  if (hoursNeeded <= 0) return 100;
-  const gain = deficit * Math.min(1, hoursElapsed / hoursNeeded);
-  return Math.min(100, percent + gain);
 }
 
 type MuscleHit = {
@@ -219,7 +208,6 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
   const computedAt = now.toISOString();
 
   const muscles: MuscleRecovery[] = Object.keys(RECOVERY_HOURS).map((muscle) => {
-    const baseHours = RECOVERY_HOURS[muscle] ?? 48;
     const hits = hitsByMuscle[muscle] ?? [];
     const volume = muscleVolume7d[muscle] ?? 0;
 
@@ -244,44 +232,33 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
 
     let percent = 100;
     let lastAt: Date | null = null;
-    let lastHoursForFull = baseHours;
     let lastHardSets = 0;
 
     for (const hit of hits) {
       if (lastAt) {
         const gapH = (hit.at.getTime() - lastAt.getTime()) / 3_600_000;
-        percent = applyRecovery(percent, gapH, lastHoursForFull);
+        percent = recoverTowardFull(percent, gapH, gapH);
       }
 
-      // Stimulus → drop recovery % (harder = bigger drop)
-      const setsFactor = Math.min(1, hit.hardSets / 8);
-      const volFactor = Math.min(1, hit.volume / 8_000);
-      const drop =
-        (18 + setsFactor * 42 + volFactor * 28) *
-        hit.intensityFactor *
-        hit.loadFactor;
-      percent = Math.max(5, percent - drop);
-
-      // Hours needed to recover from 0→100 under this load profile
-      lastHoursForFull =
-        baseHours *
-        (1 + Math.min(0.7, hit.hardSets / 12) + Math.min(0.5, hit.volume / 10_000)) *
-        hit.intensityFactor;
+      const drop = fatigueDropPercent(hit.hardSets, hit.loadFactor) * hit.intensityFactor;
+      percent = Math.max(40, percent - drop);
       lastAt = hit.at;
       lastHardSets = Math.round(hit.hardSets);
     }
 
     if (lastAt) {
       const sinceH = (now.getTime() - lastAt.getTime()) / 3_600_000;
-      percent = applyRecovery(percent, sinceH, lastHoursForFull);
+      percent = recoverTowardFull(percent, sinceH, sinceH);
     }
 
     const recoveryPercent = Math.min(100, Math.max(0, Math.round(percent)));
-    const deficit = 100 - recoveryPercent;
     const hoursToFull =
-      deficit <= 0
+      !lastAt || recoveryPercent >= 100
         ? 0
-        : Math.round(((deficit / 100) * lastHoursForFull) * 10) / 10;
+        : Math.max(
+            0,
+            Math.round((MAX_RECOVERY_HOURS - (now.getTime() - lastAt.getTime()) / 3_600_000) * 10) / 10
+          );
 
     return {
       muscle,

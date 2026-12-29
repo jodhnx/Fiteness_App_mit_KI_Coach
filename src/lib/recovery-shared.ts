@@ -12,19 +12,42 @@ export const DISPLAY_MUSCLE_GROUPS = [
   "ABS",
 ] as const;
 
+export const MAX_RECOVERY_HOURS = 48;
+
 const RECOVERY_HOURS: Record<string, number> = {
   CHEST: 48,
   BACK: 48,
   SHOULDERS: 48,
-  NECK: 36,
-  BICEPS: 36,
-  TRICEPS: 36,
-  LEGS: 72,
-  ABS: 24,
-  FOREARMS: 24,
-  CALVES: 36,
-  CARDIO: 24,
+  NECK: 48,
+  BICEPS: 48,
+  TRICEPS: 48,
+  LEGS: 48,
+  ABS: 48,
+  FOREARMS: 48,
+  CALVES: 48,
+  CARDIO: 48,
 };
+
+/** Simplified training estimate: few working sets cause little fatigue. */
+export function fatigueDropPercent(hardSets: number, loadFactor: number): number {
+  const sets = Math.max(0, hardSets);
+  const drop = Math.min(52, 3 + sets * 4.5);
+  return Math.min(60, drop * Math.max(0.35, Math.min(1, loadFactor)));
+}
+
+/** Recover linearly so the muscle is fully ready 48h after the last load. */
+export function recoverTowardFull(
+  percent: number,
+  hoursElapsed: number,
+  hoursSinceLastLoad: number
+): number {
+  if (percent >= 100) return 100;
+  if (hoursSinceLastLoad >= MAX_RECOVERY_HOURS) return 100;
+  if (hoursElapsed <= 0) return Math.min(100, Math.max(0, percent));
+  const remainingWindow = Math.max(0.25, MAX_RECOVERY_HOURS - Math.max(0, hoursSinceLastLoad - hoursElapsed));
+  const gain = (100 - percent) * Math.min(1, hoursElapsed / remainingWindow);
+  return Math.min(100, Math.max(0, percent + gain));
+}
 
 /**
  * Live % from server snapshot.
@@ -39,6 +62,10 @@ export function liveRecoveryPercent(
   computedAt?: string | null
 ): number {
   if (snapshotPercent != null && snapshotPercent >= 100) return 100;
+  if (lastTrainedAt) {
+    const hoursSinceLoad = (Date.now() - new Date(lastTrainedAt).getTime()) / 3_600_000;
+    if (hoursSinceLoad >= MAX_RECOVERY_HOURS) return 100;
+  }
   const anchor = computedAt ?? lastTrainedAt;
   if (!anchor || recoveryHoursRequired <= 0) {
     return snapshotPercent != null ? Math.min(100, Math.max(0, snapshotPercent)) : 100;
@@ -47,8 +74,10 @@ export function liveRecoveryPercent(
   if (snapshotPercent != null) {
     const remaining = 100 - snapshotPercent;
     if (remaining <= 0) return 100;
-    const gain = remaining * Math.min(1, hoursSince / recoveryHoursRequired);
-    return Math.min(100, Math.max(0, Math.round(snapshotPercent + gain)));
+    const hoursSinceLoad = lastTrainedAt
+      ? (Date.now() - new Date(lastTrainedAt).getTime()) / 3_600_000
+      : hoursSince;
+    return Math.round(recoverTowardFull(snapshotPercent, hoursSince, hoursSinceLoad));
   }
   return Math.min(
     100,

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import { format, parseISO } from "date-fns";
 import { de } from "date-fns/locale";
 import {
@@ -143,9 +142,18 @@ export function ProgressPhotosGallery({
     resetInputs();
     if (!file) return;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPendingFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
-    uploadIdRef.current = crypto.randomUUID();
+    void compressImageForUpload(file).then((ready) => {
+      const readyType = (ready.type || "").toLowerCase();
+      const readyName = ready.name.toLowerCase();
+      if (readyType.includes("heic") || readyType.includes("heif") || /\.(heic|heif)$/.test(readyName)) {
+        toast.error("Dieses Fotoformat kann nicht gespeichert werden. Bitte JPEG wählen.");
+        resetInputs();
+        return;
+      }
+      setPendingFile(ready);
+      setPreviewUrl(URL.createObjectURL(ready));
+      uploadIdRef.current = crypto.randomUUID();
+    });
   }
 
   async function savePendingPhoto() {
@@ -410,13 +418,11 @@ export function ProgressPhotosGallery({
                         : ""}
                       {meta.weightKg != null ? ` · ${meta.weightKg} kg` : ""}
                     </p>
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={photo.imageUrl}
                       alt={label}
-                      width={280}
-                      height={320}
-                      unoptimized
-                      className="w-full h-44 object-cover"
+                      className="h-44 w-full object-cover"
                     />
                   </button>
                 </div>
@@ -446,13 +452,11 @@ export function ProgressPhotosGallery({
                     onClick={() => setViewerId(p.id)}
                     className="relative aspect-[3/4] overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-white/10 dark:bg-zinc-900"
                   >
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={p.imageUrl}
                       alt=""
-                      fill
-                      unoptimized
-                      className="object-cover"
-                      sizes="33vw"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                     <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 pb-1.5 pt-6 text-[10px] text-white tabular-nums">
                       {p.takenAt
@@ -546,14 +550,12 @@ export function ProgressPhotosGallery({
             </div>
           </div>
           <div className="flex-1 relative min-h-0 overflow-hidden flex items-center justify-center">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={viewer.imageUrl}
               alt="Fortschrittsfoto"
-              fill
-              unoptimized
-              className="object-contain"
+              className="max-h-full max-w-full object-contain"
               style={{ transform: `scale(${zoom})` }}
-              sizes="100vw"
             />
           </div>
           <div className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
