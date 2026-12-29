@@ -35,11 +35,13 @@ export const RecipeCard = memo(function RecipeCard({
   recipe,
   favorited,
   onToggleFavorite,
+  onOpen,
   priority = false,
 }: {
   recipe: CardRecipe;
   favorited: boolean;
   onToggleFavorite?: (id: string) => void;
+  onOpen?: (id: string) => void;
   priority?: boolean;
 }) {
   const timeMin =
@@ -54,8 +56,17 @@ export const RecipeCard = memo(function RecipeCard({
           : null;
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-zinc-900/80 dark:shadow-none dark:hover:border-white/[0.14]">
-      <Link href={`/rezepte/${recipe.id}`} prefetch className="block active:opacity-95">
+    <div
+      data-recipe-id={recipe.id}
+      className="group relative overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-zinc-900/80 dark:shadow-none dark:hover:border-white/[0.14]"
+    >
+      <Link
+        href={`/rezepte/${recipe.id}`}
+        prefetch
+        scroll={false}
+        className="block active:opacity-95"
+        onClick={() => onOpen?.(recipe.id)}
+      >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
           {recipe.imageUrl ? (
             <Image

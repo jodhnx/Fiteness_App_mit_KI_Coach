@@ -22,7 +22,9 @@ import { toast } from "sonner";
 import { hapticTap } from "@/lib/haptic";
 import { Button } from "@/components/ui/button";
 import {
+  applyWindowScrollY,
   getWindowScrollY,
+  peekScrollPosition,
   saveScrollPosition,
   buildScrollKeyNormalized,
 } from "@/lib/scroll-restore";
@@ -147,13 +149,51 @@ export default function RezeptePage() {
   const [sort, setSort] = useState<SortId>("popular");
   const skipFirstDebounce = useRef(true);
 
+  const rememberListPlace = useCallback((recipeId?: string) => {
+    const y = getWindowScrollY();
+    const key = buildScrollKeyNormalized("/rezepte");
+    if (key) saveScrollPosition(key, y);
+    writeRecipeUiState({
+      query,
+      filters,
+      scrollY: y,
+      lastRecipeId: recipeId,
+    });
+  }, [query, filters]);
+
   useEffect(() => {
-    // Persist list scroll before leaving to detail
     return () => {
-      const key = buildScrollKeyNormalized("/rezepte");
-      if (key) saveScrollPosition(key, getWindowScrollY());
+      rememberListPlace();
     };
-  }, []);
+  }, [rememberListPlace]);
+
+  useEffect(() => {
+    if (recipes.length === 0) return;
+    const key = buildScrollKeyNormalized("/rezepte");
+    const y = peekScrollPosition(key) ?? readRecipeUiState()?.scrollY ?? 0;
+    const lastId = readRecipeUiState()?.lastRecipeId;
+    const restore = () => {
+      if (lastId) {
+        const el =
+          document.querySelector<HTMLElement>(
+            `#recipe-grid [data-recipe-id="${lastId}"]`
+          ) ??
+          document.querySelector<HTMLElement>(`[data-recipe-id="${lastId}"]`);
+        if (el) {
+          el.scrollIntoView({ block: "center", behavior: "auto" });
+          return;
+        }
+      }
+      if (y > 0) applyWindowScrollY(y);
+    };
+    restore();
+    const frame = requestAnimationFrame(restore);
+    const later = window.setTimeout(restore, 80);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(later);
+    };
+  }, [recipes.length, page]);
 
   useEffect(() => {
     if (skipFirstDebounce.current) {
@@ -331,6 +371,7 @@ export default function RezeptePage() {
                 favorited
                 priority={i < 2}
                 onToggleFavorite={toggleFavorite}
+                onOpen={rememberListPlace}
               />
             ))}
           </div>
@@ -343,7 +384,10 @@ export default function RezeptePage() {
             ? `${total} Ergebnisse`
             : "Entdecken"}
         </h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+        <div
+          id="recipe-grid"
+          className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4"
+        >
           {recipes.map((r, i) => (
             <RecipeCard
               key={r.id}
@@ -351,6 +395,7 @@ export default function RezeptePage() {
               favorited={favoriteIds.includes(r.id)}
               priority={i < 4}
               onToggleFavorite={toggleFavorite}
+              onOpen={rememberListPlace}
             />
           ))}
         </div>

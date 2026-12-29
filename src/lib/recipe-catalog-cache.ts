@@ -27,6 +27,7 @@ export type RecipeUiState = {
   filters: string[];
   sort?: string;
   scrollY?: number;
+  lastRecipeId?: string;
 };
 
 export function recipeListCacheKey(
@@ -83,6 +84,17 @@ export function readRecipeUiState(): RecipeUiState | null {
   return getCached<RecipeUiState>(RECIPE_UI_STATE_KEY, { allowStale: true });
 }
 
-export function writeRecipeUiState(state: RecipeUiState) {
-  setCached(RECIPE_UI_STATE_KEY, state, 600_000);
+export function writeRecipeUiState(state: Partial<RecipeUiState>) {
+  const prev = readRecipeUiState();
+  setCached(
+    RECIPE_UI_STATE_KEY,
+    {
+      query: state.query ?? prev?.query ?? "",
+      filters: state.filters ?? prev?.filters ?? [],
+      sort: state.sort ?? prev?.sort,
+      scrollY: state.scrollY ?? prev?.scrollY,
+      lastRecipeId: state.lastRecipeId ?? prev?.lastRecipeId,
+    },
+    600_000
+  );
 }
