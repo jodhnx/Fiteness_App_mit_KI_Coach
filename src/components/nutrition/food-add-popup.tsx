@@ -112,6 +112,11 @@ function cacheKey(q: string) {
   return `food-search:${q.toLowerCase()}`;
 }
 
+async function paintInstantFoodHits(trimmed: string): Promise<FoodSearchResponse | null> {
+  const { instantLocalFoodSearch } = await import("@/lib/food/instant-local-search");
+  return instantLocalFoodSearch(trimmed);
+}
+
 function fetchFoodSearch(
   trimmed: string,
   signal: AbortSignal,
@@ -306,6 +311,13 @@ export const FoodAddPopup = memo(function FoodAddPopup({
       }
     } else {
       setLoading(true);
+      void paintInstantFoodHits(trimmed).then((instant) => {
+        if (!instant?.products.length) return;
+        if (getCached<FoodSearchResponse>(key, { allowStale: true })?.products?.length) return;
+        setResult(instant);
+        setLoading(false);
+        setCached(key, instant, SEARCH_CACHE_TTL);
+      });
     }
 
     if (inflightQueryRef.current === trimmed) return;

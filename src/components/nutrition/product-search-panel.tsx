@@ -136,6 +136,15 @@ export const ProductSearchPanel = memo(function ProductSearchPanel({
       }
     } else {
       setLoading(true);
+      void import("@/lib/food/instant-local-search").then(({ instantLocalFoodSearch }) =>
+        instantLocalFoodSearch(trimmed).then((instant) => {
+          if (!instant?.products.length) return;
+          if (getCached<FoodSearchResponse>(key, { allowStale: true })?.products?.length) return;
+          setResult(instant);
+          setLoading(false);
+          setCached(key, instant, SEARCH_CACHE_TTL);
+        })
+      );
     }
 
     if (inflightQueryRef.current === trimmed) return;

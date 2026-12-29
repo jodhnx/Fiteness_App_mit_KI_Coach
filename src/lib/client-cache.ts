@@ -221,6 +221,7 @@ export function hydratePersistentCaches(expectedUserId?: string | null) {
     "profile-data",
     "food-history",
     "nutrition-active-plan",
+    "exercise-catalog-all",
   ] as const;
   for (const key of keys) {
     if (store.has(key)) continue;

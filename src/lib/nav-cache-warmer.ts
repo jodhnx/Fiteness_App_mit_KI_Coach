@@ -69,6 +69,9 @@ export function warmNavDataCaches() {
           120_000
         ).catch(() => {});
       }
+      if (!isCacheStale("exercise-catalog-all", 0.9)) {
+        return;
+      }
       void fetch("/api/exercises?limit=400&sort=popularity&compact=1", {
         credentials: "same-origin",
       })

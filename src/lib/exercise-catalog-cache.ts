@@ -1,8 +1,9 @@
 import { getCached, setCached } from "@/lib/client-cache";
 import type { LibraryExercise } from "@/hooks/use-exercise-library-search";
+import { normalizeCatalogText } from "@/lib/catalog-search";
 
 export const EXERCISE_CATALOG_CACHE_KEY = "exercise-catalog-all";
-const TTL_MS = 10 * 60_000;
+const TTL_MS = 7 * 24 * 60 * 60_000;
 
 export type ExerciseCatalogCache = {
   exercises: LibraryExercise[];
@@ -24,14 +25,14 @@ export function filterExerciseCatalog(
   search: string,
   filters: { muscle?: string; equipment?: string; difficulty?: string }
 ): LibraryExercise[] {
-  const q = search.trim().toLowerCase();
+  const q = normalizeCatalogText(search);
   return rows.filter((ex) => {
     if (filters.muscle && ex.muscleGroup !== filters.muscle) return false;
     if (filters.equipment && ex.equipment !== filters.equipment) return false;
     if (filters.difficulty && ex.difficulty !== filters.difficulty) return false;
-    if (q && !ex.name.toLowerCase().includes(q) && !(ex.slug ?? "").toLowerCase().includes(q)) {
-      return false;
-    }
-    return true;
+    if (!q) return true;
+    const name = normalizeCatalogText(ex.name);
+    const slug = normalizeCatalogText(ex.slug ?? "");
+    return name.includes(q) || slug.includes(q);
   });
 }

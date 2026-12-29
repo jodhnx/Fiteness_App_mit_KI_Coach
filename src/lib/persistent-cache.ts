@@ -7,6 +7,7 @@ export const PERSISTENT_CACHE_KEYS = [
   "profile-data",
   "food-history",
   "nutrition-active-plan",
+  "exercise-catalog-all",
 ] as const;
 
 /** Shared with client-cache — never store account data without this owner. */
@@ -15,9 +16,9 @@ export const CACHE_OWNER_STORAGE_KEY = "nexform:cache-owner";
 /**
  * Soft grace after hard TTL: keep stale entries for overnight / multi-day reopen
  * so Home paints instantly from last-known data while bootstrap refreshes.
- * Default: 7 days after expires.
+ * Default: 90 days after expires (return after weeks/months still paints instantly).
  */
-export const PERSISTENT_STALE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+export const PERSISTENT_STALE_GRACE_MS = 90 * 24 * 60 * 60 * 1000;
 
 /** How many previous calendar days to probe when today's dated key is missing. */
 export const PERSISTENT_DAY_LOOKBACK = 7;

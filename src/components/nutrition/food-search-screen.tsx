@@ -322,6 +322,15 @@ export function FoodSearchScreen({
       }
     } else {
       setLoading(true);
+      void import("@/lib/food/instant-local-search").then(({ instantLocalFoodSearch }) =>
+        instantLocalFoodSearch(trimmed).then((instant) => {
+          if (!instant?.products.length) return;
+          if (getCached<FoodSearchResponse>(cacheKey, { allowStale: true })?.products?.length) return;
+          setResult(instant);
+          setLoading(false);
+          setCached(cacheKey, instant, SEARCH_TTL);
+        })
+      );
     }
     if (inflightQueryRef.current === trimmed) return;
     abortRef.current?.abort();

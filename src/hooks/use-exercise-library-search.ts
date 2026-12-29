@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
+  EXERCISE_CATALOG_CACHE_KEY,
   filterExerciseCatalog,
   readExerciseCatalogCache,
   writeExerciseCatalogCache,
 } from "@/lib/exercise-catalog-cache";
+import { isCacheStale } from "@/lib/client-cache";
 
 export type LibraryExercise = {
   id: string;
@@ -82,6 +84,9 @@ export function useExerciseLibrarySearch(
       setLibraryCount(cached.libraryCount);
       setLoading(false);
       setError(null);
+      if (!isCacheStale(EXERCISE_CATALOG_CACHE_KEY, 0.9)) {
+        return () => controller.abort();
+      }
     } else {
       setLoading(true);
       setError(null);
