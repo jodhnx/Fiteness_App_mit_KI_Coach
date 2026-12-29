@@ -58,7 +58,7 @@ export type HomeDataPayload = {
     distanceM: number | null;
   } | null;
   healthToday?: {
-    steps: number;
+    steps: number | null;
     stepGoal: number;
     activeMinutes: number;
     activeMinuteGoal: number;
@@ -375,7 +375,7 @@ export function mergeHomeEnrichment(
       }
     : enrich.healthTodayExtras
       ? {
-          steps: 0,
+          steps: null,
           stepGoal: 10_000,
           activeMinutes: 0,
           activeMinuteGoal: 30,

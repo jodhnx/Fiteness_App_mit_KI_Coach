@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { UserAvatar } from "@/components/user/user-avatar";
 import { useSidebar } from "@/components/layout/sidebar-provider";
@@ -17,6 +17,24 @@ export const Header = memo(function Header({
 }) {
   const { setOpen: setProfileOpen } = useSidebar();
   const { setOpen: setNotifOpen, unreadCount } = useNotifications();
+  const [loadedName, setLoadedName] = useState<string | null>(userName ?? null);
+  useEffect(() => {
+    if (userName) {
+      setLoadedName(userName);
+      return;
+    }
+    let cancelled = false;
+    void fetch("/api/profile", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user?: { name?: string | null } } | null) => {
+        if (!cancelled && data?.user?.name) setLoadedName(data.user.name);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [userName]);
+  const displayName = userName ?? loadedName;
 
   return (
     <header className="mobile-app-header sticky top-0 z-30 border-b border-white/10 backdrop-blur-2xl transform-gpu">
@@ -33,7 +51,7 @@ export const Header = memo(function Header({
           aria-label="Profil & Menü öffnen"
         >
           <span className="rounded-full ring-2 ring-accent/40 ring-offset-2 ring-offset-zinc-950 shadow-lg shadow-cyan-500/10">
-            <UserAvatar src={userImage} name={userName} size="xl" />
+            <UserAvatar src={userImage} name={displayName} size="xl" />
           </span>
         </button>
 

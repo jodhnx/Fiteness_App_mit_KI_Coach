@@ -29,6 +29,10 @@ export function warmProgressCache() {
   )
     .then(() => prefetchProgressCharts())
     .catch(() => {});
+  void fetch("/api/progress/photos", {
+    credentials: "same-origin",
+    cache: "no-store",
+  }).catch(() => {});
 }
 
 /**

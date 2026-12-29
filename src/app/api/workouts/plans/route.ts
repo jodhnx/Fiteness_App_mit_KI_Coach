@@ -32,23 +32,26 @@ const createExerciseSchema = z.object({
 
 const createSchema = z.object({
   name: z.string().min(1).max(200).optional(),
-  template: z.enum([
-    "PUSH_PULL_LEGS",
-    "UPPER_LOWER",
-    "FULL_BODY",
-    "BRO_SPLIT",
-    "BEGINNER",
-    "HYPERTROPHY",
-    "FAT_LOSS",
-    "STRENGTH",
-    "SCIENCE_PPL",
-    "SCIENCE_UPPER_LOWER",
-    "SCIENCE_FULL_BODY",
-    "HYPERTROPHY_FOCUS",
-    "STRENGTH_FOCUS",
-    "CUTTING_FOCUS",
-    "CUSTOM",
-  ]),
+  template: z
+    .enum([
+      "PUSH_PULL_LEGS",
+      "UPPER_LOWER",
+      "FULL_BODY",
+      "BRO_SPLIT",
+      "BEGINNER",
+      "HYPERTROPHY",
+      "FAT_LOSS",
+      "STRENGTH",
+      "SCIENCE_PPL",
+      "SCIENCE_UPPER_LOWER",
+      "SCIENCE_FULL_BODY",
+      "HYPERTROPHY_FOCUS",
+      "STRENGTH_FOCUS",
+      "CUTTING_FOCUS",
+      "CUSTOM",
+    ])
+    .optional()
+    .default("CUSTOM"),
   catalogKey: z.string().optional(),
   description: z.string().max(1000).optional(),
   days: z

@@ -318,8 +318,8 @@ function GeraetePageInner() {
     {
       label: "Schritte",
       value:
-        health?.diagnostics?.receivedTypes.includes("STEPS") || (t && t.steps > 0)
-          ? (t?.steps ?? 0).toLocaleString("de-DE")
+        t && t.steps > 0
+          ? t.steps.toLocaleString("de-DE")
           : "Nicht verfügbar",
       icon: Footprints,
       metric: "STEPS" as WearableMetric,

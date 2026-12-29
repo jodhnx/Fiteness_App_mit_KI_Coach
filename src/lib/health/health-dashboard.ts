@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { findProfileByUserId } from "@/lib/profile-db";
-import { startOfDay, subDays } from "date-fns";
+import { subDays } from "date-fns";
+import { calendarDayInTimeZone, dayKeyUtc } from "@/lib/wearables/time";
 import { loadHealthDashboard } from "@/lib/activity-health";
 import { loadNutritionDashboard } from "@/lib/nutrition-service";
 import { calculateBMI } from "@/lib/profile-calculations";
@@ -129,7 +130,7 @@ function computeTrainingReadiness(
 export async function loadExtendedHealthDashboard(
   userId: string
 ): Promise<ExtendedHealthDashboard> {
-  const today = startOfDay(new Date());
+  const today = dayKeyUtc(calendarDayInTimeZone(new Date(), "Europe/Vienna"));
   const yesterday = subDays(today, 1);
   const { rollupWearableDay } = await import("@/lib/wearables/rollup-daily");
   const { loadWearableImportDiagnostics } = await import("@/lib/wearables/day-snapshot");
@@ -182,7 +183,10 @@ export async function loadExtendedHealthDashboard(
 
   return {
     today: {
-      steps: wearable?.metrics.STEPS.value != null ? Math.round(wearable.metrics.STEPS.value) : base?.today.steps ?? todayMetric?.steps ?? 0,
+      steps:
+        wearable?.metrics.STEPS.value != null
+          ? Math.round(wearable.metrics.STEPS.value)
+          : todayMetric?.steps ?? 0,
       stepGoal: base?.today.stepGoal ?? 10000,
       sleepHours,
       sleepQuality: sleepSource?.sleepQuality ?? null,

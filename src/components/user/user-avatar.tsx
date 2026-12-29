@@ -60,6 +60,7 @@ export function UserAvatar({ src, name, size = "md", className }: Props) {
         className
       )}
       aria-hidden
+      suppressHydrationWarning
     >
       {initials(name)}
     </div>

@@ -11,6 +11,13 @@ import {
 } from "date-fns";
 import { de } from "date-fns/locale";
 import { sanitizeExerciseKcal } from "@/lib/daily-kcal";
+import { calendarDayInTimeZone, dayKeyUtc } from "@/lib/wearables/time";
+
+const HEALTH_DAY_TZ = "Europe/Vienna";
+
+function healthTodayDate(now = new Date()): Date {
+  return dayKeyUtc(calendarDayInTimeZone(now, HEALTH_DAY_TZ));
+}
 
 export type HealthGoals = {
   dailyStepGoal: number;
@@ -145,7 +152,7 @@ export async function upsertTodaySteps(
   if (!(await healthTableAvailable())) {
     throw new Error("Health-Metriken nicht verfügbar — Migration ausführen");
   }
-  const today = startOfDay(new Date());
+  const today = healthTodayDate();
   const profile = await prisma.profile.findUnique({
     where: { userId },
     select: { weightKg: true },
@@ -184,7 +191,7 @@ export async function mergeActivityIntoTodayHealth(
   activity: { durationSec: number; distanceM: number | null; caloriesBurned: number | null }
 ) {
   if (!(await healthTableAvailable())) return;
-  const today = startOfDay(new Date());
+  const today = healthTodayDate();
   const profile = await prisma.profile.findUnique({
     where: { userId },
     select: { weightKg: true },
@@ -243,7 +250,7 @@ export async function getCalorieBurnBreakdown(userId: string): Promise<CalorieBu
 
   const bmrToday = Math.round(bmr / 24 * new Date().getHours());
 
-  const today = startOfDay(new Date());
+  const today = healthTodayDate();
   const healthOk = await healthTableAvailable();
 
   const [metric, weekActivities] = await Promise.all([
@@ -325,7 +332,7 @@ export async function loadHealthDashboard(
   opts?: { boot?: boolean }
 ): Promise<HealthDashboardPayload> {
   const goals = await getHealthGoals(userId);
-  const today = startOfDay(new Date());
+  const today = healthTodayDate();
   const weekStart = startOfWeek(today, { weekStartsOn: 1 });
   const monthStart = startOfMonth(today);
 

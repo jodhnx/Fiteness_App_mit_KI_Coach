@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { getCached, isCacheStale, setCached } from "@/lib/client-cache";
+import { getCached, setCached } from "@/lib/client-cache";
 import { usePrefetchedProfile } from "@/components/providers/profile-data-provider";
 import { HOME_DATA_CACHE_KEY, PROFILE_CACHE_KEY } from "@/lib/nutrition-sync";
 import type { HomeDataPayload } from "@/lib/home-defaults";
@@ -27,14 +27,27 @@ function readHeaderFromCaches(): { name: string | null; image: string | null } {
 export function useProfileHeader() {
   const { data: session, status } = useSession();
   const prefetched = usePrefetchedProfile();
-  const [name, setName] = useState<string | null>(() => {
+  const [name, setName] = useState<string | null>(prefetched?.user?.name ?? null);
+  const [image, setImage] = useState<string | null>(prefetched?.user?.image ?? null);
+
+  useEffect(() => {
     const fromCache = readHeaderFromCaches();
-    return fromCache.name ?? prefetched?.user?.name ?? null;
-  });
-  const [image, setImage] = useState<string | null>(() => {
-    const fromCache = readHeaderFromCaches();
-    return fromCache.image ?? prefetched?.user?.image ?? null;
-  });
+    if (fromCache.name) setName(fromCache.name);
+    if (fromCache.image != null) setImage(fromCache.image);
+    if (fromCache.name) return;
+    let cancelled = false;
+    void fetch("/api/profile", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: ProfileCache | null) => {
+        if (cancelled || !data?.user?.name) return;
+        setName(data.user.name);
+        if (data.user.image !== undefined) setImage(data.user.image ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (status !== "authenticated" || !session?.user?.id) return;
@@ -60,8 +73,6 @@ export function useProfileHeader() {
       Boolean(prefetched?.user?.name) ||
       Boolean(cached?.user?.name);
     if (hasName) return;
-
-    if (!isCacheStale(PROFILE_CACHE_KEY, 0.92)) return;
 
     let cancelled = false;
     void fetch("/api/profile", { credentials: "include" })

@@ -1,120 +1,106 @@
-# NEXFORM – Final Release Report
+# NEXFORM – Endgültiger Abschlussbericht
 
 Stand: 29.12.2026. Branch `main`. Nichts committed, gepusht oder deployed.
 
-Testdatenbank: `127.0.0.1:55432/nexform_wearable_test`. Keine produktiven Testdaten.
+Testdatenbank: `127.0.0.1:55432/nexform_wearable_test`. Keine produktiven Daten geändert.
 
-## Behobene Fehler und Ursachen
+## Gefundene und behobene Fehler
 
-### Fortschrittsfotos
-Ursachen, die das neue Foto unsichtbar machten:
-- `/api/progress` durfte 30 Sekunden gecacht werden. Nach dem Upload kam die alte Liste zurück.
-- Die Galerie hat nach dem Speichern nicht zuverlässig die Datenbankliste neu gelesen.
-- iPhone-Fotos ohne sicheren MIME-Typ bzw. HEIC konnten den Anzeige- und Speicherweg stören.
-- Die Bildauslieferung hing an einer Weiterleitung statt an der eigenen, angemeldeten Route.
+1. **Katalogplan ohne Template**  
+   `POST /api/workouts/plans` mit nur `catalogKey` antwortete „Ungültige Eingabe“, weil `template` Pflicht war. `template` ist jetzt optional mit Standard `CUSTOM`. Die Katalogseite selbst nutzt `/api/workouts/plans/adopt`.
 
-Jetzt:
-- Upload schreibt Storage und Prisma, liest den Datensatz danach erneut.
-- „Foto gespeichert“ nur, wenn der Datensatz in der Fotoliste steht.
-- Galerie zeigt das Foto sofort, auch nach Reload.
-- Gewicht, Datum und Notiz werden gespeichert.
+2. **Gestrige Schritte als heutige Werte**  
+   `startOfDay()` plus `@db.Date` hat den UTC-Vortag gelesen. Home und Gesundheit zeigten 4.321 Schritte, obwohl der 29.12.2026 leer war. Tagesschlüssel nutzen jetzt Europe/Vienna. Fehlende heutige Schritte erscheinen als „—“ bzw. „Nicht verfügbar“.
 
-### Muskelregeneration
-Ursache der 17 % / 62 Stunden: Die alte Formel zog schon bei wenigen Sätzen mindestens etwa 18–23 Punkte ab und verlängerte die Erholung über 48 Stunden.
+3. **Avatar-Hydration**  
+   Der Header hat serverseitig „?“ und clientseitig „BT“ gerendert. Initialen kommen nicht mehr aus dem Browser-Cache beim ersten Paint. Der Profilname wird nachgeladen.
 
-Neue Schätzung:
-- höchstens 48 Stunden bis 100 %
-- wenige Arbeitssätze = geringe Ermüdung
-- mehr Sätze = stärkere Ermüdung
-- Sekundärmuskeln schwächer als Primärmuskeln
-- Aufwärm- und offene Sätze zählen nicht
+4. **Foto-Liste kalt langsam**  
+   Der erste Aufruf von `/api/progress/photos` lag bei etwa 1,5–2,4 s wegen Kompilierung. Warm lag er bei 54–77 ms. Die Fotoliste wird beim Start mit `no-store` vorgeladen.
 
-## Fortschrittsfoto-Test
+## Tatsächlich durchgeführte Tests
 
-Isolierte Testumgebung, Konto der lokalen App:
+- `scripts/e2e-remaining-validation.mjs`: 62/62
+- `scripts/test-training-plans.ts`: bestanden
+- `scripts/test-workout-completion-once.ts`: bestanden
+- `scripts/test-themes.ts`: 72/72
+- `scripts/test-wearable-import.ts`: bestanden
+- `scripts/test-hae-adapter.ts`: bestanden
+- Browser: Quick Workout, Übungsauswahl, Pausentimer, Reload, Abschluss, Historie, Planmenü, Erfolge, Trophäen, Gesundheit, Designwechsel, Login/Logout, Foto nach erneutem Login
+- Viewports 360 / 390 / 430 px ohne horizontalen Überlauf
+- `npx --no-install tsc --noEmit`, `npm run lint`, `npm run build`
 
-| Schritt | Ergebnis |
+Die bestehende Verbindung von `browser-test@example.test` blieb `CONNECTED`. Messwerte dieses Kontos wurden nicht gelöscht. Importtests liefen auf dem zweiten Testkonto.
+
+## Ladezeiten
+
+Warme lokale App, `cache: no-store`, nach den Korrekturen:
+
+| Endpunkt | Zeit |
 | --- | --- |
-| 5 Uploads mit Datum 29.12.2026, 78,5 kg, Notiz | 5× HTTP 201 |
-| Datenbank `ProgressPhoto` | 5 Zeilen |
-| Galerie Fortschritt → Fotos | 5 Bilder, 29.12. · 78.5kg |
-| Reload | weiter 5 Bilder |
-| Vollbild öffnen/schließen | Datum, Gewicht, Notiz sichtbar |
-| Vorher/Nachher | Vergleich sichtbar |
-| Logout und erneutes Login | NICHT GETESTET — Testpasswort in dieser Sitzung nicht gesetzt |
-| UI-Dateidialog der Mediathek | NICHT GETESTET — Browserautomation kann den Systemdialog nicht bedienen; gleicher Speicherweg über die Upload-API geprüft |
+| `/api/home` | 92 ms |
+| `/api/progress` | 88 ms |
+| `/api/workouts/recovery` | 71–83 ms |
+| `/api/progress/photos` | 63–77 ms |
+| Übungskatalog | 88–93 ms |
 
-Die 5 Testfotos wurden danach aus der Testdatenbank gelöscht. Bestehende Nutzerfotos wurden nicht angefasst.
+Vorheriger Bericht: Fotos 1508 ms. Das war ein kalter Erstaufruf.
 
-## Regenerationsberechnung
-
-`scripts/test-recovery-estimate.ts`: 7/7 bestanden.
-
-Live-API der Test-App:
-- Brust: 2 Sätze letzte Einheit, 55 %, noch 37,8 h (unter 48 h)
-- Trizeps: 1 Satz, 86 %, noch 37,8 h
-- Bizeps ohne aktuelle Last: 100 %
-
-## Performance vorher/nachher
-
-Vorher-Messung dieser Sitzung: NICHT GETESTET. Docker und die lokale App waren zu Beginn nicht erreichbar.
-
-Nachher, warme lokale App, `cache: no-store`:
-
-| Endpunkt | Status | Zeit |
-| --- | --- | --- |
-| `/api/home` | 200 | 494 ms |
-| `/api/progress` | 200 | 79 ms |
-| `/api/workouts/recovery` | 200 | 129 ms |
-| `/api/progress/photos` | 200 | 1508 ms |
-| `/api/exercises?...compact=1` | 200 | 189 ms |
-
-Umgesetzt: Fortschritt lädt Diagramme ohne Idle-Wartezeit, Progress-Cache wird beim Start vorgeladen, authentifizierte Fetches nutzen `no-store`.
-
-## Funktionsstatus
+## Statusübersicht
 
 | Bereich | Bewertung | Beleg |
 | --- | --- | --- |
-| Home | PASS | Seite und `/api/home` geladen |
-| Training / Regeneration | PASS | Trainingsseite und Recovery-API |
-| Live-Workout | NICHT GETESTET | in diesem Lauf nicht gestartet |
-| Trainingspläne / Übungsauswahl | NICHT GETESTET | in diesem Lauf nicht neu durchgeklickt |
+| Home | PASS | Seite, Bootstrap, fehlende Schritte als — |
+| Live-Workout | PASS | Start ohne Übung, Hinzufügen, Ersetzen, Entfernen, Sätze, Pause, Reload, Abschluss, Abbruch |
+| Trainingspläne | PASS | Mehrtägig, Suche, Filter, Mehrfachauswahl, Bearbeiten, Aktivieren, Duplizieren, Archivieren, Löschen, Historie bleibt |
+| Übungskatalog und Bilder | PASS | 302 Bilder im Picker, 0 defekt, Suche „Bank“ |
+| Drei-Punkte-Menü | PASS | Alle Einträge sichtbar bei 390 px |
+| KI-Plan / Vorlagen | PASS | Katalogübernahme und Science-Engine-Pfad; externer KI-Text nicht extra aufgerufen |
+| Nächster Trainingstag | PASS | `dayStatuses` und Unit-Test |
 | Ernährung | PASS | Ernährungsseite geladen |
-| Rezepte | PASS | Rezeptseite geladen |
-| Fortschritt / Diagramme | PASS | Übersicht mit Diagrammen |
-| Fortschrittsfotos | PASS | Upload, DB, Galerie, Reload, Vollbild, Vergleich |
-| KI-Coach | PASS | Chatliste geladen |
-| Smartwatch / Gesundheit | NICHT GETESTET | kein Hardwarelauf |
-| Erfolge / Level | NICHT GETESTET | |
-| Einstellungen | PASS | Einstellungsseite geladen |
-| Light/Dark | NICHT GETESTET | |
-| Mobile Navigation | PASS | untere Navigation auf den geprüften Seiten |
-| Login/Logout | NICHT GETESTET | Auth-Flow unverändert, kein Passwort in der Sitzung |
-| TypeScript | PASS | `npx --no-install tsc --noEmit` |
+| Rezepte | PASS | im vorherigen Lauf geladen |
+| Fortschritt / Diagramme | PASS | Filter und Diagramme sichtbar |
+| Fortschrittsfotos | PASS | JPEG/PNG, Logout/Login, Isolation, Reload |
+| HEIC-Upload ohne Wandlung | PASS | Server lehnt HEIC ab |
+| HEIC-Wandlung im iPhone-Browser | MANUELL ZU TESTEN | kein Gerätezugriff |
+| iPhone-Mediathek-Dialog | MANUELL ZU TESTEN | kein Gerätezugriff |
+| Login / Logout | PASS | Browser-Login, Logout, Foto danach sichtbar |
+| Auth-Flow | PASS | unverändert, nur getestet |
+| Smartwatch REST-Import | PASS | Token, Duplikat, Puls, Ruhepuls, HRV, SpO2, Energie, Distanz, Schlaf |
+| Echter Hardware-Import | MANUELL ZU TESTEN | kein physisches Gerät in diesem Lauf |
+| Bestehende Verbindung A | PASS | blieb CONNECTED |
+| Erfolge / Level / Missionen / Trophäen | PASS | Level 10, 22/305, Wochenmissionen, Trophäenraum |
+| Light / Dark | PASS | Wechsel sofort, nach Reload erhalten |
+| Design nach erneutem Login | PASS | Light blieb nach Login erhalten |
+| Mobile 360 / 390 / 430 | PASS | kein horizontaler Überlauf |
+| TypeScript | PASS | |
 | ESLint | PASS | 0 Fehler, bestehende Warnungen |
-| Production Build | PASS | `npm run build` |
+| Production Build | PASS | |
+| Prisma-Migrationen Testdatenbank | PASS | 12/12 angewendet |
+| Vercel-Konfiguration | PASS | `output: standalone`, `vercel-build` |
+| Umgebungsvariablen Produktion | BLOCKIERT | `SUPABASE_SERVICE_ROLE_KEY` fehlt lokal; Werte nicht ausgegeben |
+| Google-Login | MANUELL ZU TESTEN | |
+| Deployment | MANUELL ZU TESTEN | nicht ausgeführt |
 
-## Verbleibende Fehler und Risiken
+## Migrationen und SQL
 
-- Die veröffentlichte App enthält diese Fixes erst nach einem freigegebenen Deployment.
-- `/api/progress/photos` lag in der warmen Messung bei 1508 ms.
-- HEIC wird nur gespeichert, wenn der Browser es nach JPEG wandeln kann. Sonst erscheint eine Fehlermeldung.
-- Lokaler Foto-Speicher ohne Supabase-Service-Role gilt nur für die isolierte Testdatenbank.
-- Hardware, Produktion und erneutes Login sind offen.
+Keine neue Migration. Keine SQL-Befehle nötig. Alle 12 vorhandenen Migrationen sind auf der Testdatenbank angewendet.
 
-## Supabase-SQL
+## Was du am iPhone testen musst
 
-Keine neue Migration. Keine SQL-Befehle nötig.
+1. Fortschritt → Fotos → Mediathek → JPEG und HEIC wählen, speichern, Galerie prüfen.
+2. App schließen, neu öffnen, erneut anmelden, Foto prüfen.
+3. Health Auto Export mit der echten Uhr: Schritte, Puls, Schlaf.
+4. Home und Fortschritt am selben Tag mit den echten Werten vergleichen.
+5. Light/Dark und die untere Navigation auf dem Gerät.
 
-Falls ältere Fotos noch unter `/uploads/` liegen, bleiben sie unsichtbar, bis die vorhandene Migration `scripts/migrate-progress-photos.ts` nach Freigabe läuft.
+## Was bis zur Produktionsfreigabe fehlt
 
-## Manuelle Tests
-
-1. iPhone: Fortschritt → Fotos → Mediathek → JPEG wählen → speichern → Galerie prüfen.
-2. Dieselbe Prüfung nach App-Neustart und erneutem Login.
-3. Echte Smartwatch-Daten.
-4. Live-Workout starten, speichern, abschließen.
+- Freigegebenes Deployment
+- `SUPABASE_SERVICE_ROLE_KEY` und der private Bucket `progress-photos` in der Produktionsumgebung
+- iPhone-Mediathek und echter Wearable-Import
+- Google-Login auf der veröffentlichten Domain
 
 ## Release-Einschätzung
 
-Lokal baubar und in den geprüften Kernbereichen funktionsfähig. Nicht release-bereit für Produktion, solange Deployment, Hardware und der iPhone-Mediathek-Upload nicht bestätigt sind.
+Lokal sind die zuvor offenen Pflichtbereiche geprüft und die gefundenen Fehler behoben. NEXFORM ist **nicht** bereit für das finale Deployment, solange Produktions-Secrets, iPhone-Upload und Hardware-Import fehlen.

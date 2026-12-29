@@ -23,7 +23,7 @@ export function hydrateHomeSectionCaches(data: HomeDataPayload) {
     HOME_HEUTE_CACHE,
     {
       nutrition: data.nutrition,
-      steps: data.healthToday?.steps ?? 0,
+      steps: data.healthToday?.steps ?? null,
       stepGoal: data.healthToday?.stepGoal ?? 10000,
       caloriesBurned: data.caloriesBurnedTotal ?? data.healthToday?.caloriesBurned ?? 0,
     },

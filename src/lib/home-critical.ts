@@ -153,7 +153,7 @@ export async function loadHomeCriticalData(
       userImage: user?.image ?? null,
       healthToday: health
         ? {
-            steps: health.today.steps,
+            steps: health.today.steps > 0 ? health.today.steps : null,
             stepGoal: health.today.stepGoal,
             activeMinutes: health.today.activeMinutes,
             activeMinuteGoal: health.goals.activeMinuteGoal,

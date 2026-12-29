@@ -7,7 +7,7 @@ import { PremiumCard } from "@/components/ui/premium-card";
 import { cn } from "@/lib/utils";
 
 type HealthEco = {
-  steps: number;
+  steps: number | null;
   stepGoal: number;
   sleepHours: number | null;
   restingHeartRate: number | null;
@@ -22,7 +22,10 @@ export const HomeHealthEcosystem = memo(function HomeHealthEcosystem({
 }) {
   if (!health) return null;
 
-  const stepPct = health.stepGoal > 0 ? Math.min(100, Math.round((health.steps / health.stepGoal) * 100)) : 0;
+  const stepPct =
+    health.steps != null && health.stepGoal > 0
+      ? Math.min(100, Math.round((health.steps / health.stepGoal) * 100))
+      : 0;
 
   return (
     <PremiumCard padding="sm" className="space-y-3">
@@ -38,7 +41,13 @@ export const HomeHealthEcosystem = memo(function HomeHealthEcosystem({
           href="/gesundheit"
           icon={Footprints}
           label="Schritte"
-          value={health.steps >= 1000 ? `${Math.round(health.steps / 100) / 10}k` : String(health.steps)}
+          value={
+            health.steps == null
+              ? "—"
+              : health.steps >= 1000
+                ? `${Math.round(health.steps / 100) / 10}k`
+                : String(health.steps)
+          }
           pct={stepPct}
         />
         <HealthPill

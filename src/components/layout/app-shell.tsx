@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useProfileHeader } from "@/hooks/use-profile-header";
@@ -36,6 +37,21 @@ function isImmersiveRoute(pathname: string | null) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const { name: headerName, image: headerImage } = useProfileHeader();
+  const [fallbackName, setFallbackName] = useState<string | null>(null);
+  useEffect(() => {
+    if (headerName) return;
+    let cancelled = false;
+    void fetch("/api/profile", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user?: { name?: string | null } } | null) => {
+        if (!cancelled && data?.user?.name) setFallbackName(data.user.name);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [headerName]);
+  const resolvedName = headerName ?? fallbackName;
   const isAdmin = session?.user?.role === "ADMIN";
   const pathname = usePathname();
   const immersive = isImmersiveRoute(pathname);
@@ -60,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {!immersive && (
                 <AppErrorBoundary label="header">
-                  <Header userName={headerName} userImage={headerImage} />
+                  <Header userName={resolvedName} userImage={headerImage} />
                 </AppErrorBoundary>
               )}
               <main
@@ -83,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
             <AppErrorBoundary label="profile">
               <ProfileDashboardPanel
-                userName={headerName}
+                userName={resolvedName}
                 userImage={headerImage}
                 isAdmin={isAdmin}
               />
