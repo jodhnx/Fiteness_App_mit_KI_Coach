@@ -180,7 +180,19 @@ export function ProgressPhotosGallery({
         toast.error("Foto wurde nicht gespeichert");
         return;
       }
-      setJustSaved((prev) => [saved, ...prev.filter((photo) => photo.id !== saved.id)]);
+      const listRes = await fetch("/api/progress/photos", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const listData = await listRes.json().catch(() => ({}));
+      const listed = Array.isArray(listData.photos)
+        ? (listData.photos as ProgressPhotoItem[])
+        : [];
+      if (!listed.some((photo) => photo.id === saved.id)) {
+        toast.error("Foto wurde nicht in der Datenbank gespeichert");
+        return;
+      }
+      setJustSaved(listed);
       toast.success("Foto gespeichert");
       setNote("");
       clearPreview();

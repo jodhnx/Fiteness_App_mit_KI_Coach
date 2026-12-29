@@ -463,8 +463,16 @@ export default function ProgressPage() {
         <ProgressPhotosGallery
           photos={photos}
           defaultWeightKg={lastWeight ?? null}
-          onChanged={() => {
-            invalidateCache(PROGRESS_CACHE_KEY);
+          onChanged={(photo) => {
+            const prev = getCached<ProgressPayload>(PROGRESS_CACHE_KEY, { allowStale: true });
+            if (prev && photo) {
+              const nextPhotos = [
+                photo,
+                ...(prev.photos ?? []).filter((item) => item.id !== photo.id),
+              ];
+              setCached(PROGRESS_CACHE_KEY, { ...prev, photos: nextPhotos }, 600_000);
+              setCacheRev((value) => value + 1);
+            }
             reload();
           }}
         />

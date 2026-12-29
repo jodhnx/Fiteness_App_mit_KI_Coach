@@ -83,7 +83,7 @@ export async function GET() {
       transformation,
       dashboard,
     });
-    res.headers.set("Cache-Control", "private, max-age=30, stale-while-revalidate=120");
+    res.headers.set("Cache-Control", "private, no-store");
     return res;
   } catch (e) {
     return handleApiError(e);

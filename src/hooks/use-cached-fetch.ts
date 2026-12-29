@@ -35,7 +35,7 @@ export function useCachedFetch<T>(
   const fetcher = useCallback(async (): Promise<T> => {
     const res = await fetchWithTimeout(
       url,
-      { credentials: "same-origin" },
+      { credentials: "same-origin", cache: "no-store" },
       timeoutMs
     );
     const body = await res.json().catch(() => ({}));

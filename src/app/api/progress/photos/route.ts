@@ -19,6 +19,37 @@ import {
 import { encodePhotoCaption } from "@/lib/progress-photo-meta";
 import { isValid, startOfDay } from "date-fns";
 
+export async function GET() {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
+
+    const photos = await prisma.progressPhoto.findMany({
+      where: { userId: session.user.id },
+      orderBy: { takenAt: "desc" },
+      take: 120,
+      select: {
+        id: true,
+        caption: true,
+        takenAt: true,
+        aiProgress: true,
+      },
+    });
+
+    const res = jsonOk({
+      photos: photos.map((photo) => ({
+        ...photo,
+        takenAt: photo.takenAt.toISOString(),
+        imageUrl: progressPhotoImageUrl(photo.id),
+      })),
+    });
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
@@ -160,10 +191,24 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    await awardXP(userId, 25, "Fortschrittsfoto hochgeladen");
+    const stored = await prisma.progressPhoto.findFirst({
+      where: { id: photo.id, userId },
+      select: { id: true, caption: true, takenAt: true, aiProgress: true },
+    });
+    if (!stored) {
+      return jsonError("Foto wurde nicht in der Datenbank gespeichert", 500);
+    }
+
+    await awardXP(userId, 25, "Fortschrittsfoto hochgeladen").catch(() => {});
 
     return jsonOk(
-      { photo: { ...photo, imageUrl: progressPhotoImageUrl(photo.id) } },
+      {
+        photo: {
+          ...stored,
+          takenAt: stored.takenAt.toISOString(),
+          imageUrl: progressPhotoImageUrl(stored.id),
+        },
+      },
       201
     );
   } catch (e) {
