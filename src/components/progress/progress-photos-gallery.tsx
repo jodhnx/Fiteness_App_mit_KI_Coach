@@ -32,7 +32,7 @@ export type ProgressPhotoItem = {
 type Props = {
   photos: ProgressPhotoItem[];
   defaultWeightKg?: number | null;
-  onChanged: () => void;
+  onChanged: (photo?: ProgressPhotoItem) => void;
 };
 
 function monthKey(iso: string) {
@@ -67,16 +67,22 @@ export function ProgressPhotosGallery({
   const uploadIdRef = useRef<string | null>(null);
   const scrollYRef = useRef(0);
   const [zoom, setZoom] = useState(1);
+  const [justSaved, setJustSaved] = useState<ProgressPhotoItem[]>([]);
   const touchX = useRef<number | null>(null);
+
+  const mergedPhotos = useMemo(() => {
+    const seen = new Set(photos.map((photo) => photo.id));
+    return [...justSaved.filter((photo) => !seen.has(photo.id)), ...photos];
+  }, [justSaved, photos]);
 
   const sorted = useMemo(
     () =>
-      [...photos].sort((a, b) => {
+      [...mergedPhotos].sort((a, b) => {
         const ta = a.takenAt ? new Date(a.takenAt).getTime() : 0;
         const tb = b.takenAt ? new Date(b.takenAt).getTime() : 0;
         return tb - ta;
       }),
-    [photos]
+    [mergedPhotos]
   );
 
   const groups = useMemo(() => {
@@ -169,10 +175,16 @@ export function ProgressPhotosGallery({
         toast.error(data.error ?? "Upload fehlgeschlagen");
         return;
       }
+      const saved = data.photo as ProgressPhotoItem | undefined;
+      if (!saved?.id || !saved.imageUrl) {
+        toast.error("Foto wurde nicht gespeichert");
+        return;
+      }
+      setJustSaved((prev) => [saved, ...prev.filter((photo) => photo.id !== saved.id)]);
       toast.success("Foto gespeichert");
       setNote("");
       clearPreview();
-      onChanged();
+      onChanged(saved);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         toast.error("Upload abgebrochen");

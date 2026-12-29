@@ -3,16 +3,19 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { jsonError, handleApiError } from "@/lib/api-response";
 import {
+  contentTypeForKey,
   isLegacyPublicPhoto,
   isOwnedProgressPhotoKey,
 } from "@/lib/progress-photo-storage";
-import { createSignedObjectUrl } from "@/lib/storage/private-storage";
+import { downloadPrivateObject } from "@/lib/storage/private-storage";
 
 type Params = { params: Promise<{ id: string }> };
 
 /**
  * Authenticated delivery of a private progress photo.
  * Ownership is resolved from the session, never from the requested path.
+ * The bytes are streamed from this origin so the gallery does not depend
+ * on a cross-origin signed redirect.
  */
 export async function GET(_req: Request, { params }: Params) {
   try {
@@ -35,13 +38,17 @@ export async function GET(_req: Request, { params }: Params) {
       return jsonError("Foto nicht gefunden", 404);
     }
 
-    const signedUrl = await createSignedObjectUrl(photo.imageUrl);
-    if (!signedUrl) return jsonError("Foto nicht gefunden", 404);
+    const file = await downloadPrivateObject(photo.imageUrl);
+    if (!file) return jsonError("Foto nicht gefunden", 404);
 
-    const res = NextResponse.redirect(signedUrl, 307);
-    // Every render must pass the ownership check again.
-    res.headers.set("Cache-Control", "private, no-store");
-    return res;
+    return new NextResponse(new Uint8Array(file.body), {
+      status: 200,
+      headers: {
+        "Content-Type": file.contentType || contentTypeForKey(photo.imageUrl),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   } catch (e) {
     return handleApiError(e);
   }

@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local private progress photos for isolated test DB
+/.data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -51,3 +54,6 @@ next-env.d.ts
 /.tmp-catalog/
 
 /.tmp-test/
+
+# local private progress photos for isolated test DB
+/.data/
