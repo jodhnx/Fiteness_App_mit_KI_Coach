@@ -413,12 +413,12 @@ function GeraetePageInner() {
       }
     >
       <Link
-        href="/settings"
+        href={searchParams.get("from") === "settings" ? "/settings" : "/more"}
         prefetch
         className="inline-flex items-center gap-1 text-sm font-medium text-accent active:opacity-80 -mt-2 -ml-1 py-1 w-fit"
       >
         <ChevronLeft className="h-5 w-5" />
-        Einstellungen
+        {searchParams.get("from") === "settings" ? "Einstellungen" : "Mehr"}
       </Link>
 
       <PageIntro pageId="geraete" />

@@ -484,12 +484,28 @@ export async function loadHomeData(
       userImage: user?.image ?? null,
       healthToday: health
         ? {
-            steps: health.today.steps > 0 ? health.today.steps : null,
+            steps:
+              (healthEco?.today.steps ?? 0) > 0
+                ? (healthEco?.today.steps ?? health.today.steps)
+                : health.today.steps > 0
+                  ? health.today.steps
+                  : null,
             stepGoal: health.today.stepGoal,
-            activeMinutes: health.today.activeMinutes,
+            activeMinutes:
+              (healthEco?.today.activeMinutes ?? 0) > 0
+                ? (healthEco?.today.activeMinutes ?? health.today.activeMinutes)
+                : health.today.activeMinutes,
             activeMinuteGoal: health.goals.activeMinuteGoal,
-            caloriesBurned: health.today.caloriesBurned,
-            distanceM: health.today.distanceM,
+            caloriesBurned:
+              (healthEco?.today.activeCalories ?? healthEco?.today.caloriesBurned ?? 0) > 0
+                ? (healthEco?.today.activeCalories ??
+                  healthEco?.today.caloriesBurned ??
+                  health.today.caloriesBurned)
+                : health.today.caloriesBurned,
+            distanceM:
+              (healthEco?.today.distanceM ?? 0) > 0
+                ? (healthEco?.today.distanceM ?? health.today.distanceM)
+                : health.today.distanceM,
             stepStreak: health.stepStreak,
             sleepHours: healthEco?.today.sleepHours ?? null,
             restingHeartRate: healthEco?.today.restingHeartRate ?? null,

@@ -60,5 +60,7 @@ export function useLivePhoneSteps(serverSteps: number | null): number | null {
   }, []);
 
   if (serverSteps == null && phoneSteps <= 0) return null;
-  return Math.max(serverSteps ?? 0, phoneSteps);
+  // Wearable/Apple Health wins over local phone pedometer.
+  if (serverSteps != null && serverSteps > 0) return serverSteps;
+  return phoneSteps > 0 ? phoneSteps : null;
 }

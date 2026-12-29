@@ -9,6 +9,7 @@ import { useCentralNutrition } from "@/hooks/use-central-nutrition";
 import { WORKOUT_ACTIVE_EVENT, WORKOUT_ACTIVE_CACHE_KEY } from "@/lib/workout-cache-sync";
 import { getCached } from "@/lib/client-cache";
 import { useBootHomeData } from "@/hooks/use-boot-home-data";
+import { useImportedTodayHealth } from "@/hooks/use-imported-today-health";
 import { useDisplayName } from "@/hooks/use-display-name";
 import { PageShell } from "@/components/layout/page-shell";
 import { HomePhoneStepsHint } from "@/components/home/home-phone-steps-hint";
@@ -218,7 +219,8 @@ export default function HomePage() {
     };
   }, [data.weeklyReport, data.activityWeek, nutrition]);
 
-  const serverSteps = data.healthToday?.steps ?? null;
+  const importedToday = useImportedTodayHealth();
+  const serverSteps = importedToday.steps ?? data.healthToday?.steps ?? null;
   const stepGoal = data.healthToday?.stepGoal ?? 10_000;
   // Prefer known targets from any cache source — never treat "still booting" as missing.
   const homeHasTarget =
@@ -360,7 +362,7 @@ export default function HomePage() {
               health={
                 data.healthToday
                   ? {
-                      steps: data.healthToday.steps,
+                      steps: serverSteps,
                       stepGoal: data.healthToday.stepGoal,
                       sleepHours: data.healthToday.sleepHours ?? null,
                       restingHeartRate: data.healthToday.restingHeartRate ?? null,

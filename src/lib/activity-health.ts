@@ -397,21 +397,41 @@ export async function loadHealthDashboard(
     );
 
   let wearableSteps: number | null = null;
+  let wearableEnergy: number | null = null;
+  let wearableExerciseMin: number | null = null;
+  let wearableDistance: number | null = null;
   try {
-    const { loadWearableDaySnapshot } = await import("@/lib/wearables/day-snapshot");
-    const snapshot = await loadWearableDaySnapshot(userId);
+    const { rollupWearableDay } = await import("@/lib/wearables/rollup-daily");
+    const snapshot = await rollupWearableDay(userId);
     wearableSteps = snapshot.metrics.STEPS.value;
+    wearableEnergy = snapshot.metrics.ACTIVE_ENERGY.value;
+    wearableExerciseMin =
+      snapshot.metrics.EXERCISE_DURATION.value != null
+        ? snapshot.metrics.EXERCISE_DURATION.value / 60
+        : null;
+    wearableDistance = snapshot.metrics.DISTANCE.value;
   } catch {
     wearableSteps = null;
   }
   const steps = wearableSteps != null ? Math.round(wearableSteps) : metric?.steps ?? 0;
-  const activeMinutes = Math.max(metric?.activeMinutes ?? 0, todayActivityMin);
-  const distanceM = (metric?.distanceM ?? 0) + todayActivityDist;
+  const activeMinutes =
+    wearableExerciseMin != null
+      ? Math.max(Math.round(wearableExerciseMin), todayActivityMin)
+      : Math.max(metric?.activeMinutes ?? 0, todayActivityMin);
+  const distanceM =
+    wearableDistance != null
+      ? wearableDistance
+      : (metric?.distanceM ?? 0) + todayActivityDist;
   const stepCal = estimateStepCalories(steps, profile?.weightKg ?? null);
-  const metricBurned = sanitizeExerciseKcal(metric?.caloriesBurned ?? 0);
-  const caloriesBurned = sanitizeExerciseKcal(
-    stepCal + todayActivityCal + Math.max(0, metricBurned - stepCal)
+  const metricBurned = sanitizeExerciseKcal(
+    wearableEnergy ?? metric?.caloriesBurned ?? 0
   );
+  const caloriesBurned =
+    wearableEnergy != null
+      ? sanitizeExerciseKcal(wearableEnergy)
+      : sanitizeExerciseKcal(
+          stepCal + todayActivityCal + Math.max(0, metricBurned - stepCal)
+        );
 
   const weekStepSum = weekMetrics.reduce((s, m) => s + m.steps, 0);
   const weekDays = Math.max(1, weekMetrics.length);

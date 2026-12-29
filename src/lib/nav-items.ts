@@ -107,7 +107,7 @@ export const MORE_HUB_TRAINING: NavItem[] = [
 /** Profile panel — Einstellungen, Geräte, Rezepte. */
 export const PROFILE_MENU_NAV: NavItem[] = [
   { href: "/settings", label: "Einstellungen", icon: Settings },
-  { href: "/geraete", label: "Geräte & Gesundheit", icon: Watch },
+  { href: "/geraete?from=settings", label: "Geräte & Gesundheit", icon: Watch },
   { href: "/rezepte", label: "Rezepte", icon: CookingPot },
 ];
 
@@ -201,7 +201,7 @@ export const MORE_HUB_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: "Geräte",
     items: [
       {
-        href: "/geraete",
+        href: "/geraete?from=more",
         label: "Geräte",
         icon: Watch,
         description: "Wearables und Sync",
