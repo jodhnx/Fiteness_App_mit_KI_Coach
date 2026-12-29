@@ -168,7 +168,7 @@ export default function CardioHubPage() {
                   </p>
                 </div>
                 <p className="text-sm font-semibold text-orange-600 dark:text-orange-300 tabular-nums">
-                  {a.caloriesBurned ?? 0} kcal
+                  {a.caloriesBurned != null && a.caloriesBurned > 0 ? `${a.caloriesBurned} kcal` : "—"}
                 </p>
               </div>
             ))}

@@ -32,6 +32,7 @@ import { ProgressWeightHero } from "@/components/progress/progress-weight-hero";
 import { ProgressPhotosGallery } from "@/components/progress/progress-photos-gallery";
 import { WearableSeriesBoard } from "@/components/progress/wearable-series-chart";
 import { ExerciseProgressChart } from "@/components/progress/exercise-progress-chart";
+import { PROGRESS_PHOTOS_ENABLED } from "@/lib/progress-photos-flag";
 
 const ProgressChartsSection = dynamic(
   () =>
@@ -312,7 +313,7 @@ export default function ProgressPage() {
   const tabs = [
     { id: "overview" as const, label: "Übersicht" },
     { id: "weight" as const, label: "Gewicht" },
-    { id: "photos" as const, label: "Fotos" },
+    ...(PROGRESS_PHOTOS_ENABLED ? [{ id: "photos" as const, label: "Fotos" }] : []),
     { id: "body" as const, label: "Körper" },
   ];
 

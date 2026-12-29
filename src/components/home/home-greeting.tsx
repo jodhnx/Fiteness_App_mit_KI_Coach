@@ -13,13 +13,13 @@ function greetingPart(): string {
 /** Compact greeting — avatar lives only in the centered app header. */
 export const HomeGreeting = memo(function HomeGreeting({
   name,
-  streakDays = 0,
+  streakDays = null,
   streakPendingToday = false,
 }: {
   name?: string | null;
   /** @deprecated unused — avatar is only in Header */
   image?: string | null;
-  streakDays?: number;
+  streakDays?: number | null;
   streakPendingToday?: boolean;
   /** @deprecated unused — kept for call-site compatibility */
   cue?: string | null;
@@ -35,7 +35,7 @@ export const HomeGreeting = memo(function HomeGreeting({
       <h1 className="mt-1 truncate text-[1.55rem] font-bold leading-[1.15] tracking-tight text-zinc-900 dark:text-white">
         {first ? first : "Willkommen zurück"}
       </h1>
-      {streakDays > 0 ? (
+      {streakDays != null && streakDays > 0 ? (
         <p className="mt-1.5">
           <NutritionStreakBadge days={streakDays} pendingToday={streakPendingToday} />
           {streakDays >= 2 && !streakPendingToday ? (

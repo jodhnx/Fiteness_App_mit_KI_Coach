@@ -5,7 +5,10 @@ import { analyzeProgressPhoto } from "@/lib/openai";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { jsonOk, jsonError, handleApiError } from "@/lib/api-response";
 import { awardXP } from "@/lib/gamification";
-import { readUploadBuffer, validateImageUpload } from "@/lib/secure-upload";
+import { readUploadBuffer, sniffImageMime, validateImageUpload } from "@/lib/secure-upload";
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
 import {
   buildProgressPhotoKey,
   extensionForMime,
@@ -13,6 +16,7 @@ import {
 } from "@/lib/progress-photo-storage";
 import {
   deletePrivateObject,
+  downloadPrivateObject,
   isPrivateStorageConfigured,
   uploadPrivateObject,
 } from "@/lib/storage/private-storage";
@@ -116,9 +120,11 @@ export async function POST(req: NextRequest) {
     }
 
     const buffer = await readUploadBuffer(file);
+    const sniffed = sniffImageMime(buffer);
     const rawType = (file.type || "").toLowerCase();
     const name = (file.name || "").toLowerCase();
     const contentType =
+      sniffed ||
       rawType ||
       (name.endsWith(".png")
         ? "image/png"
@@ -128,7 +134,10 @@ export async function POST(req: NextRequest) {
             ? "image/heic"
             : "image/jpeg");
     if (contentType.includes("heic") || contentType.includes("heif")) {
-      return jsonError("Bitte das Foto als JPEG speichern oder erneut aus der Mediathek wählen");
+      return jsonError("Dieses iPhone-Foto konnte nicht umgewandelt werden. Bitte erneut als JPEG wählen.");
+    }
+    if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(contentType)) {
+      return jsonError("Nur JPEG, PNG oder WebP erlaubt");
     }
     const storageKey = buildProgressPhotoKey(
       userId,
@@ -211,6 +220,13 @@ export async function POST(req: NextRequest) {
     });
     if (!stored) {
       return jsonError("Foto wurde nicht in der Datenbank gespeichert", 500);
+    }
+
+    const readable = await downloadPrivateObject(storageKey);
+    if (!readable) {
+      await prisma.progressPhoto.deleteMany({ where: { id: stored.id, userId } }).catch(() => {});
+      await deletePrivateObject(storageKey).catch(() => {});
+      return jsonError("Foto wurde gespeichert, konnte aber nicht wieder gelesen werden", 500);
     }
 
     await awardXP(userId, 25, "Fortschrittsfoto hochgeladen").catch(() => {});

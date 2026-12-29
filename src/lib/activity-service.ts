@@ -72,6 +72,23 @@ export async function listActivities(userId: string, limit = 30) {
   return rows.filter((row) => isVisibleEnduranceActivity(row, allowed));
 }
 
+export async function listActivitiesInRange(
+  userId: string,
+  from: Date,
+  to: Date
+) {
+  if (!(await activitiesAvailable())) return [];
+  const [rows, allowed] = await Promise.all([
+    prisma.enduranceActivity.findMany({
+      where: { userId, startedAt: { gte: from, lte: to } },
+      orderBy: { startedAt: "asc" },
+      take: 40,
+    }),
+    allowedWorkoutConnectionIds(userId),
+  ]);
+  return rows.filter((row) => isVisibleEnduranceActivity(row, allowed));
+}
+
 export async function getActivityWeekSummary(userId: string) {
   if (!(await activitiesAvailable())) {
     return { count: 0, totalDurationSec: 0, totalDistanceM: 0, totalCalories: 0 };

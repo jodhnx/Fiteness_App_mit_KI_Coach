@@ -12,7 +12,7 @@ type Props = {
   steps: number | null;
   stepGoal: number;
   sleepHours: number | null;
-  streakDays: number;
+  streakDays: number | null;
   trainingLabel?: string;
 };
 
@@ -38,7 +38,7 @@ export const HomeDaySummary = memo(function HomeDaySummary({
       ? "Schritte noch nicht geladen"
       : `Schritte ${steps.toLocaleString("de-DE")} von ${stepGoal.toLocaleString("de-DE")}`,
     sleepHours != null ? `Schlaf ${sleepHours.toFixed(1)} h` : null,
-    streakDays > 0 ? `Streak ${streakDays} Tage` : null,
+    streakDays != null && streakDays > 0 ? `Streak ${streakDays} Tage` : null,
     trainingLabel ? `Training: ${trainingLabel}` : null,
   ].filter(Boolean) as string[];
 

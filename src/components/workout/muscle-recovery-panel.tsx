@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
+  formatRemainingRecovery,
   hoursUntilFullyRecovered,
   liveRecoveryPercent,
 } from "@/lib/recovery-shared";
@@ -32,8 +33,17 @@ function RecoveryRow({
   const hrs = hoursUntilFullyRecovered(
     live,
     row.hoursToFull ?? row.recoveryHoursRequired,
-    row.recoveryPercent
+    row.recoveryPercent,
+    row.computedAt
   );
+  const remainingMs = hrs != null ? hrs * 3_600_000 : 0;
+  const readyAt =
+    !ready && remainingMs > 0
+      ? new Date(Date.now() + remainingMs).toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : null;
   const bar =
     live >= 85 ? "bg-emerald-500" : live >= 50 ? "bg-amber-400" : "bg-red-500";
   const text =
@@ -57,8 +67,8 @@ function RecoveryRow({
         <span className={cn("text-[11px] tabular-nums font-semibold", text)}>
           {ready
             ? "Bereit"
-            : hrs != null
-              ? `≈ ${hrs} h`
+            : remainingMs > 0
+              ? formatRemainingRecovery(remainingMs)
               : `${live} %`}
         </span>
         <span
@@ -82,14 +92,16 @@ function RecoveryRow({
           style={{ width: `${Math.min(100, live)}%` }}
         />
       </div>
-      {!ready && hrs != null && premium && (
+      {!ready && remainingMs > 0 && premium && (
         <p className="text-[10px] text-zinc-500">
-          {row.label} voraussichtlich vollständig regeneriert in {hrs} h
+          {row.label} voraussichtlich vollständig regeneriert in {formatRemainingRecovery(remainingMs)}
+          {readyAt ? ` · ca. ${readyAt}` : ""}
         </p>
       )}
       {(row.workingSets7d ?? 0) > 0 ? (
         <p className="text-[10px] text-zinc-500">
-          {row.workingSets7d} Arbeitssätze · {row.loadPoints7d ?? row.volume7d} Belastungspunkte in 7 Tagen
+          {row.workingSetsToday ?? 0} Arbeitssätze heute · {row.workingSetsWeek ?? row.workingSets7d} diese Woche
+          {row.loadLabel ? ` · ${row.loadLabel}` : ""}
         </p>
       ) : null}
     </div>
@@ -109,7 +121,16 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
 
   useEffect(() => {
     const t = setInterval(() => setTick((n) => n + 1), 60_000);
-    return () => clearInterval(t);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setTick((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
   }, []);
 
   const liveMuscles = useMemo(
@@ -189,9 +210,10 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
         onMuscleSelect={(label) => setSelectedMuscle(label)}
       />
       {selectedMuscle ? (
-        <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
-          {selectedMuscle}: Schätzung aus abgeschlossenen Arbeitssätzen. Tippe eine Gruppe unten für Sätze und Status.
-        </p>
+        <MuscleRecoveryDetail
+          label={selectedMuscle}
+          row={liveMuscles.find((row) => row.label === selectedMuscle) ?? null}
+        />
       ) : null}
       <div
         className={cn(
@@ -201,14 +223,69 @@ export const MuscleRecoveryPanel = memo(function MuscleRecoveryPanel({
         )}
       >
         {liveMuscles.map((row) => (
-          <RecoveryRow
+          <button
             key={row.muscle}
-            row={row}
-            live={row.live}
-            premium={isSection}
-          />
+            type="button"
+            className="w-full text-left"
+            onClick={() => setSelectedMuscle(row.label)}
+          >
+            <RecoveryRow
+              row={row}
+              live={row.live}
+              premium={isSection}
+            />
+          </button>
         ))}
       </div>
     </div>
   );
 });
+
+function MuscleRecoveryDetail({
+  label,
+  row,
+}: {
+  label: string;
+  row: (MuscleRecovery & { live: number }) | null;
+}) {
+  if (!row) {
+    return (
+      <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-300">
+        {label}: Schätzung aus abgeschlossenen Arbeitssätzen.
+      </p>
+    );
+  }
+  const remaining = hoursUntilFullyRecovered(
+    row.live,
+    row.hoursToFull ?? row.recoveryHoursRequired,
+    row.recoveryPercent,
+    row.computedAt
+  );
+  const remainingMs = remaining != null ? remaining * 3_600_000 : 0;
+  const readyAt =
+    remainingMs > 0
+      ? new Date(Date.now() + remainingMs).toLocaleString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : null;
+  return (
+    <div className="mb-3 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-200">
+      <p className="font-semibold">{row.label}</p>
+      <p>Regeneration: {row.live} %</p>
+      <p>Verbleibend: {row.live >= 100 ? "vollständig regeneriert" : formatRemainingRecovery(remainingMs)}</p>
+      {readyAt ? <p>Voraussichtlich bereit um {readyAt}</p> : null}
+      <p>
+        Letzte Einheit:{" "}
+        {row.lastTrainedAt
+          ? `${row.lastSessionName ?? "Training"} · ${new Date(row.lastTrainedAt).toLocaleString("de-DE")}`
+          : "keine"}
+      </p>
+      <p>
+        Arbeitssätze heute: {row.workingSetsToday ?? 0} · diese Woche: {row.workingSetsWeek ?? 0}
+      </p>
+      <p>Belastung: {row.loadLabel ?? "keine aktuelle Last"}</p>
+      <p className="mt-1 text-[10px] text-zinc-500">Vereinfachte Trainingsschätzung. Keine medizinische Aussage.</p>
+    </div>
+  );
+}

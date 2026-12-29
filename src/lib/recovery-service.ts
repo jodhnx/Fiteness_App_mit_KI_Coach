@@ -1,12 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { isWorkingSet, setVolume } from "@/lib/workout-metrics";
 import { subDays } from "date-fns";
+import { calendarDayInTimeZone } from "@/lib/wearables/time";
 import {
   fatigueDropPercent,
+  loadIntensityLabel,
   MAX_RECOVERY_HOURS,
   MUSCLE_LABELS,
   RECOVERY_HOURS,
   recoverTowardFull,
+  recoveryHoursForDrop,
   type MuscleRecovery,
   type RecoverySnapshot,
 } from "@/lib/recovery-shared";
@@ -83,6 +86,7 @@ type MuscleHit = {
   volume: number;
   intensityFactor: number;
   loadFactor: number; // 1 primary, ~0.5 secondary
+  sessionName: string | null;
 };
 
 /**
@@ -201,6 +205,7 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
         volume: stats.volume,
         intensityFactor: stats.intensity,
         loadFactor: stats.load,
+        sessionName: s.name ?? null,
       });
     }
   }
@@ -233,22 +238,28 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
     let percent = 100;
     let lastAt: Date | null = null;
     let lastHardSets = 0;
+    let lastDrop = 0;
+    let lastWindowH = 0;
+    let lastSessionName: string | null = null;
 
     for (const hit of hits) {
       if (lastAt) {
         const gapH = (hit.at.getTime() - lastAt.getTime()) / 3_600_000;
-        percent = recoverTowardFull(percent, gapH, gapH);
+        percent = recoverTowardFull(percent, gapH, gapH, lastWindowH || MAX_RECOVERY_HOURS);
       }
 
       const drop = fatigueDropPercent(hit.hardSets, hit.loadFactor) * hit.intensityFactor;
-      percent = Math.max(40, percent - drop);
+      percent = Math.max(15, percent - drop);
       lastAt = hit.at;
       lastHardSets = Math.round(hit.hardSets);
+      lastDrop = drop;
+      lastWindowH = recoveryHoursForDrop(drop);
+      lastSessionName = hit.sessionName;
     }
 
     if (lastAt) {
       const sinceH = (now.getTime() - lastAt.getTime()) / 3_600_000;
-      percent = recoverTowardFull(percent, sinceH, sinceH);
+      percent = recoverTowardFull(percent, sinceH, sinceH, lastWindowH || MAX_RECOVERY_HOURS);
     }
 
     const recoveryPercent = Math.min(100, Math.max(0, Math.round(percent)));
@@ -257,8 +268,9 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
         ? 0
         : Math.max(
             0,
-            Math.round((MAX_RECOVERY_HOURS - (now.getTime() - lastAt.getTime()) / 3_600_000) * 10) / 10
+            Math.round((lastWindowH - (now.getTime() - lastAt.getTime()) / 3_600_000) * 100) / 100
           );
+    const todayKey = calendarDayInTimeZone(now, "Europe/Vienna");
 
     return {
       muscle,
@@ -271,10 +283,13 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
       setsLastSession: lastHardSets,
       computedAt,
       hoursToFull,
-      workingSetsToday: hits.filter((hit) => hit.at.toDateString() === now.toDateString()).reduce((sum, hit) => sum + hit.hardSets, 0),
+      workingSetsToday: hits.filter((hit) => calendarDayInTimeZone(hit.at, "Europe/Vienna") === todayKey).reduce((sum, hit) => sum + hit.hardSets, 0),
       workingSetsWeek: hits.filter((hit) => hit.at.getTime() >= weekAgo).reduce((sum, hit) => sum + hit.hardSets, 0),
       workingSets7d: hits.filter((hit) => hit.at.getTime() >= weekAgo).reduce((sum, hit) => sum + hit.hardSets, 0),
       loadPoints7d: Math.round(volume),
+      recoveryHoursNeeded: lastWindowH,
+      loadLabel: lastAt ? loadIntensityLabel(lastDrop) : undefined,
+      lastSessionName,
     };
   });
 

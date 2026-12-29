@@ -18,7 +18,10 @@ export async function compressImageForUpload(
   if (file.size < 350_000 && type === "image/jpeg") return file;
 
   const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) return file;
+  if (!bitmap) {
+    const converted = await convertWithImageElement(file, maxEdge, quality).catch(() => null);
+    return converted ?? file;
+  }
 
   const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   const w = Math.max(1, Math.round(bitmap.width * scale));
@@ -44,4 +47,37 @@ export async function compressImageForUpload(
 
   const jpegName = file.name.replace(/\.\w+$/, "") + ".jpg";
   return new File([blob], jpegName, { type: "image/jpeg", lastModified: Date.now() });
+}
+
+async function convertWithImageElement(
+  file: File,
+  maxEdge: number,
+  quality: number
+): Promise<File | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("image"));
+      img.src = url;
+    });
+    const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob: Blob | null = await new Promise((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", quality)
+    );
+    if (!blob) return null;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
+      type: "image/jpeg",
+      lastModified: Date.now(),
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

@@ -5,9 +5,12 @@ import { z } from "zod";
 import {
   createActivity,
   listActivities,
+  listActivitiesInRange,
   getActivityWeekSummary,
   computeAvgSpeedKmh,
 } from "@/lib/activity-service";
+import { parseNutritionDayYmd } from "@/lib/nutrition-day";
+import { zonedDayRange } from "@/lib/wearables/time";
 
 const createSchema = z.object({
   type: z.enum([
@@ -29,10 +32,16 @@ const createSchema = z.object({
   startedAt: z.string().datetime().optional(),
 });
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user?.id) return jsonError("Nicht angemeldet", 401);
+    const day = parseNutritionDayYmd(req.nextUrl.searchParams.get("day"));
+    if (day) {
+      const range = zonedDayRange(day, "Europe/Vienna");
+      const activities = await listActivitiesInRange(session.user.id, range.from, range.to);
+      return jsonOk({ activities, day });
+    }
     const [activities, week] = await Promise.all([
       listActivities(session.user.id, 40),
       getActivityWeekSummary(session.user.id),

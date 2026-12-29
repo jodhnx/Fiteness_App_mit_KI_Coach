@@ -200,6 +200,14 @@ export function ProgressPhotosGallery({
         toast.error("Foto wurde nicht in der Datenbank gespeichert");
         return;
       }
+      const imageCheck = await fetch(saved.imageUrl, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!imageCheck.ok) {
+        toast.error("Foto ist gespeichert, kann aber gerade nicht angezeigt werden");
+        return;
+      }
       setJustSaved(listed);
       toast.success("Foto gespeichert");
       setNote("");

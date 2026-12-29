@@ -24,6 +24,7 @@ import { computeHomeHighlight, buildDayFocusItems } from "@/lib/home-smart-layou
 import { isSameDay } from "date-fns";
 import { PROFILE_CACHE_KEY } from "@/lib/nutrition-sync";
 import { resolveNutritionStreakDisplay } from "@/lib/nutrition-streak-display";
+import { HomeTodayCardio } from "@/components/home/home-today-cardio";
 import { canonicalNutritionForDisplay } from "@/lib/nutrition-to-home";
 import { HomeQuickActions } from "@/components/home/home-quick-actions";
 import { HomeQuickStats } from "@/components/home/home-quick-stats";
@@ -141,7 +142,7 @@ export default function HomePage() {
 
   const activeSessionId = workoutCleared ? null : data.activeSession?.id ?? null;
   const resolvedStreak = resolveNutritionStreakDisplay(data.nutritionStreak);
-  const nutritionStreakDays = resolvedStreak?.currentDays ?? 0;
+  const nutritionStreakDays = resolvedStreak?.currentDays ?? null;
   const nutritionStreakPending = Boolean(resolvedStreak?.pendingToday);
 
   const recoveryMuscles: MuscleRecovery[] = useMemo(
@@ -303,6 +304,8 @@ export default function HomePage() {
         waterMl={nutrition.water?.consumedMl ?? 0}
         waterTargetMl={nutrition.water?.targetMl ?? 2500}
       />
+
+      <HomeTodayCardio />
 
       <HomeWidgetBoard
         pinFirst={activeSessionId ? "training" : null}

@@ -25,6 +25,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { NutritionOrbitOverview } from "@/components/nutrition/nutrition-orbit-overview";
 import { MealTrackList } from "@/components/nutrition/meal-track-list";
 import { WaterTracker } from "@/components/nutrition/water-tracker";
+import { NutritionDayCardio } from "@/components/nutrition/nutrition-day-cardio";
 import dynamic from "next/dynamic";
 import { MEAL_TYPE_ORDER, mealTypeForHour } from "@/lib/meal-types";
 import type { MealType } from "@prisma/client";
@@ -93,7 +94,7 @@ function NutritionPageInner() {
     mealId: string;
     label: string;
   } | null>(null);
-  const [streakDays, setStreakDays] = useState(0);
+  const [streakDays, setStreakDays] = useState<number | null>(null);
   const [streakPending, setStreakPending] = useState(false);
   const [selectedDay, setSelectedDay] = useState(() => {
     if (typeof window === "undefined") return nutritionDayKey();
@@ -603,7 +604,7 @@ function NutritionPageInner() {
           </h1>
           <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
             {viewingToday ? (
-              streakDays > 0 ? (
+              streakDays != null && streakDays > 0 ? (
                 <NutritionStreakBadge days={streakDays} pendingToday={streakPending} />
               ) : (
                 "Heute"
@@ -722,6 +723,9 @@ function NutritionPageInner() {
               onAddClick={(mealType) => openFoodSearch(mealType)}
             />
           )}
+          <div className="mt-3">
+            <NutritionDayCardio day={selectedDay} />
+          </div>
         </div>
 
         <div className="min-w-0 pt-1 lg:pt-0 lg:col-start-2 lg:row-start-2 lg:sticky lg:top-4">

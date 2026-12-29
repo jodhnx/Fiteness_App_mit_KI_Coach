@@ -9,6 +9,9 @@ import {
 } from "@/lib/progress-photo-storage";
 import { downloadPrivateObject } from "@/lib/storage/private-storage";
 
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
 type Params = { params: Promise<{ id: string }> };
 
 /**

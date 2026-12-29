@@ -831,3 +831,11 @@ Weitere Tests / Abnahmekriterium:
 Einschränkungen / Freigaben (keine Secrets):
 Bei Blocker: Grund, vorgeschlagene Lösung, benötigte Entscheidung.
 ```
+
+## 29.12.2026 – Recovery, Streak, Cardio, Fotos
+- Dynamische Regeneration mit Restzeit, Detailansicht und 48h-Simulation lokal getestet.
+- Streak zeigt keinen unbestätigten 0-Wert mehr.
+- Heutiges Cardio auf Home und Ernährung, Kalendertag filtert.
+- Foto-Upload lokal: Speichern, Galerie, Reload. Produktion/iPhone bleibt manueller Test.
+- Fotos-Reiter bleibt aktiv. Feature-Flag `NEXT_PUBLIC_PROGRESS_PHOTOS=0` nur als Fallback.
+- Typecheck, ESLint, Production Build lokal grün. Kein Commit, kein Push, kein Deployment.

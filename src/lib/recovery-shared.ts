@@ -31,22 +31,57 @@ const RECOVERY_HOURS: Record<string, number> = {
 /** Simplified training estimate: few working sets cause little fatigue. */
 export function fatigueDropPercent(hardSets: number, loadFactor: number): number {
   const sets = Math.max(0, hardSets);
-  const drop = Math.min(52, 3 + sets * 4.5);
-  return Math.min(60, drop * Math.max(0.35, Math.min(1, loadFactor)));
+  const drop = Math.min(80, 4 + sets * 6);
+  return Math.min(80, drop * Math.max(0.35, Math.min(1, loadFactor)));
 }
 
-/** Recover linearly so the muscle is fully ready 48h after the last load. */
+/** Hard sessions may need the full 48h; light sessions recover sooner. */
+export function recoveryHoursForDrop(dropPercent: number): number {
+  const drop = Math.max(0, dropPercent);
+  if (drop <= 0) return 0;
+  return Math.min(MAX_RECOVERY_HOURS, Math.max(2, (drop / 80) * MAX_RECOVERY_HOURS));
+}
+
+export function loadIntensityLabel(dropPercent: number): "Leicht" | "Moderat" | "Intensiv" | "Sehr intensiv" {
+  if (dropPercent < 20) return "Leicht";
+  if (dropPercent < 35) return "Moderat";
+  if (dropPercent < 55) return "Intensiv";
+  return "Sehr intensiv";
+}
+
+/** Recover linearly so the muscle is fully ready after its own recovery window. */
 export function recoverTowardFull(
   percent: number,
   hoursElapsed: number,
-  hoursSinceLastLoad: number
+  hoursSinceLastLoad: number,
+  recoveryHours = MAX_RECOVERY_HOURS
 ): number {
   if (percent >= 100) return 100;
-  if (hoursSinceLastLoad >= MAX_RECOVERY_HOURS) return 100;
+  const windowH = Math.min(MAX_RECOVERY_HOURS, Math.max(0.25, recoveryHours));
+  if (hoursSinceLastLoad >= windowH) return 100;
   if (hoursElapsed <= 0) return Math.min(100, Math.max(0, percent));
-  const remainingWindow = Math.max(0.25, MAX_RECOVERY_HOURS - Math.max(0, hoursSinceLastLoad - hoursElapsed));
+  const remainingWindow = Math.max(0.25, windowH - Math.max(0, hoursSinceLastLoad - hoursElapsed));
   const gain = (100 - percent) * Math.min(1, hoursElapsed / remainingWindow);
   return Math.min(100, Math.max(0, percent + gain));
+}
+
+export function remainingRecoveryMs(
+  lastTrainedAt: string | null,
+  recoveryHoursNeeded: number,
+  now = Date.now()
+): number {
+  if (!lastTrainedAt || recoveryHoursNeeded <= 0) return 0;
+  const end = new Date(lastTrainedAt).getTime() + recoveryHoursNeeded * 3_600_000;
+  return Math.max(0, end - now);
+}
+
+export function formatRemainingRecovery(ms: number): string {
+  if (ms <= 0) return "vollständig regeneriert";
+  const totalMin = Math.ceil(ms / 60_000);
+  const hours = Math.floor(totalMin / 60);
+  const minutes = totalMin % 60;
+  if (hours <= 0) return `${minutes} min`;
+  return `${hours} h ${minutes} min`;
 }
 
 /**
@@ -66,33 +101,31 @@ export function liveRecoveryPercent(
     const hoursSinceLoad = (Date.now() - new Date(lastTrainedAt).getTime()) / 3_600_000;
     if (hoursSinceLoad >= MAX_RECOVERY_HOURS) return 100;
   }
+  if (snapshotPercent == null) {
+    if (!lastTrainedAt || recoveryHoursRequired <= 0) return 100;
+    const hoursSince = (Date.now() - new Date(lastTrainedAt).getTime()) / 3_600_000;
+    return Math.min(100, Math.max(0, Math.round((hoursSince / recoveryHoursRequired) * 100)));
+  }
+  const remainingAtSnapshot = Math.max(0, recoveryHoursRequired);
+  if (remainingAtSnapshot <= 0) return Math.min(100, Math.max(0, snapshotPercent));
   const anchor = computedAt ?? lastTrainedAt;
-  if (!anchor || recoveryHoursRequired <= 0) {
-    return snapshotPercent != null ? Math.min(100, Math.max(0, snapshotPercent)) : 100;
-  }
-  const hoursSince = (Date.now() - new Date(anchor).getTime()) / 3_600_000;
-  if (snapshotPercent != null) {
-    const remaining = 100 - snapshotPercent;
-    if (remaining <= 0) return 100;
-    const hoursSinceLoad = lastTrainedAt
-      ? (Date.now() - new Date(lastTrainedAt).getTime()) / 3_600_000
-      : hoursSince;
-    return Math.round(recoverTowardFull(snapshotPercent, hoursSince, hoursSinceLoad));
-  }
-  return Math.min(
-    100,
-    Math.max(0, Math.round((hoursSince / recoveryHoursRequired) * 100))
-  );
+  const hoursSince = anchor ? (Date.now() - new Date(anchor).getTime()) / 3_600_000 : 0;
+  if (hoursSince >= remainingAtSnapshot) return 100;
+  const gain = (100 - snapshotPercent) * (hoursSince / remainingAtSnapshot);
+  return Math.round(Math.min(100, Math.max(0, snapshotPercent + gain)));
 }
 
 export function hoursUntilFullyRecovered(
   livePct: number,
   hoursToFull: number,
-  snapshotPercent: number
+  snapshotPercent: number,
+  computedAt?: string | null
 ): number | null {
-  if (livePct >= 100 || hoursToFull <= 0) return null;
-  const remainingShare = (100 - livePct) / Math.max(1, 100 - snapshotPercent);
-  return Math.max(0, Math.round(hoursToFull * remainingShare));
+  if (livePct >= 100) return null;
+  const elapsedH = computedAt ? (Date.now() - new Date(computedAt).getTime()) / 3_600_000 : 0;
+  const remaining = Math.max(0, hoursToFull - elapsedH);
+  if (remaining <= 0) return null;
+  return remaining;
 }
 
 export function filterDisplayMuscles(muscles: MuscleRecovery[]): MuscleRecovery[] {
@@ -145,6 +178,9 @@ export type MuscleRecovery = {
   workingSetsWeek?: number;
   workingSets7d?: number;
   loadPoints7d?: number;
+  recoveryHoursNeeded?: number;
+  loadLabel?: "Leicht" | "Moderat" | "Intensiv" | "Sehr intensiv";
+  lastSessionName?: string | null;
 };
 
 export type RecoverySnapshot = {

@@ -19,7 +19,7 @@ import { HomeWeeklyIntelligenceCard } from "@/components/home/home-weekly-intell
 type Props = {
   home: HomeDataPayload;
   nutrition: NutritionDashboardPayload;
-  streakDays: number;
+  streakDays: number | null;
   streakHighlight?: boolean;
 };
 
@@ -125,8 +125,8 @@ export const HomeProgressGrid = memo(function HomeProgressGrid({
         <MiniCard
           href="/erfolge"
           label="Streak"
-          value={streakDays > 0 ? `${streakDays} Tage` : "—"}
-          sub="Training"
+          value={streakDays != null && streakDays > 0 ? `${streakDays} Tage` : "—"}
+          sub="Ernährung"
           icon={Flame}
           accent="text-orange-400"
           highlight={streakHighlight}
