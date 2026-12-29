@@ -810,6 +810,16 @@ Typecheck/Build: tsc und npm run build grün
 Browser: Quick Workout und Eigener Plan, Picker ohne Filter, 302 Übungen, Suche bleibt.
 ```
 
+## Fix 29.12.2026 – Regeneration Nacken
+```text
+Datum / Task-ID: FIX-RECOVERY-NECK
+Status: ABGESCHLOSSEN (lokal)
+Änderung: Regeneration zeigt Nacken. Trapezius/Nacken/Schulterheben zählen für NECK. Körperkarte färbt Nacken und Trapez getrennt. Prisma-Enum unverändert.
+Browser: /workouts zeigt Nacken neben Unterarmen und Waden.
+Typecheck/Build: tsc und npm run build grün
+Einschränkung: FINAL-1410 bleibt offen, weil Hardware, Produktion und mehrere Pflicht-Tasks nicht abgeschlossen sind. Bericht: docs/ABSCHLUSSBERICHT.md
+```
+
 ## Fortschrittsprotokoll (direkt unter dem jeweiligen Task ergänzen)
 ```text
 Datum / Task-ID:

@@ -21,6 +21,7 @@ const MUSCLE_LABELS: Record<string, string> = {
   CHEST: "Brust",
   BACK: "Rücken",
   SHOULDERS: "Schultern",
+  NECK: "Nacken",
   BICEPS: "Bizeps",
   TRICEPS: "Trizeps",
   FOREARMS: "Unterarme",

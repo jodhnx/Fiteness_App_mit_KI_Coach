@@ -25,6 +25,12 @@ const MUSCLE_ALIASES: Record<string, string> = {
   shoulders: "SHOULDERS",
   schultern: "SHOULDERS",
   delts: "SHOULDERS",
+  neck: "NECK",
+  nacken: "NECK",
+  trapezius: "NECK",
+  trapez: "NECK",
+  "oberer trapezius": "NECK",
+  "upper traps": "NECK",
   biceps: "BICEPS",
   bizeps: "BICEPS",
   triceps: "TRICEPS",
@@ -176,6 +182,8 @@ export async function loadMuscleRecovery(userId: string): Promise<RecoverySnapsh
           targets.push({ muscle: "SHOULDERS", load: 1 });
         } else if (n.includes("tricep") || n.includes("trizep") || n.includes("pushdown")) {
           targets.push({ muscle: "TRICEPS", load: 1 });
+        } else if (n.includes("shrug") || n.includes("nacken") || n.includes("neck") || n.includes("schulterheben")) {
+          targets.push({ muscle: "NECK", load: 1 });
         }
       }
 

@@ -24,8 +24,9 @@ type Props = {
 
 const GROUP_TO_BODY: Record<string, BodyMuscle[]> = {
   CHEST: ["chest"],
-  BACK: ["upper-back", "trapezius", "lower-back"],
+  BACK: ["upper-back", "lower-back"],
   SHOULDERS: ["front-deltoids", "back-deltoids"],
+  NECK: ["neck", "trapezius"],
   BICEPS: ["biceps"],
   TRICEPS: ["triceps"],
   FOREARMS: ["forearm"],
